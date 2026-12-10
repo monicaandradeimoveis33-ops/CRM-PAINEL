@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XlkC1WqR9p7t3TaWefAFZ1eiRrvo18CDCcSllJhYJ0I='; style-src 'sha256-NQ+RZM3wUI2Pxls0CUn0aI4j71CBZofl6pvAjGtexsI='; connect-src https://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bu37XcXoZiwhQUOQoRejXamlRuso0h19Nvc++kdHgyo='; style-src 'sha256-ofCUzT6fN5+/Dt7ntDsTi4EBEKjKhGsH3xqueYPIGAU='; connect-src https://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -33,13 +33,14 @@ button { cursor: pointer; }
 
 /* ---------- Login ---------- */
 .tela-login {
-  min-height: 100%; display: flex; align-items: center; justify-content: center;
+  min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: linear-gradient(160deg, var(--marinho) 0%, var(--marinho-2) 100%); padding: 20px;
 }
 .caixa-login {
   background: var(--branco); border-radius: 14px; padding: 32px 28px; width: 100%; max-width: 380px;
   box-shadow: 0 20px 50px rgba(0,0,0,.25);
 }
+.logo-login { width: 260px; max-width: 70vw; height: auto; margin-bottom: 28px; }
 .caixa-login h1 { margin: 0 0 4px; font-size: 22px; color: var(--marinho); }
 .caixa-login p.sub { margin: 0 0 22px; color: var(--suave); font-size: 14px; }
 .campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
@@ -460,6 +461,10 @@ const nomeEquipe = (id) => (id && estado.equipe[id] ? estado.equipe[id].nome : '
 /* ------------------------------------------------------------------ */
 /* Tela de login                                                       */
 /* ------------------------------------------------------------------ */
+function logoLogin() {
+  return el('img', { class: 'logo-login', src: 'logo.png', alt: 'Mônica Andrade Imóveis' });
+}
+
 function mostrarLogin(msg, tipo) {
   $('app').classList.add('oculto');
   const raiz = $('login');
@@ -497,7 +502,7 @@ function mostrarLogin(msg, tipo) {
         erro.className = 'aviso ok';
       },
     }));
-  raiz.replaceChildren(el('div', { class: 'caixa-login' },
+  raiz.replaceChildren(logoLogin(), el('div', { class: 'caixa-login' },
     el('h1', { text: 'Monica Andrade Imóveis' }),
     el('p', { class: 'sub', text: 'CRM · acesso da equipe' }),
     erro, form, esqueci));
@@ -512,7 +517,7 @@ function mostrarNovaSenha(titulo) {
   const s1 = el('input', { type: 'password', id: 's1', autocomplete: 'new-password', minlength: 12, required: true });
   const s2 = el('input', { type: 'password', id: 's2', autocomplete: 'new-password', minlength: 12, required: true });
   const botao = el('button', { class: 'btn largo', type: 'submit', text: 'Salvar senha' });
-  raiz.replaceChildren(el('div', { class: 'caixa-login' },
+  raiz.replaceChildren(logoLogin(), el('div', { class: 'caixa-login' },
     el('h1', { text: titulo }),
     el('p', { class: 'sub', text: 'Mínimo de 12 caracteres, com letras e números.' }),
     erro,
