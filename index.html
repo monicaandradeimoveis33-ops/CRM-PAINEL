@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bu37XcXoZiwhQUOQoRejXamlRuso0h19Nvc++kdHgyo='; style-src 'sha256-ofCUzT6fN5+/Dt7ntDsTi4EBEKjKhGsH3xqueYPIGAU='; connect-src https://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8I4w5QURpri2Wqz0EhsB42CbTyYgikVcAazv62pNnPU='; style-src 'sha256-VK0MqTgTbkVbTI9sTUEAdZASicVwskvp61EIVgnx0uw='; connect-src https://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -246,6 +246,35 @@ details.ficha-bloco[open] summary { margin-bottom: 8px; }
   #impressao .imp-ass { flex: 1; text-align: center; font-size: 10pt; }
   #impressao .imp-traco { border-top: 1px solid #000; margin-bottom: 4px; }
 }
+
+/* ---------- Tour de novidades ---------- */
+.tour {
+  position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 360px; max-width: calc(100vw - 24px);
+  background: var(--branco); border: 1px solid var(--borda); border-radius: 14px; padding: 16px 18px 14px;
+  box-shadow: 0 18px 45px rgba(11,31,58,.28); animation: tour-entra .25s ease-out;
+}
+@keyframes tour-entra { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+.tour-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tour-etiqueta { font-size: 12px; font-weight: 600; color: var(--marinho-2); background: var(--marinho-claro); padding: 3px 9px; border-radius: 999px; }
+.tour-fechar { border: 0; background: none; font-size: 22px; line-height: 1; color: var(--suave); padding: 2px 6px; border-radius: 6px; }
+.tour-fechar:hover { background: var(--fundo); color: var(--texto); }
+.tour-chamada { margin-top: 10px; font-size: 13px; color: var(--suave); }
+.tour h3 { margin: 8px 0 6px; font-size: 17px; color: var(--marinho); }
+.tour p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: var(--texto); }
+.tour-pontos { display: flex; align-items: center; gap: 5px; margin-bottom: 12px; }
+.tour-conta { margin-left: auto; font-size: 12px; color: var(--suave); }
+.tour-ponto { width: 7px; height: 7px; border-radius: 50%; background: var(--borda); }
+.tour-ponto.atual { background: var(--marinho); width: 18px; border-radius: 4px; }
+.tour-botoes { display: flex; align-items: center; gap: 8px; }
+.tour-botoes .btn { white-space: nowrap; }
+.tour-espaco { flex: 1; }
+.destaque-tour { outline: 3px solid #f5b301 !important; outline-offset: 3px; border-radius: 10px; animation: tour-pisca 0.9s ease-in-out 3; }
+@keyframes tour-pisca { 50% { outline-color: rgba(245,179,1,.25); } }
+@media (max-width: 640px) {
+  .tour { right: 12px; left: 12px; bottom: 12px; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .tour, .destaque-tour { animation: none; } }
+@media print { .tour { display: none; } }
 </style>
 </head>
 <body>
@@ -565,6 +594,7 @@ async function iniciarApp() {
   const m = /^card=([0-9a-f-]{36})$/.exec(destino);
   if (m) abrirCard(m[1]);
   vigiarUso();
+  if (!novidadesJaVistas()) setTimeout(abrirNovidades, 700);
 }
 
 function montarTopo() {
@@ -585,6 +615,7 @@ function montarTopo() {
     el('nav', { class: 'abas' }, abas),
     el('div', { class: 'busca' }, busca, resultados),
     el('div', { class: 'usuario' },
+      el('button', { class: 'btn pequeno', type: 'button', text: '✨ Novidades', title: 'Ver de novo as novidades', onclick: abrirNovidades }),
       el('span', { class: 'nome-usuario', text: estado.eu.nome }),
       el('button', { class: 'btn pequeno', text: 'Sair', onclick: () => sair('Você saiu.') })));
 }
@@ -595,6 +626,113 @@ function irPara(aba) {
   const telas = { funil: mostrarFunil, conversas: mostrarConversas, tarefas: mostrarTarefas, calendario: mostrarCalendario };
   if (ehGestao()) Object.assign(telas, { painel: mostrarPainel, arquivados: mostrarArquivados });
   (telas[aba] || mostrarFunil)();
+}
+
+/* ------------------------------------------------------------------ */
+/* Novidades: tour curto que aparece uma vez por versão.               */
+/* Para lançar um tour novo: troque a "versao" e escreva os passos.    */
+/* Cada passo: titulo, texto, ir (aba: funil, conversas, tarefas,      */
+/* calendario, painel), destaque (o que piscar na tela) e, se for só   */
+/* para a Gestão, gestao: true.                                        */
+/* ------------------------------------------------------------------ */
+const NOVIDADES = {
+  versao: '1.0',
+  titulo: 'Bem-vindo ao CRM novo!',
+  passos: [
+    { titulo: 'Seu funil, sem planilha', ir: 'funil', destaque: '#funil',
+      texto: 'Cada cliente é um card. Arraste de uma coluna para a outra conforme o atendimento anda. É como mudar móvel de lugar, só que sem dor nas costas.' },
+    { titulo: 'Tudo do cliente num clique', ir: 'funil', destaque: '.card',
+      texto: 'Abra um card para ver o histórico, marcar visita, lançar proposta e preencher a ficha cadastral com os documentos anexados. A pasta de papel pode tirar férias.' },
+    { titulo: 'Conversas no mesmo lugar', ir: 'conversas', destaque: '.conversa-item, #conteudo',
+      texto: 'As conversas com os clientes ficam aqui. Precisa passar o cliente para alguém? Use "Ações" e depois "Transferir": a conversa vai inteira, e você escolhe se continua ou sai dela.' },
+    { titulo: 'Tarefas que não fogem', ir: 'tarefas', destaque: '#conteudo',
+      texto: 'Suas tarefas do dia, com as atrasadas em destaque. Concluiu? Marque e sinta a paz de uma caixa de entrada vazia.' },
+    { titulo: 'Calendário de visitas', ir: 'calendario', destaque: '#conteudo',
+      texto: 'As visitas dos próximos 30 dias, organizadas por dia. Agora ninguém marca duas visitas no mesmo horário… pelo menos não sem querer.' },
+    { titulo: 'Números do mês', ir: 'painel', destaque: '#conteudo', gestao: true,
+      texto: 'Visitas, vendas e faturamento do mês, por pessoa. Só a Gestão vê esta tela, então pode comemorar em silêncio.' },
+    { titulo: 'Achou? Achou!', ir: null, destaque: '.busca',
+      texto: 'Esqueceu o nome do cliente? Busque por nome, e-mail, telefone ou cargo, com ou sem acento. Pode digitar "joao" que o João aparece.' },
+  ],
+};
+
+const chaveNovidades = () => 'crm-novidades-vistas-' + (estado.eu ? estado.eu.id : '');
+
+function passosNovidades() {
+  return NOVIDADES.passos.filter((p) => !p.gestao || ehGestao());
+}
+
+function novidadesJaVistas() {
+  if (estado.eu && estado.eu.novidades_vistas === NOVIDADES.versao) return true;
+  try { return localStorage.getItem(chaveNovidades()) === NOVIDADES.versao; } catch (_) { return false; }
+}
+
+function marcarNovidadesVistas() {
+  try { localStorage.setItem(chaveNovidades(), NOVIDADES.versao); } catch (_) { /* navegador sem espaço */ }
+  if (estado.eu) estado.eu.novidades_vistas = NOVIDADES.versao;
+  rpc('marcar_novidades_vistas', { p_versao: NOVIDADES.versao }).catch(() => {});
+}
+
+function destacar(seletor, tentativas = 8) {
+  document.querySelectorAll('.destaque-tour').forEach((n) => n.classList.remove('destaque-tour'));
+  if (!seletor) return;
+  let alvo = null;
+  for (const s of seletor.split(',')) { alvo = document.querySelector(s.trim()); if (alvo) break; }
+  // A tela pode ainda estar carregando: tenta de novo por alguns instantes.
+  if (!alvo || document.querySelector('#conteudo > .carregando')) {
+    if (tentativas > 0) setTimeout(() => destacar(seletor, tentativas - 1), 300);
+    return;
+  }
+  alvo.classList.add('destaque-tour');
+  alvo.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+  setTimeout(() => alvo.classList.remove('destaque-tour'), 2600);
+}
+
+function abrirNovidades() {
+  const passos = passosNovidades();
+  if (!passos.length) return;
+  document.querySelectorAll('.tour').forEach((t) => t.remove());
+  let i = 0;
+  const caixa = el('aside', { class: 'tour', role: 'dialog', 'aria-label': 'Novidades do CRM' });
+  const fechar = () => {
+    marcarNovidadesVistas();
+    document.removeEventListener('keydown', teclas);
+    destacar(null);
+    caixa.remove();
+  };
+  const teclas = (e) => { if (e.key === 'Escape') fechar(); };
+  const desenhar = () => {
+    const p = passos[i];
+    const ultimo = i === passos.length - 1;
+    caixa.replaceChildren(...[
+      el('div', { class: 'tour-topo' },
+        el('span', { class: 'tour-etiqueta', text: '✨ Novidades · versão ' + NOVIDADES.versao }),
+        el('button', { class: 'tour-fechar', type: 'button', 'aria-label': 'Fechar novidades', text: '×', onclick: fechar })),
+      i === 0 && NOVIDADES.titulo ? el('div', { class: 'tour-chamada', text: NOVIDADES.titulo }) : null,
+      el('h3', { text: p.titulo }),
+      el('p', { text: p.texto }),
+      el('div', { class: 'tour-pontos' },
+        passos.map((_, k) => el('span', { class: 'tour-ponto' + (k === i ? ' atual' : ''), 'aria-hidden': 'true' })),
+        el('span', { class: 'tour-conta', text: (i + 1) + ' de ' + passos.length })),
+      el('div', { class: 'tour-botoes' },
+        el('button', {
+          class: 'btn claro', type: 'button', text: 'Me leva lá',
+          onclick: () => {
+            if (p.ir && p.ir !== estado.aba) irPara(p.ir);
+            setTimeout(() => destacar(p.destaque), 150);
+          },
+        }),
+        el('span', { class: 'tour-espaco' }),
+        i > 0 ? el('button', { class: 'btn claro', type: 'button', text: 'Voltar', onclick: () => { i -= 1; desenhar(); } }) : null,
+        el('button', {
+          class: 'btn', type: 'button', text: ultimo ? 'Entendi!' : 'Próxima',
+          onclick: () => { if (ultimo) fechar(); else { i += 1; desenhar(); } },
+        })),
+    ].filter(Boolean));
+  };
+  desenhar();
+  document.addEventListener('keydown', teclas);
+  document.body.append(caixa);
 }
 
 /* Sai sozinho depois de X minutos sem uso. */
