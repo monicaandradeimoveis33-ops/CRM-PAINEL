@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KRQAwcR8Yr8f/MToRjBVHxvKBtfDUWXHf+NRGFjZuF0='; style-src 'sha256-VK0MqTgTbkVbTI9sTUEAdZASicVwskvp61EIVgnx0uw='; connect-src https://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AIHtlUip4MuynlxzfcVLRHaF00RdtYhp6K+uC9eO3FA='; style-src 'sha256-VK0MqTgTbkVbTI9sTUEAdZASicVwskvp61EIVgnx0uw='; connect-src https://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -650,7 +650,7 @@ const NOVIDADES = {
     { titulo: 'Calendário de visitas', ir: 'calendario', destaque: '#conteudo',
       texto: 'As visitas dos próximos 30 dias, organizadas por dia. Agora ninguém marca duas visitas no mesmo horário… pelo menos não sem querer.' },
     { titulo: 'Números do mês', ir: 'painel', destaque: '#conteudo', gestao: true,
-      texto: 'Visitas, vendas e faturamento do mês, por pessoa. Só a Gestão vê esta tela, então pode comemorar em silêncio.' },
+      texto: 'Visitas, vendas e faturamento do mês. Venda só conta quando as chaves são entregues: champanhe só depois da chave na mão. Só a Gestão vê esta tela, então pode comemorar em silêncio.' },
     { titulo: 'Achou? Achou!', ir: null, destaque: '.busca',
       texto: 'Esqueceu o nome do cliente? Busque por nome, e-mail, telefone ou cargo, com ou sem acento. Pode digitar "joao" que o João aparece.' },
   ],
@@ -1181,8 +1181,9 @@ async function mostrarPainel(mesEscolhido) {
       kpi('Visitas agendadas', d.visitas_agendadas, 'com data no mês'),
       kpi('Visitas realizadas', d.visitas_realizadas, d.visitas_agendadas ? pct(d.visitas_realizadas, d.visitas_agendadas) + '% das agendadas' : ''),
       kpi('Propostas', d.propostas, 'feitas no mês'),
-      kpi('Vendas', d.vendas, 'cards que chegaram ao Fechamento'),
-      kpi('Faturamento', fmtReais(d.faturamento), 'soma do valor do negócio')),
+      kpi('Vendas', d.vendas, 'chaves entregues no mês'),
+      kpi('Aguardando chaves', d.aguardando_chaves || 0, 'em Fechamento agora'),
+      kpi('Faturamento', fmtReais(d.faturamento), 'valor dos negócios com chaves entregues')),
     el('div', { class: 'meta-bloco' }, el('h3', { text: 'Faturamento contra a meta' }), barra(Number(d.faturamento), Number(d.meta_faturamento), fmtReais)),
     el('div', { class: 'meta-bloco' }, el('h3', { text: 'Vendas contra a meta' }), barra(Number(d.vendas), Number(d.meta_vendas), (n) => String(n))),
     el('form', {
