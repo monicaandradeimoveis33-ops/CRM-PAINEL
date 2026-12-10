@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8I4w5QURpri2Wqz0EhsB42CbTyYgikVcAazv62pNnPU='; style-src 'sha256-VK0MqTgTbkVbTI9sTUEAdZASicVwskvp61EIVgnx0uw='; connect-src https://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KRQAwcR8Yr8f/MToRjBVHxvKBtfDUWXHf+NRGFjZuF0='; style-src 'sha256-VK0MqTgTbkVbTI9sTUEAdZASicVwskvp61EIVgnx0uw='; connect-src https://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -871,13 +871,30 @@ async function mudarEtapa(c, nova, card, col) {
   lista.querySelector('.vazio')?.remove();
   lista.prepend(card);
   try {
-    await api('PATCH', 'contatos?id=eq.' + q(c.id), { etapa: nova });
-    aviso('Movido para ' + NOME_ETAPA[nova]);
+    const r = await salvarContato(c, { etapa: nova });
+    if (r.ok) aviso('Movido para ' + NOME_ETAPA[nova]);
+    else { c.etapa = antiga; aviso(r.motivo, true); }
   } catch (e) {
     c.etapa = antiga;
     aviso(mensagemErro(e), true);
   }
   mostrarFunil();
+}
+
+/* Grava mudanças num card só se ninguém mexeu nele desde que a tela carregou.
+ * Evita que uma tela antiga desfaça, sem ninguém ver, o que outra pessoa acabou de fazer. */
+async function salvarContato(c, mudou) {
+  const filtro = 'contatos?id=eq.' + q(c.id) + (c.atualizado_em ? '&atualizado_em=eq.' + q(c.atualizado_em) : '');
+  const r = await api('PATCH', filtro, mudou);
+  if (r && r.length) { c.atualizado_em = r[0].atualizado_em; return { ok: true, contato: r[0] }; }
+  const agora = await api('GET', 'contatos?select=etapa,responsavel_id,arquivado_em&id=eq.' + q(c.id));
+  if (!agora.length || agora[0].arquivado_em) {
+    return { ok: false, motivo: 'Este card não está mais com você (foi transferido ou apagado). Atualizei a tela.' };
+  }
+  if (agora[0].responsavel_id !== c.responsavel_id && !ehGestao()) {
+    return { ok: false, motivo: 'Este card foi transferido para ' + (nomeEquipe(agora[0].responsavel_id) || 'outra pessoa') + '. Atualizei a tela.' };
+  }
+  return { ok: false, motivo: 'Alguém mexeu neste card agora há pouco (está em ' + NOME_ETAPA[agora[0].etapa] + '). Atualizei a tela: confira e, se ainda quiser, faça de novo.' };
 }
 
 /* ------------------------------------------------------------------ */
@@ -991,7 +1008,13 @@ async function abrirCard(id) {
     if (!Object.keys(mudou).length) { aviso('Nada mudou.'); return; }
     salvar.disabled = true;
     try {
-      await api('PATCH', 'contatos?id=eq.' + q(c.id), mudou);
+      const r = await salvarContato(c, mudou);
+      if (!r.ok) {
+        aviso(r.motivo, true);
+        if (estado.aba === 'funil') mostrarFunil();
+        await abrirCard(c.id).catch(() => fecharModal());
+        return;
+      }
       aviso('Salvo');
       await abrirCard(c.id);
       if (estado.aba === 'funil') mostrarFunil();
