@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XlkC1WqR9p7t3TaWefAFZ1eiRrvo18CDCcSllJhYJ0I='; style-src 'sha256-NQ+RZM3wUI2Pxls0CUn0aI4j71CBZofl6pvAjGtexsI='; connect-src https://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>CRM · Monica Andrade Imóveis</title>
+<style>:root {
+  --marinho: #0b1f3a;
+  --marinho-2: #13305a;
+  --marinho-claro: #e8eef7;
+  --texto: #1b2533;
+  --suave: #5d6b7e;
+  --borda: #d9e0ea;
+  --fundo: #f4f6fa;
+  --branco: #ffffff;
+  --verde: #1f7a4d;
+  --vermelho: #b42318;
+  --amarelo: #b26b00;
+  --raio: 10px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--texto); background: var(--fundo); font-size: 15px;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.oculto { display: none !important; }
+
+/* ---------- Login ---------- */
+.tela-login {
+  min-height: 100%; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, var(--marinho) 0%, var(--marinho-2) 100%); padding: 20px;
+}
+.caixa-login {
+  background: var(--branco); border-radius: 14px; padding: 32px 28px; width: 100%; max-width: 380px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.25);
+}
+.caixa-login h1 { margin: 0 0 4px; font-size: 22px; color: var(--marinho); }
+.caixa-login p.sub { margin: 0 0 22px; color: var(--suave); font-size: 14px; }
+.campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.campo label { font-size: 13px; color: var(--suave); font-weight: 600; }
+.campo input, .campo select, .campo textarea {
+  border: 1px solid var(--borda); border-radius: 8px; padding: 10px 12px; background: var(--branco); width: 100%;
+}
+.campo input:focus, .campo select:focus, .campo textarea:focus, .busca input:focus {
+  outline: 2px solid var(--marinho-2); outline-offset: 0; border-color: transparent;
+}
+.btn {
+  border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 600;
+  background: var(--marinho); color: var(--branco);
+}
+.btn:hover { background: var(--marinho-2); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.claro { background: var(--marinho-claro); color: var(--marinho); }
+.btn.pequeno { padding: 6px 10px; font-size: 13px; }
+.btn.largo { width: 100%; }
+.link { background: none; border: 0; color: var(--marinho-2); padding: 0; text-decoration: underline; font-size: 14px; }
+.aviso { border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
+.aviso.erro { background: #fdecea; color: var(--vermelho); }
+.aviso.ok { background: #e7f5ee; color: var(--verde); }
+
+/* ---------- Topo ---------- */
+.topo {
+  position: sticky; top: 0; z-index: 20; background: var(--marinho); color: var(--branco);
+  display: flex; align-items: center; gap: 14px; padding: 10px 18px; flex-wrap: wrap;
+}
+.marca { font-weight: 700; letter-spacing: .2px; white-space: nowrap; }
+.marca small { display: block; font-weight: 400; opacity: .75; font-size: 12px; }
+.abas { display: flex; gap: 4px; }
+.aba { background: transparent; border: 0; color: #c9d5e8; padding: 8px 12px; border-radius: 8px; font-weight: 600; }
+.aba.ativa, .aba:hover { background: rgba(255,255,255,.12); color: var(--branco); }
+.busca { position: relative; flex: 1; min-width: 180px; max-width: 420px; }
+.busca input {
+  width: 100%; border: 0; border-radius: 8px; padding: 9px 12px; background: rgba(255,255,255,.14); color: var(--branco);
+}
+.busca input::placeholder { color: #b9c6db; }
+.resultados {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--branco); color: var(--texto);
+  border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.2); max-height: 60vh; overflow: auto; z-index: 30;
+}
+.resultado { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 10px 14px; border-bottom: 1px solid var(--borda); }
+.resultado:hover { background: var(--marinho-claro); }
+.resultado small { color: var(--suave); display: block; }
+.usuario { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.usuario .btn { background: rgba(255,255,255,.14); }
+
+main { padding: 18px; }
+.barra { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.barra h2 { margin: 0; font-size: 19px; color: var(--marinho); }
+.barra .direita { margin-left: auto; display: flex; gap: 8px; }
+
+/* ---------- Funil ---------- */
+.funil { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 12px; }
+.coluna { background: #e9edf4; border-radius: var(--raio); display: flex; flex-direction: column; min-height: 60vh; }
+.coluna.alvo { outline: 2px dashed var(--marinho-2); background: var(--marinho-claro); }
+.coluna-topo { padding: 12px 12px 8px; display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--marinho); font-size: 14px; }
+.contador { background: var(--marinho); color: var(--branco); border-radius: 20px; font-size: 12px; padding: 1px 8px; }
+.cards { padding: 0 8px 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.card {
+  background: var(--branco); border-radius: 8px; padding: 10px 12px; border: 1px solid var(--borda);
+  box-shadow: 0 1px 2px rgba(11,31,58,.06); cursor: grab; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.card:hover { border-color: #b8c4d6; }
+.card .nome { font-weight: 600; margin-bottom: 4px; }
+.card .linha { font-size: 12.5px; color: var(--suave); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.etiqueta { font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 6px; background: var(--marinho-claro); color: var(--marinho); }
+.etiqueta.compra { background: #e3effd; color: #164a8a; }
+.etiqueta.aluguel { background: #ede7fb; color: #4b2f91; }
+.etiqueta.perdido { background: #fdecea; color: var(--vermelho); }
+.prox { margin-top: 6px; font-size: 12.5px; }
+.prox.atrasada { color: var(--vermelho); font-weight: 600; }
+.fantasma { position: fixed; pointer-events: none; z-index: 100; opacity: .9; transform: rotate(2deg); box-shadow: 0 12px 28px rgba(0,0,0,.25); }
+.card.arrastando { opacity: .35; }
+.vazio { color: var(--suave); font-size: 13px; padding: 6px 4px; }
+
+/* ---------- Card aberto ---------- */
+.fundo-modal { position: fixed; inset: 0; background: rgba(11,31,58,.45); z-index: 50; display: flex; justify-content: flex-end; }
+.modal { background: var(--fundo); width: 100%; max-width: 720px; height: 100%; overflow-y: auto; display: flex; flex-direction: column; }
+.modal-topo { background: var(--branco); padding: 16px 20px; border-bottom: 1px solid var(--borda); display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 2; }
+.modal-topo h3 { margin: 0; font-size: 18px; color: var(--marinho); flex: 1; }
+.fechar { background: none; border: 0; font-size: 26px; line-height: 1; color: var(--suave); }
+.secao { background: var(--branco); margin: 14px 16px 0; border-radius: var(--raio); padding: 16px; border: 1px solid var(--borda); }
+.secao h4 { margin: 0 0 12px; color: var(--marinho); font-size: 15px; }
+.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.grade .inteiro { grid-column: 1 / -1; }
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista li { padding: 9px 0; border-bottom: 1px solid var(--borda); font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lista li:last-child { border-bottom: 0; }
+.lista .quando { color: var(--suave); font-size: 12.5px; }
+.lista .acoes { margin-left: auto; display: flex; gap: 6px; }
+.form-linha { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-top: 10px; }
+.form-linha .campo { margin: 0; flex: 1; min-width: 140px; }
+.rodape-modal { padding: 12px 16px; display: flex; gap: 10px; justify-content: flex-end; position: sticky; bottom: 0; background: var(--branco); border-top: 1px solid var(--borda); margin-top: 14px; }
+
+/* ---------- Painel do mês ---------- */
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.kpi { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px; }
+.kpi .rotulo { font-size: 13px; color: var(--suave); font-weight: 600; }
+.kpi .valor { font-size: clamp(20px, 1.7vw, 26px); font-weight: 700; color: var(--marinho); margin-top: 6px; white-space: nowrap; }
+.kpi .detalhe { font-size: 13px; color: var(--suave); margin-top: 4px; }
+.meta-bloco { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); padding: 18px; margin-top: 12px; }
+.meta-bloco h3 { margin: 0 0 12px; font-size: 16px; color: var(--marinho); }
+.barra-meta { height: 14px; background: #e6ebf2; border-radius: 10px; overflow: hidden; }
+.barra-meta > div { height: 100%; background: var(--marinho); border-radius: 10px; width: 0; transition: width .4s; }
+.barra-meta > div.batida { background: var(--verde); }
+.meta-numeros { display: flex; justify-content: space-between; font-size: 14px; margin-top: 8px; color: var(--suave); }
+.meta-numeros strong { color: var(--texto); }
+
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--marinho); color: var(--branco); padding: 10px 16px; border-radius: 8px; z-index: 200; font-size: 14px; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+.toast.erro { background: var(--vermelho); }
+.carregando { color: var(--suave); padding: 30px; text-align: center; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 720px) {
+  .topo { padding: 10px 12px; gap: 8px; }
+  .marca small { display: none; }
+  .busca { order: 5; flex-basis: 100%; max-width: none; }
+  .usuario .nome-usuario { display: none; }
+  main { padding: 12px; }
+  .funil { grid-auto-columns: 82vw; scroll-snap-type: x mandatory; }
+  .coluna { scroll-snap-align: start; min-height: 65vh; }
+  .grade { grid-template-columns: 1fr; }
+  .secao { margin: 10px 10px 0; padding: 14px; }
+  .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { padding: 12px; }
+  .kpi .valor { font-size: 20px; }
+}
+
+/* ---------- Conversas ---------- */
+.conversas { display: grid; grid-template-columns: 340px 1fr; gap: 12px; height: calc(100vh - 150px); min-height: 420px; }
+.conversa-lista { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); overflow-y: auto; }
+.conversa-item { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--borda); padding: 12px 14px; }
+.conversa-item:hover, .conversa-item.ativa { background: var(--marinho-claro); }
+.conversa-item .linha-topo { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.conversa-item .previa { color: var(--suave); font-size: 13px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conversa-aberta { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); display: flex; flex-direction: column; overflow: hidden; padding: 12px; }
+.conversa-topo { display: flex; gap: 10px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--borda); flex-wrap: wrap; }
+.conversa-topo .voltar { display: none; }
+.conversa { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.mensagens { flex: 1; overflow-y: auto; padding: 12px 4px; display: flex; flex-direction: column; gap: 8px; min-height: 160px; max-height: 60vh; }
+.conversa-aberta .mensagens { max-height: none; }
+.bolha { max-width: 78%; padding: 8px 12px; border-radius: 12px; background: #eef1f6; align-self: flex-start; }
+.bolha.equipe { background: var(--marinho); color: var(--branco); align-self: flex-end; }
+.bolha.ia { background: #e7f0fb; align-self: flex-end; border: 1px dashed #9db5d6; }
+.bolha .quem { font-size: 11.5px; font-weight: 700; opacity: .75; margin-bottom: 2px; }
+.bolha .texto { white-space: pre-wrap; overflow-wrap: anywhere; }
+.bolha .quando { font-size: 11px; opacity: .7; margin-top: 3px; text-align: right; }
+.bolha.equipe .quando { color: #d6e0ef; }
+.responder { display: flex; gap: 8px; border-top: 1px solid var(--borda); padding-top: 10px; }
+.responder textarea { flex: 1; border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; resize: vertical; }
+
+/* ---------- Diversos ---------- */
+.quando { color: var(--suave); font-size: 12.5px; }
+.quando.atrasada, .atrasada { color: var(--vermelho); font-weight: 600; }
+.secao.sem-margem { margin: 0 0 12px; }
+.opcoes-radio { display: flex; gap: 18px; flex-wrap: wrap; margin: 4px 0 6px; font-size: 14px; }
+.opcoes-radio label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.btn.perigo { background: #fdecea; color: var(--vermelho); }
+.btn.perigo:hover { background: #f9d6d2; }
+.lista li.feita .tarefa-titulo { text-decoration: line-through; color: var(--suave); }
+.lista .hora { font-weight: 700; min-width: 48px; }
+.etiqueta.visita { background: #e7f5ee; color: var(--verde); }
+.etiqueta.tarefa { background: #fff4e0; color: var(--amarelo); }
+.etiqueta.acao { background: var(--marinho-claro); color: var(--marinho); }
+.link { text-align: left; }
+
+@media (max-width: 720px) {
+  .abas { overflow-x: auto; max-width: 100%; order: 4; flex-basis: 100%; }
+  .aba { white-space: nowrap; }
+  .conversas { grid-template-columns: 1fr; height: auto; }
+  .conversa-aberta { display: none; min-height: 70vh; }
+  .conversa-aberta.aberta { display: flex; position: fixed; inset: 0; z-index: 40; border-radius: 0; }
+  .conversa-topo .voltar { display: inline-block; }
+  .bolha { max-width: 88%; }
+}
+
+/* ---------- Ficha cadastral ---------- */
+.ficha-bloco { border: 1px solid var(--borda); border-radius: var(--raio); padding: 10px 12px 12px; margin: 10px 0; }
+.ficha-bloco legend { font-weight: 700; color: var(--marinho); padding: 0 6px; font-size: 13.5px; }
+.ficha-bloco summary { font-weight: 700; color: var(--marinho); font-size: 13.5px; cursor: pointer; }
+details.ficha-bloco[open] summary { margin-bottom: 8px; }
+.numero-linha { font-weight: 700; color: var(--suave); }
+.acoes-ficha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.lista.docs li { flex-wrap: wrap; }
+.doc-item { display: flex; gap: 8px; align-items: flex-start; flex: 1 1 260px; cursor: pointer; }
+.doc-item input { margin-top: 3px; }
+.arquivos { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
+#impressao { display: none; }
+@media print {
+  body.imprimindo > *:not(#impressao) { display: none !important; }
+  body.imprimindo #impressao { display: block; font: 11pt/1.4 Arial, sans-serif; color: #000; }
+  #impressao h1 { font-size: 14pt; text-align: center; margin: 0 0 10px; }
+  #impressao h2 { font-size: 11pt; background: #e6e6e6; padding: 3px 6px; margin: 12px 0 6px; text-transform: uppercase; }
+  #impressao .imp-campo { display: inline-block; min-width: 48%; margin: 2px 0; }
+  #impressao .imp-grupo { margin-bottom: 4px; }
+  #impressao .imp-nota { font-size: 9pt; margin: 2px 0; }
+  #impressao .imp-data { margin-top: 24px; }
+  #impressao .imp-assinaturas { display: flex; gap: 40px; margin-top: 40px; }
+  #impressao .imp-ass { flex: 1; text-align: center; font-size: 10pt; }
+  #impressao .imp-traco { border-top: 1px solid #000; margin-bottom: 4px; }
+}
+</style>
+</head>
+<body>
+<div id="login" class="tela-login"></div>
+<div id="app" class="oculto">
+  <header id="topo" class="topo"></header>
+  <main id="conteudo"></main>
+</div>
+<script>'use strict';
+/* CRM Monica Andrade Imóveis — painel de uma página só.
+ * Fala direto com o Supabase (login e banco). Não usa bibliotecas de fora.
+ * Segurança:
+ *  - só a chave PÚBLICA vai aqui; a página se recusa a rodar com chave secreta;
+ *  - todo texto vindo do banco entra na tela como texto (textContent), nunca como código;
+ *  - quem pode ver o quê é decidido pelo banco (regras de acesso), não pela tela;
+ *  - a sessão fica só nesta aba (sessionStorage) e sai sozinha após 60 min sem uso.
+ */
+
+const CONFIG = {
+  SUPABASE_URL: "https://wypvxfywsujgjumkqlcd.supabase.co",
+  SUPABASE_CHAVE_PUBLICA: "sb_publishable_HkXZ7l1pFcAANtAo-9l19Q_xTKtN4Yf",
+  MINUTOS_SEM_USO: 60,
+};
+
+const ETAPAS = [
+  ['novo_lead', 'Novo lead'],
+  ['em_contato', 'Em contato'],
+  ['apresentacao_imovel', 'Apresentação do imóvel'],
+  ['proposta', 'Proposta'],
+  ['visita_agendada', 'Visita agendada'],
+  ['ficha_cadastral', 'Ficha cadastral'],
+  ['fechamento', 'Fechamento'],
+];
+const NOME_ETAPA = Object.fromEntries(ETAPAS);
+const DATA_ETAPA = {
+  em_contato: 'data_em_contato', apresentacao_imovel: 'data_apresentacao_imovel', proposta: 'data_proposta',
+  visita_agendada: 'data_visita_agendada', ficha_cadastral: 'data_ficha_cadastral', fechamento: 'data_fechamento',
+};
+const INTERESSES = [['indefinido', 'Indefinido'], ['compra', 'Compra'], ['aluguel', 'Aluguel']];
+const TRATAMENTOS = [['senhor_a', 'Senhor(a)'], ['senhor', 'Senhor'], ['senhora', 'Senhora']];
+const SITUACOES = [['ativo', 'Ativo'], ['perdido', 'Perdido (desistiu)'], ['chaves_entregues', 'Chaves entregues']];
+const CANAIS = {
+  whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', email: 'E-mail',
+  meta_ads: 'Meta Ads', site: 'Site', olx: 'OLX', manual: 'Manual',
+};
+const NOME_SETOR = { atendimento: 'Atendimento', vendas: 'Vendas', contrato: 'Contrato', encerramento: 'Encerramento', gestao: 'Gestão' };
+const STATUS_VISITA = { agendada: 'Agendada', realizada: 'Realizada', cancelada: 'Cancelada' };
+const STATUS_PROPOSTA = { em_aberto: 'Em aberto', aceita: 'Aceita', recusada: 'Recusada' };
+const TIPOS_HISTORICO = {
+  criacao: 'Contato criado', etapa: 'Mudou de etapa', transferencia: 'Transferido',
+  desistencia: 'Cliente desistiu', retorno: 'Cliente voltou', chaves_entregues: 'Chaves entregues',
+  distribuicao: 'Distribuído', arquivado: 'Arquivado', restaurado: 'Restaurado',
+  saiu_da_conversa: 'Saiu da conversa', ficha: 'Ficha cadastral',
+};
+
+/* ------------------------------------------------------------------ */
+/* Utilidades de tela (nunca usam innerHTML)                          */
+/* ------------------------------------------------------------------ */
+function el(tag, props, ...filhos) {
+  const n = document.createElement(tag);
+  if (props) {
+    for (const [k, v] of Object.entries(props)) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else if (k === 'value') n.value = v;
+      else n.setAttribute(k, v === true ? '' : String(v));
+    }
+  }
+  for (const f of filhos.flat()) {
+    if (f === null || f === undefined || f === false) continue;
+    n.append(f instanceof Node ? f : document.createTextNode(String(f)));
+  }
+  return n;
+}
+const $ = (id) => document.getElementById(id);
+const fmtData = (iso) => iso ? new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
+const fmtDataHora = (iso) => iso ? new Date(iso).toLocaleString('pt-BR', {
+  timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+}) : '';
+const fmtReais = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+function paraCampoDataHora(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const p = (x) => String(x).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+const doCampoDataHora = (v) => (v ? new Date(v).toISOString() : null);
+function opcoes(lista, atual) {
+  return lista.map(([v, t]) => el('option', { value: v, selected: v === atual }, t));
+}
+let toastTimer;
+function aviso(msg, erro) {
+  document.querySelectorAll('.toast').forEach((t) => t.remove());
+  const t = el('div', { class: 'toast' + (erro ? ' erro' : ''), role: 'status', text: msg });
+  document.body.append(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.remove(), erro ? 6000 : 2500);
+}
+function mensagemErro(e) {
+  const m = (e && e.message) || String(e);
+  if (/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
+  if (/Failed to fetch|NetworkError/i.test(m)) return 'Sem conexão com o servidor. Verifique a internet.';
+  if (/permission denied|row-level security/i.test(m)) return 'Você não tem permissão para isso.';
+  return m;
+}
+
+/* ------------------------------------------------------------------ */
+/* Chave: só a pública                                                 */
+/* ------------------------------------------------------------------ */
+function verificarChave() {
+  const k = CONFIG.SUPABASE_CHAVE_PUBLICA || '';
+  if (k.startsWith('__') || !CONFIG.SUPABASE_URL || CONFIG.SUPABASE_URL.startsWith('__')) {
+    return 'A página ainda não foi configurada: falta colar a URL do projeto e a chave pública do Supabase.';
+  }
+  if (k.startsWith('sb_secret_')) return 'PARE: esta é a chave SECRETA do Supabase. Troque pela chave pública (publishable/anon).';
+  if (k.split('.').length === 3) {
+    try {
+      const corpo = JSON.parse(atob(k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      if (corpo.role && corpo.role !== 'anon') {
+        return 'PARE: esta é a chave SECRETA (service_role) do Supabase. Troque pela chave pública (anon).';
+      }
+    } catch (_) { /* chave em outro formato */ }
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Conversa com o Supabase                                             */
+/* ------------------------------------------------------------------ */
+const CHAVE_SESSAO = 'crm-mai-sessao';
+let sessao = null;
+
+function salvarSessao(s) {
+  sessao = s;
+  if (s) sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(s));
+  else sessionStorage.removeItem(CHAVE_SESSAO);
+}
+function lerSessao() {
+  try { return JSON.parse(sessionStorage.getItem(CHAVE_SESSAO) || 'null'); } catch (_) { return null; }
+}
+function sessaoDeResposta(r) {
+  return {
+    access_token: r.access_token, refresh_token: r.refresh_token,
+    expires_at: Date.now() + (r.expires_in || 3600) * 1000, user_id: r.user && r.user.id,
+  };
+}
+async function chamarAuth(caminho, corpo, metodo = 'POST', token) {
+  const resp = await fetch(CONFIG.SUPABASE_URL + '/auth/v1/' + caminho, {
+    method: metodo,
+    headers: Object.assign({ apikey: CONFIG.SUPABASE_CHAVE_PUBLICA, 'Content-Type': 'application/json' },
+      token ? { Authorization: 'Bearer ' + token } : {}),
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  const txt = await resp.text();
+  const dados = txt ? JSON.parse(txt) : null;
+  if (!resp.ok) throw new Error((dados && (dados.error_description || dados.msg || dados.message)) || 'Erro ' + resp.status);
+  return dados;
+}
+async function entrar(email, senha) {
+  const r = await chamarAuth('token?grant_type=password', { email, password: senha });
+  salvarSessao(sessaoDeResposta(r));
+}
+let renovando = null;
+async function renovar() {
+  if (!sessao || !sessao.refresh_token) throw new Error('Sessão expirada');
+  if (!renovando) {
+    renovando = chamarAuth('token?grant_type=refresh_token', { refresh_token: sessao.refresh_token })
+      .then((r) => salvarSessao(sessaoDeResposta(r)))
+      .finally(() => { renovando = null; });
+  }
+  return renovando;
+}
+async function sair(motivo) {
+  const s = sessao;
+  salvarSessao(null);
+  if (s) { try { await chamarAuth('logout', null, 'POST', s.access_token); } catch (_) { /* já saiu */ } }
+  mostrarLogin(motivo);
+}
+
+async function api(metodo, caminho, corpo, extras = {}) {
+  if (sessao && Date.now() > sessao.expires_at - 60000) await renovar().catch(() => {});
+  const fazer = () => fetch(CONFIG.SUPABASE_URL + '/rest/v1/' + caminho, {
+    method: metodo,
+    headers: Object.assign({
+      apikey: CONFIG.SUPABASE_CHAVE_PUBLICA,
+      Authorization: 'Bearer ' + (sessao ? sessao.access_token : CONFIG.SUPABASE_CHAVE_PUBLICA),
+      'Content-Type': 'application/json',
+      Prefer: 'return=representation',
+    }, extras),
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  });
+  let resp = await fazer();
+  if (resp.status === 401 && sessao) {
+    try { await renovar(); resp = await fazer(); } catch (_) { sair('Sua sessão expirou. Entre de novo.'); throw new Error('Sessão expirada'); }
+  }
+  const txt = await resp.text();
+  const dados = txt ? JSON.parse(txt) : null;
+  if (!resp.ok) throw new Error((dados && (dados.message || dados.hint)) || 'Erro ' + resp.status);
+  return dados;
+}
+const rpc = (fn, args) => api('POST', 'rpc/' + fn, args || {});
+const q = encodeURIComponent;
+
+/* ------------------------------------------------------------------ */
+/* Estado                                                              */
+/* ------------------------------------------------------------------ */
+const estado = { eu: null, equipe: {}, contatos: [], aba: 'funil' };
+const ehGestao = () => !!(estado.eu && estado.eu.gestao);
+const nomeEquipe = (id) => (id && estado.equipe[id] ? estado.equipe[id].nome : '');
+
+/* ------------------------------------------------------------------ */
+/* Tela de login                                                       */
+/* ------------------------------------------------------------------ */
+function mostrarLogin(msg, tipo) {
+  $('app').classList.add('oculto');
+  const raiz = $('login');
+  raiz.classList.remove('oculto');
+  const erro = el('div', { class: 'aviso ' + (tipo || 'erro') + (msg ? '' : ' oculto'), text: msg || '' });
+  const email = el('input', { type: 'email', id: 'email', autocomplete: 'username', required: true });
+  const senha = el('input', { type: 'password', id: 'senha', autocomplete: 'current-password', required: true });
+  const botao = el('button', { class: 'btn largo', type: 'submit', text: 'Entrar' });
+  const form = el('form', {
+    onsubmit: async (ev) => {
+      ev.preventDefault();
+      botao.disabled = true; botao.textContent = 'Entrando…';
+      try {
+        await entrar(email.value.trim(), senha.value);
+        await iniciarApp();
+      } catch (e) {
+        erro.textContent = mensagemErro(e); erro.className = 'aviso erro';
+        botao.disabled = false; botao.textContent = 'Entrar';
+      }
+    },
+  },
+  el('div', { class: 'campo' }, el('label', { for: 'email', text: 'E-mail' }), email),
+  el('div', { class: 'campo' }, el('label', { for: 'senha', text: 'Senha' }), senha),
+  botao);
+  const esqueci = el('p', {},
+    el('button', {
+      class: 'link', type: 'button', text: 'Esqueci minha senha',
+      onclick: async () => {
+        if (!email.value.trim()) { erro.textContent = 'Digite seu e-mail primeiro.'; erro.className = 'aviso erro'; return; }
+        try {
+          const volta = location.origin + location.pathname;
+          await chamarAuth('recover?redirect_to=' + q(volta), { email: email.value.trim() });
+        } catch (_) { /* não revela se o e-mail existe */ }
+        erro.textContent = 'Se este e-mail estiver cadastrado, chegará um link para criar nova senha.';
+        erro.className = 'aviso ok';
+      },
+    }));
+  raiz.replaceChildren(el('div', { class: 'caixa-login' },
+    el('h1', { text: 'Monica Andrade Imóveis' }),
+    el('p', { class: 'sub', text: 'CRM · acesso da equipe' }),
+    erro, form, esqueci));
+  email.focus();
+}
+
+function mostrarNovaSenha(titulo) {
+  $('app').classList.add('oculto');
+  const raiz = $('login');
+  raiz.classList.remove('oculto');
+  const erro = el('div', { class: 'aviso erro oculto' });
+  const s1 = el('input', { type: 'password', id: 's1', autocomplete: 'new-password', minlength: 12, required: true });
+  const s2 = el('input', { type: 'password', id: 's2', autocomplete: 'new-password', minlength: 12, required: true });
+  const botao = el('button', { class: 'btn largo', type: 'submit', text: 'Salvar senha' });
+  raiz.replaceChildren(el('div', { class: 'caixa-login' },
+    el('h1', { text: titulo }),
+    el('p', { class: 'sub', text: 'Mínimo de 12 caracteres, com letras e números.' }),
+    erro,
+    el('form', {
+      onsubmit: async (ev) => {
+        ev.preventDefault();
+        if (s1.value !== s2.value) { erro.textContent = 'As duas senhas não são iguais.'; erro.classList.remove('oculto'); return; }
+        if (s1.value.length < 12 || !/\d/.test(s1.value) || !/[a-zA-Z]/.test(s1.value)) {
+          erro.textContent = 'Use pelo menos 12 caracteres, com letras e números.'; erro.classList.remove('oculto'); return;
+        }
+        botao.disabled = true;
+        try {
+          await chamarAuth('user', { password: s1.value }, 'PUT', sessao.access_token);
+          await iniciarApp();
+        } catch (e) { erro.textContent = mensagemErro(e); erro.classList.remove('oculto'); botao.disabled = false; }
+      },
+    },
+    el('div', { class: 'campo' }, el('label', { for: 's1', text: 'Nova senha' }), s1),
+    el('div', { class: 'campo' }, el('label', { for: 's2', text: 'Repita a nova senha' }), s2),
+    botao)));
+  s1.focus();
+}
+
+/* ------------------------------------------------------------------ */
+/* Início                                                              */
+/* ------------------------------------------------------------------ */
+async function iniciarApp() {
+  const uid = sessao.user_id || (await chamarAuth('user', null, 'GET', sessao.access_token)).id;
+  sessao.user_id = uid; salvarSessao(sessao);
+  const eu = await api('GET', 'equipe?select=*&id=eq.' + q(uid));
+  if (!eu.length || !eu[0].ativo) {
+    await sair('Sua conta não tem acesso ao CRM. Fale com a Gestão.');
+    return;
+  }
+  estado.eu = eu[0];
+  rpc('registrar_login', { p_aparelho: navigator.userAgent }).catch(() => {});
+  const equipe = await api('GET', 'equipe?select=id,nome,setor_id,gestao,ativo&order=nome.asc');
+  estado.equipe = Object.fromEntries(equipe.map((p) => [p.id, p]));
+  $('login').classList.add('oculto');
+  $('app').classList.remove('oculto');
+  montarTopo();
+  // Endereços diretos: #painel abre o Painel do mês; #card=<id> abre um card.
+  const destino = location.hash.slice(1);
+  irPara(['painel', 'conversas', 'tarefas', 'calendario', 'arquivados'].includes(destino) ? destino : 'funil');
+  const m = /^card=([0-9a-f-]{36})$/.exec(destino);
+  if (m) abrirCard(m[1]);
+  vigiarUso();
+}
+
+function montarTopo() {
+  const lista = [['funil', 'Funil'], ['conversas', 'Conversas'], ['tarefas', 'Tarefas'], ['calendario', 'Calendário']];
+  if (ehGestao()) lista.push(['painel', 'Painel do mês'], ['arquivados', 'Arquivados']);
+  const abas = lista.map(([id, nome]) => el('button', { class: 'aba', 'data-aba': id, text: nome, onclick: () => irPara(id) }));
+  const busca = el('input', { type: 'search', placeholder: 'Buscar nome, e-mail, telefone ou cargo', 'aria-label': 'Buscar contatos' });
+  const resultados = el('div', { class: 'resultados oculto' });
+  let t;
+  busca.addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(() => buscar(busca.value, resultados), 300);
+  });
+  busca.addEventListener('keydown', (e) => { if (e.key === 'Escape') { busca.value = ''; resultados.classList.add('oculto'); } });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.busca')) resultados.classList.add('oculto'); });
+  $('topo').replaceChildren(
+    el('div', { class: 'marca' }, 'Monica Andrade Imóveis', el('small', { text: 'CRM' })),
+    el('nav', { class: 'abas' }, abas),
+    el('div', { class: 'busca' }, busca, resultados),
+    el('div', { class: 'usuario' },
+      el('span', { class: 'nome-usuario', text: estado.eu.nome }),
+      el('button', { class: 'btn pequeno', text: 'Sair', onclick: () => sair('Você saiu.') })));
+}
+
+function irPara(aba) {
+  estado.aba = aba;
+  document.querySelectorAll('.aba').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === aba));
+  const telas = { funil: mostrarFunil, conversas: mostrarConversas, tarefas: mostrarTarefas, calendario: mostrarCalendario };
+  if (ehGestao()) Object.assign(telas, { painel: mostrarPainel, arquivados: mostrarArquivados });
+  (telas[aba] || mostrarFunil)();
+}
+
+/* Sai sozinho depois de X minutos sem uso. */
+function vigiarUso() {
+  let ultimo = Date.now();
+  const marcar = () => { ultimo = Date.now(); };
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) => window.addEventListener(ev, marcar, { passive: true }));
+  clearInterval(vigiarUso.timer);
+  vigiarUso.timer = setInterval(() => {
+    if (sessao && Date.now() - ultimo > CONFIG.MINUTOS_SEM_USO * 60000) sair('Você saiu por ficar muito tempo sem usar.');
+  }, 30000);
+}
+
+/* ------------------------------------------------------------------ */
+/* Funil                                                               */
+/* ------------------------------------------------------------------ */
+async function carregarContatos() {
+  estado.contatos = await api('GET',
+    'contatos?select=id,nome,interesse,origem,etapa,situacao,responsavel_id,proxima_acao,proxima_acao_em,valor_negocio,atualizado_em' +
+    '&arquivado_em=is.null&situacao=eq.ativo&order=atualizado_em.desc&limit=2000');
+}
+
+async function mostrarFunil() {
+  const main = $('conteudo');
+  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  try { await carregarContatos(); } catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  const colunas = ETAPAS.map(([id, nome]) => {
+    const doEtapa = estado.contatos.filter((c) => c.etapa === id);
+    const cards = el('div', { class: 'cards' },
+      doEtapa.length ? doEtapa.map(cartao) : el('div', { class: 'vazio', text: 'Nenhum card' }));
+    return el('section', { class: 'coluna', 'data-etapa': id, 'aria-label': nome },
+      el('div', { class: 'coluna-topo' }, nome, ehGestao() ? el('span', { class: 'contador', text: doEtapa.length }) : null),
+      cards);
+  });
+  main.replaceChildren(
+    el('div', { class: 'barra' },
+      el('h2', { text: ehGestao() ? 'Funil da imobiliária' : 'Meu funil' }),
+      el('div', { class: 'direita' },
+        el('button', { class: 'btn claro', text: 'Atualizar', onclick: mostrarFunil }),
+        el('button', { class: 'btn claro', text: 'Exportar', onclick: exportar }),
+        el('button', { class: 'btn', text: '+ Novo contato', onclick: novoContato }))),
+    el('div', { class: 'funil', id: 'funil' }, colunas));
+}
+
+function cartao(c) {
+  const atrasada = c.proxima_acao_em && new Date(c.proxima_acao_em) < new Date();
+  const card = el('article', { class: 'card', tabindex: 0, 'data-id': c.id },
+    el('div', { class: 'nome', text: c.nome }),
+    el('div', { class: 'linha' },
+      c.interesse !== 'indefinido' ? el('span', { class: 'etiqueta ' + c.interesse, text: c.interesse === 'compra' ? 'Compra' : 'Aluguel' }) : null,
+      el('span', { text: CANAIS[c.origem] || c.origem }),
+      ehGestao() && c.responsavel_id ? el('span', { text: '· ' + nomeEquipe(c.responsavel_id) }) : null,
+      ehGestao() && !c.responsavel_id ? el('span', { class: 'etiqueta perdido', text: 'Sem responsável' }) : null),
+    c.proxima_acao ? el('div', { class: 'prox' + (atrasada ? ' atrasada' : '') },
+      '▸ ' + c.proxima_acao + (c.proxima_acao_em ? ' · ' + fmtDataHora(c.proxima_acao_em) : '')) : null);
+  card.addEventListener('keydown', (e) => { if (e.key === 'Enter') abrirCard(c.id); });
+  ativarArrastar(card, c);
+  return card;
+}
+
+/* Arrastar: mouse arrasta direto; no celular, segure o card meio segundo e arraste. */
+function ativarArrastar(card, c) {
+  let inicio = null, fantasma = null, segurar = null, arrastando = false, pid = null;
+  const limiar = 6;
+
+  const comecar = (x, y) => {
+    arrastando = true;
+    const r = card.getBoundingClientRect();
+    fantasma = card.cloneNode(true);
+    fantasma.classList.add('fantasma');
+    fantasma.style.width = r.width + 'px';
+    fantasma.dx = x - r.left; fantasma.dy = y - r.top;
+    document.body.append(fantasma);
+    card.classList.add('arrastando');
+    if (navigator.vibrate) navigator.vibrate(15);
+    mover(x, y);
+  };
+  const colunaEm = (x, y) => {
+    const alvo = document.elementFromPoint(x, y);
+    return alvo ? alvo.closest('.coluna') : null;
+  };
+  const mover = (x, y) => {
+    fantasma.style.left = (x - fantasma.dx) + 'px';
+    fantasma.style.top = (y - fantasma.dy) + 'px';
+    document.querySelectorAll('.coluna.alvo').forEach((k) => k.classList.remove('alvo'));
+    const col = colunaEm(x, y);
+    if (col) col.classList.add('alvo');
+    const funil = $('funil');
+    if (funil) {
+      const fr = funil.getBoundingClientRect();
+      if (x > fr.right - 40) funil.scrollLeft += 18;
+      else if (x < fr.left + 40) funil.scrollLeft -= 18;
+    }
+  };
+  const bloquearRolagem = (e) => { if (arrastando) e.preventDefault(); };
+  const terminar = async (x, y, cancelado) => {
+    clearTimeout(segurar);
+    window.removeEventListener('touchmove', bloquearRolagem);
+    if (!arrastando) { inicio = null; return; }
+    arrastando = false;
+    const col = cancelado ? null : colunaEm(x, y);
+    fantasma.remove(); fantasma = null;
+    card.classList.remove('arrastando');
+    document.querySelectorAll('.coluna.alvo').forEach((k) => k.classList.remove('alvo'));
+    inicio = null;
+    card.dataset.arrastou = '1';
+    setTimeout(() => { delete card.dataset.arrastou; }, 50);
+    if (col && col.dataset.etapa !== c.etapa) await mudarEtapa(c, col.dataset.etapa, card, col);
+  };
+
+  card.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    inicio = { x: e.clientX, y: e.clientY }; pid = e.pointerId;
+    if (e.pointerType !== 'mouse') {
+      window.addEventListener('touchmove', bloquearRolagem, { passive: false });
+      segurar = setTimeout(() => { if (inicio) { card.setPointerCapture(pid); comecar(inicio.x, inicio.y); } }, 450);
+    }
+  });
+  card.addEventListener('pointermove', (e) => {
+    if (!inicio) return;
+    if (arrastando) { mover(e.clientX, e.clientY); return; }
+    const longe = Math.abs(e.clientX - inicio.x) > limiar || Math.abs(e.clientY - inicio.y) > limiar;
+    if (e.pointerType === 'mouse' && longe) { card.setPointerCapture(e.pointerId); comecar(e.clientX, e.clientY); }
+    else if (e.pointerType !== 'mouse' && longe) { clearTimeout(segurar); inicio = null; window.removeEventListener('touchmove', bloquearRolagem); }
+  });
+  card.addEventListener('pointerup', (e) => terminar(e.clientX, e.clientY, false));
+  card.addEventListener('pointercancel', (e) => terminar(e.clientX, e.clientY, true));
+  card.addEventListener('contextmenu', (e) => { if (arrastando || segurar) e.preventDefault(); });
+  card.addEventListener('click', () => { if (!card.dataset.arrastou) abrirCard(c.id); });
+}
+
+async function mudarEtapa(c, nova, card, col) {
+  const antiga = c.etapa;
+  c.etapa = nova;
+  const lista = col.querySelector('.cards');
+  lista.querySelector('.vazio')?.remove();
+  lista.prepend(card);
+  try {
+    await api('PATCH', 'contatos?id=eq.' + q(c.id), { etapa: nova });
+    aviso('Movido para ' + NOME_ETAPA[nova]);
+  } catch (e) {
+    c.etapa = antiga;
+    aviso(mensagemErro(e), true);
+  }
+  mostrarFunil();
+}
+
+/* ------------------------------------------------------------------ */
+/* Novo contato                                                        */
+/* ------------------------------------------------------------------ */
+function novoContato() {
+  const f = {
+    nome: el('input', { id: 'n-nome', required: true }),
+    telefone: el('input', { id: 'n-tel', type: 'tel' }),
+    email: el('input', { id: 'n-email', type: 'email' }),
+    cargo: el('input', { id: 'n-cargo' }),
+    interesse: el('select', { id: 'n-int' }, opcoes(INTERESSES, 'indefinido')),
+    tratamento: el('select', { id: 'n-trat' }, opcoes(TRATAMENTOS, 'senhor_a')),
+  };
+  const botao = el('button', { class: 'btn', type: 'submit', text: 'Criar contato' });
+  const corpo = el('form', {
+    class: 'secao',
+    onsubmit: async (ev) => {
+      ev.preventDefault();
+      botao.disabled = true;
+      try {
+        const [novo] = await api('POST', 'contatos', {
+          nome: f.nome.value.trim(), telefone: f.telefone.value.trim() || null, email: f.email.value.trim() || null,
+          cargo: f.cargo.value.trim() || null, interesse: f.interesse.value, tratamento: f.tratamento.value,
+          origem: 'manual', responsavel_id: estado.eu.id, setor_id: estado.eu.setor_id,
+        });
+        fecharModal();
+        aviso('Contato criado');
+        await mostrarFunil();
+        abrirCard(novo.id);
+      } catch (e) { aviso(mensagemErro(e), true); botao.disabled = false; }
+    },
+  },
+  el('div', { class: 'grade' },
+    campo('Nome', f.nome, 'inteiro'), campo('Tratamento', f.tratamento), campo('Interesse', f.interesse),
+    campo('Telefone', f.telefone), campo('E-mail', f.email), campo('Cargo', f.cargo, 'inteiro')),
+  el('div', { class: 'form-linha' }, botao));
+  abrirModal('Novo contato', [corpo]);
+  f.nome.focus();
+}
+
+function campo(rotulo, input, extra) {
+  return el('div', { class: 'campo' + (extra ? ' ' + extra : '') }, el('label', { for: input.id, text: rotulo }), input);
+}
+
+/* ------------------------------------------------------------------ */
+/* Card aberto                                                         */
+/* ------------------------------------------------------------------ */
+function abrirModal(titulo, secoes, rodape) {
+  fecharModal();
+  const fundo = el('div', {
+    class: 'fundo-modal', id: 'modal',
+    onclick: (e) => { if (e.target === fundo) fecharModal(); },
+  },
+  el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': titulo },
+    el('div', { class: 'modal-topo' }, el('h3', { text: titulo }),
+      el('button', { class: 'fechar', 'aria-label': 'Fechar', text: '×', onclick: fecharModal })),
+    secoes, rodape || null));
+  document.body.append(fundo);
+  document.addEventListener('keydown', escFecha);
+}
+function escFecha(e) { if (e.key === 'Escape') fecharModal(); }
+function fecharModal() {
+  $('modal')?.remove();
+  document.removeEventListener('keydown', escFecha);
+}
+
+async function abrirCard(id) {
+  abrirModal('Carregando…', [el('div', { class: 'carregando', text: 'Carregando…' })]);
+  let c, visitas, propostas, historico, tarefas;
+  try {
+    [[c], tarefas, visitas, propostas, historico] = await Promise.all([
+      api('GET', 'contatos?select=*&id=eq.' + q(id)),
+      api('GET', 'tarefas?select=*&contato_id=eq.' + q(id) + '&order=criado_em.desc'),
+      api('GET', 'visitas?select=*&contato_id=eq.' + q(id) + '&order=data_hora.desc'),
+      api('GET', 'propostas?select=*&contato_id=eq.' + q(id) + '&order=criado_em.desc'),
+      api('GET', 'historico?select=*&contato_id=eq.' + q(id) + '&order=criado_em.desc&limit=200'),
+    ]);
+  } catch (e) { fecharModal(); aviso(mensagemErro(e), true); return; }
+  if (!c) { fecharModal(); aviso('Contato não encontrado ou sem acesso.', true); return; }
+
+  const f = {
+    nome: el('input', { id: 'c-nome', value: c.nome, required: true }),
+    tratamento: el('select', { id: 'c-trat' }, opcoes(TRATAMENTOS, c.tratamento)),
+    telefone: el('input', { id: 'c-tel', type: 'tel', value: c.telefone || '' }),
+    email: el('input', { id: 'c-email', type: 'email', value: c.email || '' }),
+    cargo: el('input', { id: 'c-cargo', value: c.cargo || '' }),
+    interesse: el('select', { id: 'c-int' }, opcoes(INTERESSES, c.interesse)),
+    etapa: el('select', { id: 'c-etapa' }, opcoes(ETAPAS, c.etapa)),
+    situacao: el('select', { id: 'c-sit' }, opcoes(SITUACOES, c.situacao)),
+    valor_negocio: el('input', { id: 'c-valor', type: 'number', min: 0, step: '0.01', value: c.valor_negocio ?? '' }),
+    proxima_acao: el('input', { id: 'c-prox', value: c.proxima_acao || '', placeholder: 'Ex.: Ligar para confirmar a visita' }),
+    proxima_acao_em: el('input', { id: 'c-prox-em', type: 'datetime-local', value: paraCampoDataHora(c.proxima_acao_em) }),
+  };
+  const valores = () => ({
+    nome: f.nome.value.trim(), tratamento: f.tratamento.value, telefone: f.telefone.value.trim() || null,
+    email: f.email.value.trim() || null, cargo: f.cargo.value.trim() || null, interesse: f.interesse.value,
+    etapa: f.etapa.value, situacao: f.situacao.value,
+    valor_negocio: f.valor_negocio.value === '' ? null : Number(f.valor_negocio.value),
+    proxima_acao: f.proxima_acao.value.trim() || null, proxima_acao_em: doCampoDataHora(f.proxima_acao_em.value),
+  });
+  const salvar = el('button', { class: 'btn', text: 'Salvar' });
+  salvar.addEventListener('click', async () => {
+    const v = valores();
+    if (!v.nome) { aviso('O nome não pode ficar vazio.', true); return; }
+    const mudou = {};
+    for (const [k, val] of Object.entries(v)) {
+      const antes = k === 'valor_negocio' ? (c[k] === null ? null : Number(c[k])) : (c[k] ?? null);
+      if (val !== antes) mudou[k] = val;
+    }
+    if (!Object.keys(mudou).length) { aviso('Nada mudou.'); return; }
+    salvar.disabled = true;
+    try {
+      await api('PATCH', 'contatos?id=eq.' + q(c.id), mudou);
+      aviso('Salvo');
+      await abrirCard(c.id);
+      if (estado.aba === 'funil') mostrarFunil();
+    } catch (e) { aviso(mensagemErro(e), true); salvar.disabled = false; }
+  });
+
+  const datas = ETAPAS.filter(([e]) => DATA_ETAPA[e] && c[DATA_ETAPA[e]])
+    .map(([e, nome]) => el('li', {}, el('span', { text: nome }), el('span', { class: 'quando', text: fmtDataHora(c[DATA_ETAPA[e]]) })));
+
+  const secaoDados = el('div', { class: 'secao' },
+    el('h4', { text: 'Dados do cliente' }),
+    el('div', { class: 'grade' },
+      campo('Nome', f.nome, 'inteiro'), campo('Tratamento', f.tratamento), campo('Interesse', f.interesse),
+      campo('Telefone', f.telefone), campo('E-mail', f.email), campo('Cargo', f.cargo), campo('Valor do negócio (R$)', f.valor_negocio),
+      campo('Etapa', f.etapa), campo('Situação', f.situacao)),
+    el('p', { class: 'quando', text: 'Origem: ' + (CANAIS[c.origem] || c.origem) + ' · Responsável: ' + (nomeEquipe(c.responsavel_id) || 'ninguém') + ' · Criado em ' + fmtData(c.criado_em) }));
+
+  const secaoProx = el('div', { class: 'secao' },
+    el('h4', { text: 'Próxima ação' }),
+    el('div', { class: 'grade' }, campo('O que fazer', f.proxima_acao), campo('Quando', f.proxima_acao_em)));
+
+  const secaoVisitas = el('div', { class: 'secao' },
+    el('h4', { text: 'Visitas' }),
+    visitas.length ? el('ul', { class: 'lista' }, visitas.map((v) => el('li', {},
+      el('strong', { text: fmtDataHora(v.data_hora) }), el('span', { text: v.endereco || '' }),
+      el('span', { class: 'etiqueta', text: STATUS_VISITA[v.status] }),
+      v.status === 'agendada' ? el('span', { class: 'acoes' },
+        el('button', { class: 'btn pequeno claro', text: 'Realizada', onclick: () => mudarVisita(v.id, 'realizada', c.id) }),
+        el('button', { class: 'btn pequeno claro', text: 'Cancelar', onclick: () => mudarVisita(v.id, 'cancelada', c.id) })) : null)))
+      : el('div', { class: 'vazio', text: 'Nenhuma visita.' }),
+    formVisita(c.id));
+
+  const secaoPropostas = el('div', { class: 'secao' },
+    el('h4', { text: 'Propostas' }),
+    propostas.length ? el('ul', { class: 'lista' }, propostas.map((p) => el('li', {},
+      el('strong', { text: fmtReais(p.valor) }), el('span', { text: p.condicoes || '' }),
+      el('span', { class: 'quando', text: fmtData(p.criado_em) }),
+      el('span', { class: 'acoes' }, el('select', {
+        'aria-label': 'Situação da proposta',
+        onchange: (e) => mudarProposta(p.id, e.target.value, c.id),
+      }, opcoes(Object.entries(STATUS_PROPOSTA), p.status))))))
+      : el('div', { class: 'vazio', text: 'Nenhuma proposta.' }),
+    formProposta(c.id));
+
+  const secaoFichaCad = await secaoFicha(c);
+  const secaoDatas = datas.length ? el('div', { class: 'secao' }, el('h4', { text: 'Entrada em cada etapa' }), el('ul', { class: 'lista' }, datas)) : null;
+
+  const secaoHist = el('div', { class: 'secao' },
+    el('h4', { text: 'Histórico' }),
+    historico.length ? el('ul', { class: 'lista' }, historico.map((h) => el('li', {},
+      el('span', { text: textoHistorico(h) }),
+      el('span', { class: 'quando', text: fmtDataHora(h.criado_em) + (h.feito_por ? ' · ' + nomeEquipe(h.feito_por) : ' · sistema') }))))
+      : el('div', { class: 'vazio', text: 'Sem registros.' }));
+
+  const secaoTarefas = el('div', { class: 'secao' },
+    el('h4', { text: 'Tarefas deste contato' }),
+    tarefas.length ? el('ul', { class: 'lista' }, tarefas.map((t) => linhaTarefa(t, () => abrirCard(c.id))))
+      : el('div', { class: 'vazio', text: 'Nenhuma tarefa.' }),
+    formTarefa(c.id, () => abrirCard(c.id)));
+
+  abrirModal(c.nome, [secaoDados, secaoProx, el('div', { class: 'secao' }, el('h4', { text: 'Conversa' }), painelConversa(c)),
+    secaoTarefas, secaoVisitas, secaoPropostas, secaoFichaCad, secaoTransferir(c), secaoDatas, secaoHist, secaoArquivar(c)],
+    el('div', { class: 'rodape-modal' }, el('button', { class: 'btn claro', text: 'Fechar', onclick: fecharModal }), salvar));
+}
+
+function textoHistorico(h) {
+  const d = h.detalhes || {};
+  const base = TIPOS_HISTORICO[h.tipo] || h.tipo;
+  if (h.tipo === 'etapa') return `${base}: ${NOME_ETAPA[d.de] || d.de} → ${NOME_ETAPA[d.para] || d.para}`;
+  if (h.tipo === 'transferencia') return `${base} de ${nomeEquipe(d.de) || 'ninguém'} para ${nomeEquipe(d.para)}`;
+  if (h.tipo === 'distribuicao') return `${base} para ${nomeEquipe(d.para) || 'ninguém (setor sem pessoa ativa)'}`;
+  if (h.tipo === 'ficha') return `${base}: ${(STATUS_FICHA[d.status] || d.status || '').toLowerCase()}${d.modelo && MODELOS_FICHA[d.modelo] ? ' (' + MODELOS_FICHA[d.modelo].nome + ')' : ''}`;
+  if (h.tipo === 'criacao') return `${base} (${CANAIS[d.origem] || d.origem || ''})`;
+  return base;
+}
+
+function formVisita(contatoId) {
+  const quando = el('input', { type: 'datetime-local', id: 'v-quando', required: true });
+  const onde = el('input', { id: 'v-onde', placeholder: 'Endereço do imóvel' });
+  return el('form', {
+    class: 'form-linha',
+    onsubmit: async (ev) => {
+      ev.preventDefault();
+      try {
+        await api('POST', 'visitas', { contato_id: contatoId, data_hora: doCampoDataHora(quando.value), endereco: onde.value.trim() || null, acompanhante_id: estado.eu.id });
+        aviso('Visita agendada'); abrirCard(contatoId);
+      } catch (e) { aviso(mensagemErro(e), true); }
+    },
+  }, campo('Data e hora', quando), campo('Endereço', onde), el('button', { class: 'btn pequeno', type: 'submit', text: 'Agendar' }));
+}
+async function mudarVisita(id, status, contatoId) {
+  try { await api('PATCH', 'visitas?id=eq.' + q(id), { status }); aviso('Visita atualizada'); abrirCard(contatoId); }
+  catch (e) { aviso(mensagemErro(e), true); }
+}
+function formProposta(contatoId) {
+  const valor = el('input', { type: 'number', min: 0, step: '0.01', id: 'p-valor', required: true });
+  const cond = el('input', { id: 'p-cond', placeholder: 'Ex.: entrada de 20%, financiamento' });
+  return el('form', {
+    class: 'form-linha',
+    onsubmit: async (ev) => {
+      ev.preventDefault();
+      try {
+        await api('POST', 'propostas', { contato_id: contatoId, valor: Number(valor.value), condicoes: cond.value.trim() || null, criado_por: estado.eu.id });
+        aviso('Proposta registrada'); abrirCard(contatoId);
+      } catch (e) { aviso(mensagemErro(e), true); }
+    },
+  }, campo('Valor (R$)', valor), campo('Condições', cond), el('button', { class: 'btn pequeno', type: 'submit', text: 'Registrar' }));
+}
+async function mudarProposta(id, status, contatoId) {
+  try { await api('PATCH', 'propostas?id=eq.' + q(id), { status }); aviso('Proposta atualizada'); abrirCard(contatoId); }
+  catch (e) { aviso(mensagemErro(e), true); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Busca                                                               */
+/* ------------------------------------------------------------------ */
+async function buscar(termo, caixa) {
+  termo = termo.trim();
+  if (termo.length < 2) { caixa.classList.add('oculto'); return; }
+  try {
+    const achados = await rpc('buscar_contatos', { p_termo: termo });
+    caixa.replaceChildren(...(achados.length ? achados.map((c) => el('button', {
+      class: 'resultado', type: 'button',
+      onclick: () => { caixa.classList.add('oculto'); abrirCard(c.id); },
+    }, c.nome, el('small', { text: [NOME_ETAPA[c.etapa], c.telefone, c.email, c.cargo].filter(Boolean).join(' · ') })))
+      : [el('div', { class: 'resultado', text: 'Nada encontrado.' })]));
+    caixa.classList.remove('oculto');
+  } catch (e) { aviso(mensagemErro(e), true); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Painel do mês (só Gestão)                                           */
+/* ------------------------------------------------------------------ */
+async function mostrarPainel(mesEscolhido) {
+  const main = $('conteudo');
+  const hoje = new Date();
+  const mes = mesEscolhido || `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+  const seletor = el('input', { type: 'month', value: mes, 'aria-label': 'Mês', onchange: (e) => e.target.value && mostrarPainel(e.target.value) });
+  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  let d;
+  try { d = await rpc('painel_mes', { p_mes: mes + '-01' }); }
+  catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+
+  const kpi = (rotulo, valor, detalhe) => el('div', { class: 'kpi' },
+    el('div', { class: 'rotulo', text: rotulo }), el('div', { class: 'valor', text: valor }), detalhe ? el('div', { class: 'detalhe', text: detalhe }) : null);
+  const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
+  const barra = (atual, meta, formato) => {
+    const p = pct(atual, meta);
+    const preenchido = el('div', { class: p >= 100 ? 'batida' : '' });
+    requestAnimationFrame(() => { preenchido.style.width = Math.min(p, 100) + '%'; });
+    return [el('div', { class: 'barra-meta', role: 'progressbar', 'aria-valuenow': p, 'aria-valuemin': 0, 'aria-valuemax': 100 }, preenchido),
+      el('div', { class: 'meta-numeros' },
+        el('span', {}, el('strong', { text: formato(atual) }), ' de ' + (meta ? formato(meta) : 'meta não definida')),
+        el('span', { text: meta ? p + '%' : '' }))];
+  };
+  const metaV = el('input', { type: 'number', min: 0, id: 'm-v', value: d.meta_vendas || '' });
+  const metaF = el('input', { type: 'number', min: 0, step: '1000', id: 'm-f', value: d.meta_faturamento || '' });
+  const salvarMeta = el('button', { class: 'btn pequeno', type: 'submit', text: 'Salvar meta' });
+
+  main.replaceChildren(
+    el('div', { class: 'barra' }, el('h2', { text: 'Painel do mês' }), el('div', { class: 'direita' }, seletor)),
+    el('div', { class: 'kpis' },
+      kpi('Leads', d.leads, 'contatos novos no mês'),
+      kpi('Visitas agendadas', d.visitas_agendadas, 'com data no mês'),
+      kpi('Visitas realizadas', d.visitas_realizadas, d.visitas_agendadas ? pct(d.visitas_realizadas, d.visitas_agendadas) + '% das agendadas' : ''),
+      kpi('Propostas', d.propostas, 'feitas no mês'),
+      kpi('Vendas', d.vendas, 'cards que chegaram ao Fechamento'),
+      kpi('Faturamento', fmtReais(d.faturamento), 'soma do valor do negócio')),
+    el('div', { class: 'meta-bloco' }, el('h3', { text: 'Faturamento contra a meta' }), barra(Number(d.faturamento), Number(d.meta_faturamento), fmtReais)),
+    el('div', { class: 'meta-bloco' }, el('h3', { text: 'Vendas contra a meta' }), barra(Number(d.vendas), Number(d.meta_vendas), (n) => String(n))),
+    el('form', {
+      class: 'meta-bloco',
+      onsubmit: async (ev) => {
+        ev.preventDefault();
+        salvarMeta.disabled = true;
+        const corpo = { meta_vendas: Number(metaV.value || 0), meta_faturamento: Number(metaF.value || 0), atualizado_por: estado.eu.id, atualizado_em: new Date().toISOString() };
+        try {
+          const atualizado = await api('PATCH', 'metas?mes=eq.' + q(mes + '-01'), corpo);
+          if (!atualizado.length) await api('POST', 'metas', Object.assign({ mes: mes + '-01' }, corpo));
+          aviso('Meta salva'); mostrarPainel(mes);
+        } catch (e) { aviso(mensagemErro(e), true); salvarMeta.disabled = false; }
+      },
+    },
+    el('h3', { text: 'Meta do mês' }),
+    el('div', { class: 'form-linha' }, campo('Vendas', metaV), campo('Faturamento (R$)', metaF), salvarMeta)));
+}
+
+/* ------------------------------------------------------------------ */
+/* Conversas                                                           */
+/* ------------------------------------------------------------------ */
+const AUTOR = { cliente: 'Cliente', equipe: 'Equipe', ia: 'IA' };
+
+async function mostrarConversas(selecionado) {
+  const main = $('conteudo');
+  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  let lista;
+  try { lista = await rpc('minhas_conversas'); } catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  const painel = el('div', { class: 'conversa-aberta' }, el('div', { class: 'vazio', text: 'Escolha uma conversa.' }));
+  const abrir = async (item, botao) => {
+    document.querySelectorAll('.conversa-item.ativa').forEach((b) => b.classList.remove('ativa'));
+    if (botao) botao.classList.add('ativa');
+    painel.classList.add('aberta');
+    painel.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+    try {
+      const [c] = await api('GET', 'contatos?select=*&id=eq.' + q(item.contato_id));
+      painel.replaceChildren(
+        el('div', { class: 'conversa-topo' },
+          el('button', { class: 'btn pequeno claro voltar', text: '‹ Voltar', onclick: () => painel.classList.remove('aberta') }),
+          el('strong', { text: c.nome }),
+          el('span', { class: 'quando', text: NOME_ETAPA[c.etapa] }),
+          el('button', { class: 'btn pequeno claro', text: 'Abrir card', onclick: () => abrirCard(c.id) })),
+        painelConversa(c));
+    } catch (e) { painel.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); }
+  };
+  const itens = lista.map((it) => {
+    const b = el('button', { class: 'conversa-item', type: 'button' },
+      el('div', { class: 'linha-topo' }, el('strong', { text: it.nome }), el('span', { class: 'quando', text: fmtDataHora(it.ultima_em) })),
+      el('div', { class: 'previa', text: it.ultima_mensagem ? (AUTOR[it.ultimo_autor] + ': ' + it.ultima_mensagem) : 'Sem mensagens ainda' }),
+      ehGestao() ? el('div', { class: 'quando', text: nomeEquipe(it.responsavel_id) || 'Sem responsável' }) : null);
+    b.addEventListener('click', () => abrir(it, b));
+    return b;
+  });
+  main.replaceChildren(
+    el('div', { class: 'barra' }, el('h2', { text: ehGestao() ? 'Conversas' : 'Minhas conversas' }),
+      el('div', { class: 'direita' }, el('button', { class: 'btn claro', text: 'Atualizar', onclick: () => mostrarConversas() }))),
+    el('div', { class: 'conversas' },
+      el('div', { class: 'conversa-lista' }, itens.length ? itens : el('div', { class: 'vazio', text: 'Nenhuma conversa.' })),
+      painel));
+  if (selecionado) { const it = lista.find((x) => x.contato_id === selecionado); if (it) abrir(it); }
+}
+
+// Mensagens de um contato + caixa de resposta. Usada na tela Conversas e no card.
+function painelConversa(c) {
+  const caixa = el('div', { class: 'mensagens' }, el('div', { class: 'carregando', text: 'Carregando…' }));
+  const carregar = async () => {
+    try {
+      const msgs = await api('GET', 'mensagens?select=*&contato_id=eq.' + q(c.id) + '&order=enviada_em.asc&limit=500');
+      caixa.replaceChildren(...(msgs.length ? msgs.map((m) => el('div', { class: 'bolha ' + m.autor },
+        el('div', { class: 'quem', text: (m.autor === 'equipe' ? nomeEquipe(m.equipe_id) || 'Equipe' : AUTOR[m.autor]) + ' · ' + (CANAIS[m.canal] || m.canal) }),
+        el('div', { class: 'texto', text: m.texto || '(anexo)' }),
+        el('div', { class: 'quando', text: fmtDataHora(m.enviada_em) })))
+        : [el('div', { class: 'vazio', text: 'Nenhuma mensagem ainda.' })]));
+      caixa.scrollTop = caixa.scrollHeight;
+    } catch (e) { caixa.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); }
+  };
+  carregar();
+  const texto = el('textarea', { rows: 2, placeholder: 'Escreva a resposta…', 'aria-label': 'Resposta' });
+  const enviar = el('button', { class: 'btn', type: 'submit', text: 'Enviar' });
+  const form = el('form', {
+    class: 'responder',
+    onsubmit: async (ev) => {
+      ev.preventDefault();
+      if (!texto.value.trim()) return;
+      enviar.disabled = true;
+      try {
+        await enviarMensagem(c.id, texto.value.trim());
+        texto.value = '';
+        await carregar();
+      } catch (e) { aviso(mensagemErro(e), true); }
+      enviar.disabled = false;
+    },
+  }, texto, enviar);
+  return el('div', { class: 'conversa' }, caixa, form);
+}
+
+// O envio passa pela função do servidor (que guarda a chave do WhatsApp/Meta).
+async function enviarMensagem(contatoId, texto) {
+  if (sessao && Date.now() > sessao.expires_at - 60000) await renovar().catch(() => {});
+  const resp = await fetch(CONFIG.SUPABASE_URL + '/functions/v1/enviar-mensagem', {
+    method: 'POST',
+    headers: { apikey: CONFIG.SUPABASE_CHAVE_PUBLICA, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contato_id: contatoId, texto }),
+  });
+  if (resp.status === 404) throw new Error('O envio ainda não está ligado: falta conectar o WhatsApp e os outros canais.');
+  const dados = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(dados.message || 'Não foi possível enviar.');
+  return dados;
+}
+
+/* ------------------------------------------------------------------ */
+/* Transferir, sair da conversa e arquivar (dentro do card)            */
+/* ------------------------------------------------------------------ */
+function secaoTransferir(c) {
+  const eu = estado.eu.id;
+  const pessoas = Object.values(estado.equipe).filter((p) => p.ativo && p.id !== c.responsavel_id)
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const para = el('select', { id: 't-para' }, el('option', { value: '', text: 'Escolha a pessoa' }),
+    pessoas.map((p) => el('option', { value: p.id, text: `${p.nome} (${NOME_SETOR[p.setor_id] || p.setor_id})` })));
+  const motivo = el('input', { id: 't-motivo', placeholder: 'Opcional' });
+  const continuar = el('input', { type: 'radio', name: 't-op', id: 't-cont', value: 'sim' });
+  const sairOp = el('input', { type: 'radio', name: 't-op', id: 't-sair', value: 'nao', checked: true });
+  const botao = el('button', { class: 'btn pequeno', type: 'submit', text: 'Transferir' });
+  const form = el('form', {
+    onsubmit: async (ev) => {
+      ev.preventDefault();
+      if (!para.value) { aviso('Escolha para quem transferir.', true); return; }
+      botao.disabled = true;
+      try {
+        await rpc('transferir_contato', { p_contato: c.id, p_para: para.value, p_motivo: motivo.value.trim() || null, p_continuar: continuar.checked });
+        aviso('Transferido para ' + nomeEquipe(para.value));
+        if (continuar.checked || ehGestao()) await abrirCard(c.id); else fecharModal();
+        if (estado.aba === 'funil') mostrarFunil(); else if (estado.aba === 'conversas') mostrarConversas();
+      } catch (e) { aviso(mensagemErro(e), true); botao.disabled = false; }
+    },
+  },
+  el('div', { class: 'grade' }, campo('Transferir para', para), campo('Motivo', motivo)),
+  el('div', { class: 'opcoes-radio' },
+    el('label', { for: 't-cont' }, continuar, ' Continuar na conversa'),
+    el('label', { for: 't-sair' }, sairOp, ' Sair da conversa')),
+  el('p', { class: 'quando', text: 'A nova pessoa recebe a conversa inteira e todo o histórico.' }),
+  el('div', { class: 'form-linha' }, botao));
+  const souAcompanhante = c.responsavel_id !== eu && !ehGestao();
+  return el('div', { class: 'secao' }, el('h4', { text: 'Transferir' }), form,
+    souAcompanhante ? el('div', { class: 'form-linha' }, el('button', {
+      class: 'btn pequeno claro', type: 'button', text: 'Sair desta conversa',
+      onclick: async () => {
+        try { await rpc('sair_da_conversa', { p_contato: c.id }); aviso('Você saiu da conversa'); fecharModal(); irPara(estado.aba); }
+        catch (e) { aviso(mensagemErro(e), true); }
+      },
+    })) : null);
+}
+
+function secaoArquivar(c) {
+  const botao = el('button', { class: 'btn pequeno perigo', type: 'button', text: 'Apagar contato' });
+  let confirmando = false;
+  botao.addEventListener('click', async () => {
+    if (!confirmando) {
+      confirmando = true;
+      botao.textContent = 'Clique de novo para confirmar';
+      setTimeout(() => { confirmando = false; botao.textContent = 'Apagar contato'; }, 4000);
+      return;
+    }
+    try {
+      await rpc('arquivar_contato', { p_contato: c.id });
+      aviso('Contato apagado. A Gestão pode recuperar em até 30 dias.');
+      fecharModal(); irPara(estado.aba);
+    } catch (e) { aviso(mensagemErro(e), true); }
+  });
+  return el('div', { class: 'secao' }, el('h4', { text: 'Apagar' }),
+    el('p', { class: 'quando', text: 'O contato some para a equipe. A Gestão consegue recuperar em até 30 dias; depois disso ele é apagado de vez.' }),
+    botao);
+}
+
+async function mostrarArquivados() {
+  const main = $('conteudo');
+  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  let lista;
+  try { lista = await api('GET', 'contatos?select=id,nome,arquivado_em,arquivado_por,responsavel_id&arquivado_em=not.is.null&order=arquivado_em.desc&limit=500'); }
+  catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  main.replaceChildren(
+    el('div', { class: 'barra' }, el('h2', { text: 'Contatos apagados (últimos 30 dias)' })),
+    el('div', { class: 'secao sem-margem' }, lista.length ? el('ul', { class: 'lista' }, lista.map((c) => el('li', {},
+      el('strong', { text: c.nome }),
+      el('span', { class: 'quando', text: 'Apagado em ' + fmtDataHora(c.arquivado_em) + ' por ' + (nomeEquipe(c.arquivado_por) || '?') }),
+      el('span', { class: 'acoes' }, el('button', {
+        class: 'btn pequeno claro', text: 'Recuperar',
+        onclick: async () => {
+          try { await rpc('restaurar_contato', { p_contato: c.id }); aviso('Contato recuperado'); mostrarArquivados(); }
+          catch (e) { aviso(mensagemErro(e), true); }
+        },
+      })))))
+      : el('div', { class: 'vazio', text: 'Nenhum contato apagado.' })));
+}
+
+/* ------------------------------------------------------------------ */
+/* Tarefas                                                             */
+/* ------------------------------------------------------------------ */
+function linhaTarefa(t, depois, nomesContato) {
+  const atrasada = !t.feita_em && t.prazo && new Date(t.prazo) < new Date();
+  const marca = el('input', {
+    type: 'checkbox', checked: !!t.feita_em, 'aria-label': 'Feita',
+    onchange: async (e) => {
+      try { await api('PATCH', 'tarefas?id=eq.' + q(t.id), { feita_em: e.target.checked ? new Date().toISOString() : null }); depois(); }
+      catch (err) { aviso(mensagemErro(err), true); e.target.checked = !e.target.checked; }
+    },
+  });
+  return el('li', { class: t.feita_em ? 'feita' : '' }, marca,
+    el('span', { class: 'tarefa-titulo', text: t.titulo }),
+    nomesContato && t.contato_id && nomesContato[t.contato_id] ? el('button', {
+      class: 'link', type: 'button', text: nomesContato[t.contato_id], onclick: () => abrirCard(t.contato_id),
+    }) : null,
+    el('span', { class: 'quando' + (atrasada ? ' atrasada' : ''), text: t.prazo ? fmtDataHora(t.prazo) : 'sem prazo' }),
+    ehGestao() && t.responsavel_id !== estado.eu.id ? el('span', { class: 'quando', text: '· ' + nomeEquipe(t.responsavel_id) }) : null);
+}
+
+function formTarefa(contatoId, depois) {
+  const titulo = el('input', { id: 'tf-titulo-' + (contatoId || 'geral'), required: true, placeholder: 'Ex.: Ligar para confirmar documentos' });
+  const prazo = el('input', { id: 'tf-prazo-' + (contatoId || 'geral'), type: 'datetime-local' });
+  return el('form', {
+    class: 'form-linha',
+    onsubmit: async (ev) => {
+      ev.preventDefault();
+      try {
+        await api('POST', 'tarefas', { titulo: titulo.value.trim(), prazo: doCampoDataHora(prazo.value), contato_id: contatoId || null, responsavel_id: estado.eu.id, criado_por: estado.eu.id });
+        aviso('Tarefa criada'); depois();
+      } catch (e) { aviso(mensagemErro(e), true); }
+    },
+  }, campo('Nova tarefa', titulo), campo('Prazo', prazo), el('button', { class: 'btn pequeno', type: 'submit', text: 'Criar' }));
+}
+
+async function nomesDosContatos() {
+  const lista = await api('GET', 'contatos?select=id,nome&limit=5000');
+  return Object.fromEntries(lista.map((c) => [c.id, c.nome]));
+}
+
+async function mostrarTarefas(verTodas) {
+  const main = $('conteudo');
+  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  let tarefas, nomes;
+  const filtro = verTodas && ehGestao() ? '' : '&responsavel_id=eq.' + q(estado.eu.id);
+  try {
+    [tarefas, nomes] = await Promise.all([
+      api('GET', 'tarefas?select=*&feita_em=is.null' + filtro + '&order=prazo.asc&limit=1000'),
+      nomesDosContatos(),
+    ]);
+  } catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  const recarregar = () => mostrarTarefas(verTodas);
+  const agora = new Date();
+  const atrasadas = tarefas.filter((t) => t.prazo && new Date(t.prazo) < agora);
+  const proximas = tarefas.filter((t) => !t.prazo || new Date(t.prazo) >= agora);
+  const bloco = (titulo, lista) => el('div', { class: 'secao sem-margem' }, el('h4', { text: `${titulo} (${lista.length})` }),
+    lista.length ? el('ul', { class: 'lista' }, lista.map((t) => linhaTarefa(t, recarregar, nomes))) : el('div', { class: 'vazio', text: 'Nada aqui.' }));
+  main.replaceChildren(
+    el('div', { class: 'barra' }, el('h2', { text: verTodas ? 'Tarefas de toda a equipe' : 'Minhas tarefas' }),
+      el('div', { class: 'direita' },
+        ehGestao() ? el('button', { class: 'btn claro', text: verTodas ? 'Ver só as minhas' : 'Ver de toda a equipe', onclick: () => mostrarTarefas(!verTodas) }) : null)),
+    el('div', { class: 'secao sem-margem' }, formTarefa(null, recarregar)),
+    bloco('Atrasadas', atrasadas), bloco('Próximas', proximas));
+}
+
+/* ------------------------------------------------------------------ */
+/* Calendário: agenda dos próximos 30 dias                             */
+/* ------------------------------------------------------------------ */
+async function mostrarCalendario() {
+  const main = $('conteudo');
+  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const fim = new Date(hoje.getTime() + 31 * 86400000);
+  const desde = hoje.toISOString();
+  let visitas, tarefas, contatos;
+  try {
+    [visitas, tarefas, contatos] = await Promise.all([
+      api('GET', 'visitas?select=*&data_hora=gte.' + q(desde) + '&order=data_hora.asc&limit=1000'),
+      api('GET', 'tarefas?select=*&feita_em=is.null&responsavel_id=eq.' + q(estado.eu.id) + '&prazo=gte.' + q(desde) + '&order=prazo.asc&limit=1000'),
+      api('GET', 'contatos?select=id,nome,proxima_acao,proxima_acao_em&arquivado_em=is.null&proxima_acao_em=gte.' + q(desde) + '&order=proxima_acao_em.asc&limit=1000'),
+    ]);
+  } catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  const nomes = await nomesDosContatos().catch(() => ({}));
+  const eventos = [
+    ...visitas.filter((v) => v.status !== 'cancelada').map((v) => ({
+      quando: v.data_hora, tipo: 'Visita', texto: (nomes[v.contato_id] || '') + (v.endereco ? ' · ' + v.endereco : ''), contato: v.contato_id, classe: 'visita',
+    })),
+    ...tarefas.map((t) => ({ quando: t.prazo, tipo: 'Tarefa', texto: t.titulo + (t.contato_id && nomes[t.contato_id] ? ' · ' + nomes[t.contato_id] : ''), contato: t.contato_id, classe: 'tarefa' })),
+    ...contatos.map((c) => ({ quando: c.proxima_acao_em, tipo: 'Próxima ação', texto: c.proxima_acao ? c.proxima_acao + ' · ' + c.nome : c.nome, contato: c.id, classe: 'acao' })),
+  ].filter((e) => new Date(e.quando) < fim).sort((a, b) => new Date(a.quando) - new Date(b.quando));
+
+  const porDia = new Map();
+  for (const ev of eventos) {
+    const dia = new Date(ev.quando).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: '2-digit', month: 'long' });
+    if (!porDia.has(dia)) porDia.set(dia, []);
+    porDia.get(dia).push(ev);
+  }
+  const hora = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+  main.replaceChildren(
+    el('div', { class: 'barra' }, el('h2', { text: 'Calendário · próximos 30 dias' }),
+      el('div', { class: 'direita' }, el('button', { class: 'btn claro', text: 'Atualizar', onclick: mostrarCalendario }))),
+    ...(porDia.size ? [...porDia.entries()].map(([dia, evs]) => el('div', { class: 'secao sem-margem dia' },
+      el('h4', { text: dia.charAt(0).toUpperCase() + dia.slice(1) }),
+      el('ul', { class: 'lista' }, evs.map((ev) => el('li', {},
+        el('span', { class: 'hora', text: hora(ev.quando) }),
+        el('span', { class: 'etiqueta ' + ev.classe, text: ev.tipo }),
+        ev.contato ? el('button', { class: 'link', type: 'button', text: ev.texto, onclick: () => abrirCard(ev.contato) }) : el('span', { text: ev.texto }))))))
+      : [el('div', { class: 'secao sem-margem' }, el('div', { class: 'vazio', text: 'Nada marcado para os próximos 30 dias.' }))]));
+}
+
+/* ------------------------------------------------------------------ */
+/* Exportar (fica registrado; acima de 50 contatos a Gestão é avisada) */
+/* ------------------------------------------------------------------ */
+async function exportar() {
+  try {
+    const lista = await api('GET', 'contatos?select=nome,telefone,email,cargo,interesse,origem,etapa,situacao,responsavel_id,valor_negocio,criado_em&arquivado_em=is.null&order=nome.asc&limit=10000');
+    if (!lista.length) { aviso('Nada para exportar.'); return; }
+    await rpc('registrar_exportacao', { p_quantidade: lista.length, p_filtro: estado.aba });
+    // Evita que uma célula seja lida como fórmula no Excel (=, +, -, @).
+    const celula = (v) => {
+      let t = v === null || v === undefined ? '' : String(v);
+      if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+      return '"' + t.replace(/"/g, '""') + '"';
+    };
+    const cab = ['Nome', 'Telefone', 'E-mail', 'Cargo', 'Interesse', 'Origem', 'Etapa', 'Situação', 'Responsável', 'Valor do negócio', 'Criado em'];
+    const linhas = lista.map((c) => [c.nome, c.telefone, c.email, c.cargo, c.interesse, CANAIS[c.origem] || c.origem, NOME_ETAPA[c.etapa],
+      c.situacao, nomeEquipe(c.responsavel_id), c.valor_negocio, fmtData(c.criado_em)].map(celula).join(';'));
+    const csv = '﻿' + [cab.map(celula).join(';'), ...linhas].join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = el('a', { href: url, download: 'contatos-' + new Date().toISOString().slice(0, 10) + '.csv' });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    aviso(lista.length + ' contatos exportados');
+  } catch (e) { aviso(mensagemErro(e), true); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Partida                                                             */
+/* ------------------------------------------------------------------ */
+(async function partida() {
+  const problema = verificarChave();
+  if (problema) { document.body.replaceChildren(el('div', { class: 'tela-login' }, el('div', { class: 'caixa-login' }, el('h1', { text: 'Configuração' }), el('div', { class: 'aviso erro', text: problema })))); return; }
+
+  // Link de convite ou de nova senha chega com o acesso no endereço (#access_token=...&type=...).
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.get('access_token')) {
+    salvarSessao({
+      access_token: hash.get('access_token'), refresh_token: hash.get('refresh_token'),
+      expires_at: Date.now() + Number(hash.get('expires_in') || 3600) * 1000, user_id: null,
+    });
+    const tipo = hash.get('type');
+    history.replaceState(null, '', location.pathname + location.search);
+    if (tipo === 'recovery') return mostrarNovaSenha('Criar nova senha');
+    if (tipo === 'invite' || tipo === 'signup') return mostrarNovaSenha('Boas-vindas ao CRM! Crie sua senha');
+  }
+  if (hash.get('error_description')) {
+    history.replaceState(null, '', location.pathname + location.search);
+    return mostrarLogin('O link expirou ou já foi usado. Peça um novo.');
+  }
+
+  sessao = lerSessao();
+  if (!sessao) return mostrarLogin();
+  try { await iniciarApp(); } catch (_) { salvarSessao(null); mostrarLogin('Entre de novo.'); }
+})();
+
+/* ------------------------------------------------------------------ */
+/* Ficha cadastral (modelos enviados pela imobiliária em 2026-12-10)   */
+/* Quem vê: responsável pelo contato, setor Contrato e Gestão.         */
+/* ------------------------------------------------------------------ */
+const F_PESSOA = [['nome', 'Nome', 'inteiro'], ['nacionalidade', 'Nacionalidade'], ['estado_civil', 'Estado civil'],
+  ['profissao', 'Profissão'], ['email', 'E-mail'], ['telefones', 'Telefone(s)']];
+const F_ENDERECO = (rotulo) => [['endereco', rotulo, 'inteiro'], ['numero', 'Nº'], ['complemento', 'Complemento'],
+  ['bairro', 'Bairro'], ['municipio', 'Município'], ['estado', 'Estado'], ['cep', 'CEP']];
+const F_TITULAR = [['titular_endereco', 'Titular do endereço de referência (nome, parentesco e telefone)', 'inteiro']];
+const F_REF = [['nome', 'Nome'], ['telefone', 'Telefone'], ['parentesco', 'Grau de parentesco']];
+const F_MORADOR = [['nome', 'Nome'], ['telefone', 'Telefone'], ['email', 'E-mail']];
+
+const S_LOCATARIO_REF = { chave: 'locatario', titulo: 'Dados do locatário', campos: [...F_PESSOA, ...F_ENDERECO('Endereço de referência'), ...F_TITULAR] };
+const S_LOCATARIO_RESIDE = { chave: 'locatario', titulo: 'Dados do locatário', campos: [...F_PESSOA, ...F_ENDERECO('Endereço que reside')] };
+const S_CONJUGE = { chave: 'conjuge', titulo: 'Dados do cônjuge', campos: F_PESSOA };
+const S_REFS = (n, titulo = 'Referência pessoal') => ({ chave: 'referencias', titulo, linhas: n, campos: F_REF });
+const S_MORADORES = { chave: 'moradores', titulo: 'Pessoas que residirão no imóvel', linhas: 2, campos: F_MORADOR };
+
+const D_RG_LOC = ['rg_cpf_locatario', 'RG e CPF do locatário e, se casado(a), do cônjuge'];
+const D_PESSOA = (quem, chave) => [
+  [chave + 'rg_cpf', `RG e CPF do ${quem} e, se casado(a), do cônjuge`],
+  [chave + 'certidao', `Certidão de nascimento ou casamento do ${quem} (se divorciado(a), com averbação do divórcio)`],
+  [chave + 'residencia', `Comprovante de residência do ${quem} (último mês)`],
+  [chave + 'renda', `Comprovantes de renda do ${quem}, 3 últimos meses (contracheques ou extratos)`],
+  [chave + 'ir', `Imposto de Renda do ${quem} do último exercício, com recibo de entrega`],
+];
+
+const MODELOS_FICHA = {
+  pf_loft: { nome: 'Locatário PF · Loft CredPago', titulo: 'Ficha cadastral – Locatário PF | Loft CredPago',
+    secoes: [S_LOCATARIO_REF, S_CONJUGE, S_REFS(1), S_MORADORES], docs: [D_RG_LOC], assinaturas: ['Locatário(a)', 'Cônjuge do(a) locatário(a)'] },
+  pf_residir: { nome: 'Locatário PF · Irá residir', titulo: 'Ficha cadastral – Irá residir',
+    secoes: [S_LOCATARIO_REF, S_CONJUGE, S_REFS(1), S_MORADORES], docs: [D_RG_LOC], assinaturas: ['Locatário(a)', 'Cônjuge do(a) locatário(a)'] },
+  pf_nao_residir: { nome: 'Locatário PF · Loft CredPago · Não irá residir', titulo: 'Ficha cadastral – Locatário PF | Loft CredPago – Não irá residir',
+    secoes: [S_LOCATARIO_RESIDE, S_CONJUGE, S_REFS(2), S_MORADORES], docs: [D_RG_LOC], assinaturas: ['Locatário(a)', 'Cônjuge do(a) locatário(a)'] },
+  pf_nao_residencial: { nome: 'Locatário PF · Loft CredPago · Não residencial', titulo: 'Ficha cadastral – Locatário PF | Loft CredPago – Não residencial',
+    secoes: [S_LOCATARIO_RESIDE, S_CONJUGE, S_REFS(2), S_MORADORES], docs: [D_RG_LOC], assinaturas: ['Locatário(a)', 'Cônjuge do(a) locatário(a)'] },
+  pj_loft: { nome: 'Locatário PJ · Loft CredPago', titulo: 'Ficha cadastral – Locatário PJ | Loft CredPago',
+    secoes: [
+      { chave: 'empresa', titulo: 'Dados da locatária (empresa)', campos: [['nome', 'Nome da empresa', 'inteiro'], ['email', 'E-mail'], ['telefone', 'Telefone'], ['endereco', 'Endereço', 'inteiro']] },
+      { chave: 'socio', titulo: 'Sócio(a)', campos: [...F_PESSOA, ['endereco', 'Endereço que reside', 'inteiro']] },
+      S_REFS(1), S_MORADORES],
+    docs: [['cnpj', 'Cartão CNPJ'], ['contrato_social', 'Contrato social e a última alteração'],
+      ['extratos', 'Comprovantes de renda dos 3 últimos meses: extratos bancários'], ['rg_cpf_socio', 'RG e CPF do sócio'],
+      ['residencia', 'Comprovante de residência do último mês'], ['ir', 'Declaração do Imposto de Renda do último exercício, com recibo de entrega']],
+    assinaturas: ['Locatária'] },
+  pf_fiador: { nome: 'Locatário PF com Fiador PF', titulo: 'Ficha cadastral – Locatário PF | Fiador PF',
+    secoes: [S_LOCATARIO_REF, S_CONJUGE, S_REFS(1), S_MORADORES,
+      { chave: 'fiador', titulo: 'Dados do fiador', campos: [...F_PESSOA, ...F_ENDERECO('Endereço que reside')] },
+      { chave: 'conjuge_fiador', titulo: 'Dados do cônjuge do fiador', campos: F_PESSOA },
+      { chave: 'referencias_fiador', titulo: 'Referências pessoais do fiador', linhas: 2, campos: F_REF }],
+    docs: [...D_PESSOA('locatário', 'loc_'), ...D_PESSOA('fiador', 'fia_'), ['fia_inteiro_teor', 'Certidão de inteiro teor atualizada do imóvel nesta capital (fiador)']],
+    declaracao: 'Declaro serem verdadeiras as informações prestadas nesta ficha e autorizo a Mônica Andrade Imóveis a realizar consultas cadastrais e de crédito necessárias à análise da locação.',
+    assinaturas: ['Locatário(a)', 'Cônjuge do(a) locatário(a)'] },
+};
+const STATUS_FICHA = { enviada: 'Enviada ao cliente', devolvida: 'Devolvida pelo cliente', aprovada: 'Aprovada', recusada: 'Recusada' };
+const TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+
+async function storage(metodo, caminho, corpo, tipo) {
+  if (sessao && Date.now() > sessao.expires_at - 60000) await renovar().catch(() => {});
+  const resp = await fetch(CONFIG.SUPABASE_URL + '/storage/v1/' + caminho, {
+    method: metodo,
+    headers: { apikey: CONFIG.SUPABASE_CHAVE_PUBLICA, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': tipo || 'application/json', 'x-upsert': 'false' },
+    body: corpo,
+  });
+  const txt = await resp.text();
+  let dados = null; try { dados = txt ? JSON.parse(txt) : null; } catch (_) { /* texto */ }
+  if (!resp.ok) throw new Error((dados && (dados.message || dados.error)) || 'Erro ' + resp.status);
+  return dados;
+}
+
+function nomeSeguro(nome) {
+  const base = (nome || 'arquivo').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9._-]+/g, '-').slice(-60);
+  return Date.now() + '-' + base;
+}
+
+async function enviarDocumento(contatoId, arquivo) {
+  if (!TIPOS_ACEITOS.includes(arquivo.type)) throw new Error('Só fotos (JPG, PNG, WEBP) ou PDF.');
+  if (arquivo.size > 10 * 1024 * 1024) throw new Error('O arquivo passa de 10 MB.');
+  const caminho = contatoId + '/documentos/' + nomeSeguro(arquivo.name);
+  await storage('POST', 'object/arquivos/' + caminho.split('/').map(q).join('/'), arquivo, arquivo.type);
+  const [linha] = await api('POST', 'arquivos', { contato_id: contatoId, tipo: 'documento_ficha', caminho, nome_original: arquivo.name, enviado_por: estado.eu.id });
+  return { id: linha.id, caminho, nome: arquivo.name };
+}
+
+async function abrirDocumento(caminho) {
+  const janela = window.open('', '_blank');
+  try {
+    const r = await storage('POST', 'object/sign/arquivos/' + caminho.split('/').map(q).join('/'), JSON.stringify({ expiresIn: 300 }));
+    const url = CONFIG.SUPABASE_URL + '/storage/v1' + (r.signedURL || r.signedUrl);
+    if (janela) { janela.opener = null; janela.location = url; } else window.location.assign(url);
+  } catch (e) { if (janela) janela.close(); aviso(mensagemErro(e), true); }
+}
+
+async function secaoFicha(c) {
+  let pode = false, fichas = [];
+  try {
+    pode = await rpc('pode_ver_documentos', { p_contato: c.id });
+    if (pode) fichas = await api('GET', 'fichas_cadastrais?select=*&contato_id=eq.' + q(c.id) + '&order=enviada_em.desc');
+  } catch (e) { return el('div', { class: 'secao' }, el('h4', { text: 'Ficha cadastral' }), el('div', { class: 'vazio', text: mensagemErro(e) })); }
+  if (!pode) return null;
+  const ativa = fichas.find((x) => x.status !== 'recusada');
+  const recusadas = fichas.filter((x) => x.status === 'recusada');
+  const caixa = el('div', { class: 'secao', id: 'secao-ficha' }, el('h4', { text: 'Ficha cadastral' }));
+  if (!ativa) {
+    const modelo = el('select', { id: 'ficha-modelo' }, opcoes(Object.entries(MODELOS_FICHA).map(([k, m]) => [k, m.nome]), 'pf_loft'));
+    caixa.append(el('div', { class: 'form-linha' }, campo('Modelo da ficha', modelo),
+      el('button', { class: 'btn pequeno', text: 'Criar ficha', onclick: async (ev) => {
+        ev.target.disabled = true;
+        try {
+          await api('POST', 'fichas_cadastrais', { contato_id: c.id, modelo: modelo.value, criada_por: estado.eu.id,
+            dados: { locatario: { nome: c.nome, email: c.email || '', telefones: c.telefone || '' } } });
+          aviso('Ficha criada'); abrirCard(c.id);
+        } catch (e) { aviso(mensagemErro(e), true); ev.target.disabled = false; }
+      } })));
+  } else caixa.append(formFicha(c, ativa));
+  if (recusadas.length) caixa.append(el('p', { class: 'quando', text: recusadas.length + ' ficha(s) recusada(s) antes, guardada(s) no histórico.' }));
+  return caixa;
+}
+
+function formFicha(c, ficha) {
+  const m = MODELOS_FICHA[ficha.modelo] || MODELOS_FICHA.pf_loft;
+  const dados = JSON.parse(JSON.stringify(ficha.dados || {}));
+  const docs = JSON.parse(JSON.stringify(ficha.documentos || {}));
+  const fechada = ficha.status === 'aprovada';
+  let sujo = false;
+  const marcar = () => { sujo = true; salvar.disabled = false; };
+
+  const imovel = el('input', { id: 'ficha-imovel', value: ficha.imovel || '', disabled: fechada, oninput: marcar });
+  const valor = el('input', { id: 'ficha-valor', type: 'number', min: 0, step: '0.01', value: ficha.valor_aluguel ?? '', disabled: fechada, oninput: marcar });
+  const venc = el('select', { id: 'ficha-venc', disabled: fechada, onchange: marcar },
+    opcoes([['', '—'], ['1', 'Dia 01'], ['5', 'Dia 05'], ['15', 'Dia 15'], ['25', 'Dia 25']], ficha.vencimento ? String(ficha.vencimento) : ''));
+
+  const blocos = m.secoes.map((s, n) => {
+    const caixaSec = el('details', { class: 'ficha-bloco', open: n === 0 }, el('summary', { text: s.titulo }));
+    const linhas = s.linhas ? Array.from({ length: s.linhas }, (_, i) => i) : [null];
+    for (const i of linhas) {
+      const alvo = () => {
+        if (i === null) return (dados[s.chave] = dados[s.chave] || {});
+        dados[s.chave] = Array.isArray(dados[s.chave]) ? dados[s.chave] : [];
+        return (dados[s.chave][i] = dados[s.chave][i] || {});
+      };
+      const atual = i === null ? (dados[s.chave] || {}) : ((dados[s.chave] || [])[i] || {});
+      const grade = el('div', { class: 'grade' });
+      if (i !== null && s.linhas > 1) grade.append(el('div', { class: 'inteiro numero-linha', text: (i + 1) + '.' }));
+      for (const [k, rotulo, extra] of s.campos) {
+        const id = `ficha-${s.chave}-${i ?? 0}-${k}`;
+        const inp = el('input', { id, value: atual[k] || '', disabled: fechada, maxlength: 300,
+          oninput: (e) => { alvo()[k] = e.target.value; marcar(); } });
+        grade.append(campo(rotulo, inp, extra));
+      }
+      caixaSec.append(grade);
+    }
+    return caixaSec;
+  });
+
+  const listaDocs = el('ul', { class: 'lista docs' }, m.docs.map(([k, rotulo]) => {
+    const d = docs[k] = docs[k] || { recebido: false, arquivos: [] };
+    const chk = el('input', { type: 'checkbox', id: 'doc-' + k, checked: !!d.recebido, disabled: fechada,
+      onchange: (e) => { d.recebido = e.target.checked; marcar(); } });
+    const arquivos = el('span', { class: 'arquivos' }, (d.arquivos || []).map((a) =>
+      el('button', { class: 'link', type: 'button', text: '📎 ' + a.nome, onclick: () => abrirDocumento(a.caminho) })));
+    const escolher = el('input', { type: 'file', accept: TIPOS_ACEITOS.join(','), class: 'oculto', id: 'arq-' + k,
+      onchange: async (e) => {
+        const arq = e.target.files[0]; if (!arq) return;
+        try {
+          aviso('Enviando…');
+          const a = await enviarDocumento(c.id, arq);
+          d.arquivos = [...(d.arquivos || []), a]; d.recebido = true; chk.checked = true;
+          await api('PATCH', 'fichas_cadastrais?id=eq.' + q(ficha.id), { documentos: docs });
+          arquivos.append(el('button', { class: 'link', type: 'button', text: '📎 ' + a.nome, onclick: () => abrirDocumento(a.caminho) }));
+          aviso('Documento guardado');
+        } catch (err) { aviso(mensagemErro(err), true); }
+        e.target.value = '';
+      } });
+    return el('li', {}, el('label', { class: 'doc-item' }, chk, el('span', { text: rotulo })), arquivos,
+      fechada ? null : el('span', { class: 'acoes' }, escolher, el('button', { class: 'btn pequeno claro', type: 'button', text: 'Anexar', onclick: () => escolher.click() })));
+  }));
+
+  const salvar = el('button', { class: 'btn pequeno', type: 'button', text: 'Salvar ficha', disabled: true, onclick: async () => {
+    salvar.disabled = true;
+    try {
+      await api('PATCH', 'fichas_cadastrais?id=eq.' + q(ficha.id), {
+        imovel: imovel.value.trim() || null, valor_aluguel: valor.value === '' ? null : Number(valor.value),
+        vencimento: venc.value ? Number(venc.value) : null, dados, documentos: docs });
+      sujo = false; aviso('Ficha salva');
+    } catch (e) { aviso(mensagemErro(e), true); salvar.disabled = false; }
+  } });
+
+  const mudarStatus = async (status) => {
+    if (sujo) { aviso('Salve a ficha antes.', true); return; }
+    const agora = new Date().toISOString();
+    const corpo = { status };
+    if (status === 'devolvida') corpo.devolvida_em = agora;
+    if (status === 'aprovada' || status === 'recusada') { corpo.decidida_em = agora; corpo.decidida_por = estado.eu.id; }
+    try {
+      await api('PATCH', 'fichas_cadastrais?id=eq.' + q(ficha.id), corpo);
+      if (status === 'aprovada') {
+        await api('POST', 'tarefas', { titulo: 'Entregar as chaves', contato_id: c.id, responsavel_id: c.responsavel_id || estado.eu.id, criado_por: estado.eu.id });
+        if (c.etapa !== 'fechamento') await api('PATCH', 'contatos?id=eq.' + q(c.id), { etapa: 'fechamento' });
+      }
+      if (status === 'devolvida' && ['novo_lead', 'em_contato', 'apresentacao_imovel', 'proposta', 'visita_agendada'].includes(c.etapa)) {
+        await api('PATCH', 'contatos?id=eq.' + q(c.id), { etapa: 'ficha_cadastral' });
+      }
+      aviso('Ficha: ' + STATUS_FICHA[status]); abrirCard(c.id);
+      if (estado.aba === 'funil') mostrarFunil();
+    } catch (e) { aviso(mensagemErro(e), true); }
+  };
+
+  const recebidos = m.docs.filter(([k]) => docs[k] && docs[k].recebido).length;
+  const botoes = el('div', { class: 'acoes-ficha' },
+    el('span', { class: 'etiqueta', text: STATUS_FICHA[ficha.status] }),
+    el('span', { class: 'quando', text: `Documentos: ${recebidos} de ${m.docs.length}` }),
+    el('button', { class: 'btn pequeno claro', type: 'button', text: 'Imprimir', onclick: () => imprimirFicha(c, Object.assign({}, ficha, { documentos: docs }), m, dados, imovel.value, valor.value, venc.value) }),
+    fechada ? null : salvar,
+    ficha.status === 'enviada' ? el('button', { class: 'btn pequeno claro', type: 'button', text: 'Cliente devolveu', onclick: () => mudarStatus('devolvida') }) : null,
+    !fechada ? el('button', { class: 'btn pequeno', type: 'button', text: 'Aprovar', onclick: () => mudarStatus('aprovada') }) : null,
+    !fechada ? el('button', { class: 'btn pequeno perigo', type: 'button', text: 'Recusar', onclick: () => mudarStatus('recusada') }) : null);
+
+  return el('div', { class: 'ficha' },
+    el('p', { class: 'quando', text: m.nome + ' · criada em ' + fmtData(ficha.enviada_em) }),
+    botoes,
+    el('fieldset', { class: 'ficha-bloco' }, el('legend', { text: 'Dados do imóvel e da locação' }),
+      el('div', { class: 'grade' }, campo('Imóvel', imovel, 'inteiro'), campo('Valor do aluguel (R$)', valor), campo('Vencimento', venc))),
+    ...blocos,
+    el('fieldset', { class: 'ficha-bloco' }, el('legend', { text: 'Documentos necessários' }), listaDocs));
+}
+
+function imprimirFicha(c, ficha, m, dados, imovel, valor, venc) {
+  const linha = (rotulo, v) => el('div', { class: 'imp-campo' }, el('b', { text: rotulo + ': ' }), el('span', { text: v || '' }));
+  const folha = el('div', { id: 'impressao' },
+    el('h1', { text: m.titulo.toUpperCase() }),
+    el('h2', { text: 'Dados do imóvel e da locação' }),
+    linha('Imóvel', imovel), linha('Valor do aluguel', valor ? fmtReais(valor) : ''),
+    linha('Vencimento', ['1', '5', '15', '25'].map((d) => (venc === d ? '☒ ' : '☐ ') + d.padStart(2, '0')).join('  ')),
+    el('p', { class: 'imp-nota', text: 'O primeiro pagamento poderá ser proporcional à data de início da locação.' }),
+    ...m.secoes.flatMap((s) => {
+      const lista = s.linhas ? Array.from({ length: s.linhas }, (_, i) => (dados[s.chave] || [])[i] || {}) : [dados[s.chave] || {}];
+      return [el('h2', { text: s.titulo }), ...lista.map((d, i) => el('div', { class: 'imp-grupo' },
+        s.linhas > 1 ? el('b', { text: (i + 1) + '. ' }) : null, ...s.campos.map(([k, r]) => linha(r, d[k]))))];
+    }),
+    el('h2', { text: 'Documentos necessários' }),
+    ...m.docs.map(([k, r]) => el('div', { text: ((ficha.documentos || {})[k] && ficha.documentos[k].recebido ? '☒ ' : '☐ ') + r })),
+    m.declaracao ? el('h2', { text: 'Declarações e autorização' }) : null,
+    m.declaracao ? el('p', { text: m.declaracao }) : null,
+    el('p', { class: 'imp-data', text: 'Aracaju/SE, ____ de ________________ de ' + new Date().getFullYear() + '.' }),
+    el('div', { class: 'imp-assinaturas' }, m.assinaturas.map((a) => el('div', { class: 'imp-ass' }, el('div', { class: 'imp-traco' }), el('span', { text: 'Assinatura do(a) ' + a.toLowerCase() })))));
+  document.getElementById('impressao')?.remove();
+  document.body.append(folha);
+  document.body.classList.add('imprimindo');
+  const limpar = () => { document.body.classList.remove('imprimindo'); folha.remove(); window.removeEventListener('afterprint', limpar); };
+  window.addEventListener('afterprint', limpar);
+  window.print();
+}
+</script>
+</body>
+</html>
