@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qAWAri2Fock1FKUO+QvRewTEex58eJB4/VqdnSKbxVI='; style-src 'sha256-QNBtqf9+sazdQYMFytkr0xPdS9e69IXV3Sc5xrAduoE='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q3qKtGcHzNQ9wjJhw/3DqREl6kOWODvPIkn2ineAzRg='; style-src 'sha256-4KLxndGp7n4TwY+7bHlw2M1NNCXU70coUdyGy7arp7c='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -304,6 +304,39 @@ details.ficha-bloco[open] summary { margin-bottom: 8px; }
 .info-linha { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px; }
 .info-linha > span { display: flex; flex-direction: column; gap: 2px; }
 .secao textarea { width: 100%; resize: vertical; }
+
+/* Imóveis */
+.filtros-imoveis { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
+.filtros-imoveis input, .filtros-imoveis select { width: auto; min-width: 130px; flex: 1 1 140px; margin: 0;
+  border: 1px solid var(--borda); border-radius: 8px; padding: 9px 11px; background: var(--branco); font: inherit; font-size: 14px; }
+#i-desc { width: 100%; border: 1px solid var(--borda); border-radius: 8px; padding: 10px 12px; background: var(--branco); font: inherit; }
+.filtros-imoveis #fi-local { flex: 3 1 240px; }
+.filtros-imoveis .marcar { flex: 0 0 auto; }
+.grade-imoveis { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.cartao-imovel { display: flex; flex-direction: column; text-align: left; padding: 0; border: 1px solid var(--borda, #e3e6ea); border-radius: 10px; background: #fff; overflow: hidden; cursor: pointer; font: inherit; color: inherit; }
+.cartao-imovel:hover, .cartao-imovel:focus-visible { box-shadow: 0 4px 14px rgba(0, 0, 0, .1); }
+.cartao-imovel .capa { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #eef1f4; }
+.capa.sem-foto { display: flex; align-items: center; justify-content: center; font-size: 40px; color: #9aa3ad; }
+.info-imovel { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px 12px; }
+.linha-imovel { display: flex; justify-content: space-between; align-items: center; }
+.preco-imovel { font-weight: 700; }
+.etiqueta.status-imovel.st-disponivel { background: #e3f6e8; color: #1d6b34; }
+.etiqueta.status-imovel.st-reservado { background: #fff3d6; color: #8a5a00; }
+.etiqueta.status-imovel.st-vendido, .etiqueta.status-imovel.st-alugado { background: #e6ecff; color: #2a4596; }
+.etiqueta.status-imovel.st-indisponivel { background: #eceff2; color: #59636e; }
+.grade-4 { grid-template-columns: repeat(3, 1fr); }
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.midia { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.midia img, .midia video, .midia .capa { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; background: #eef1f4; display: block; }
+.abrir-foto { padding: 0; border: 0; background: none; cursor: zoom-in; }
+.midia figcaption { display: flex; gap: 8px; align-items: center; font-size: 12px; flex-wrap: wrap; }
+.link.perigo { color: #b3261e; }
+.acoes-linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.linha-sugestao { flex-wrap: wrap; }
+.pontos { display: inline-block; min-width: 44px; text-align: center; font-weight: 700; background: #e3f6e8; color: #1d6b34; border-radius: 999px; padding: 2px 8px; }
+.motivos { font-size: 12px; color: var(--suave); flex-basis: 100%; }
+@media (max-width: 700px) { .grade-4 { grid-template-columns: 1fr 1fr; } }
+.info-linha .etiqueta { align-self: flex-start; }
 </style>
 </head>
 <body>
@@ -373,7 +406,7 @@ const TIPOS_HISTORICO = {
   criacao: 'Contato criado', etapa: 'Mudou de etapa', transferencia: 'Transferido',
   desistencia: 'Cliente desistiu', retorno: 'Cliente voltou', chaves_entregues: 'Chaves entregues',
   distribuicao: 'Distribuído', arquivado: 'Arquivado', restaurado: 'Restaurado',
-  saiu_da_conversa: 'Saiu da conversa', ficha: 'Ficha cadastral', dados: 'Ficha do cliente alterada',
+  saiu_da_conversa: 'Saiu da conversa', ficha: 'Ficha cadastral', dados: 'Ficha do cliente alterada', imovel: 'Imóvel',
 };
 
 /* ------------------------------------------------------------------ */
@@ -638,7 +671,7 @@ async function iniciarApp() {
   montarTopo();
   // Endereços diretos: #painel abre o Painel do mês; #card=<id> abre um card.
   const destino = location.hash.slice(1);
-  irPara(['painel', 'conversas', 'tarefas', 'calendario', 'metas', 'equipe', 'arquivados'].includes(destino) ? destino : 'funil');
+  irPara(['painel', 'imoveis', 'conversas', 'tarefas', 'calendario', 'metas', 'equipe', 'arquivados'].includes(destino) ? destino : 'funil');
   const m = /^card=([0-9a-f-]{36})$/.exec(destino);
   if (m) abrirCard(m[1]);
   vigiarUso();
@@ -646,7 +679,7 @@ async function iniciarApp() {
 }
 
 function montarTopo() {
-  const lista = [['funil', 'Funil'], ['conversas', 'Conversas'], ['tarefas', 'Tarefas'], ['calendario', 'Calendário'], ['metas', 'Metas']];
+  const lista = [['funil', 'Funil'], ['imoveis', 'Imóveis'], ['conversas', 'Conversas'], ['tarefas', 'Tarefas'], ['calendario', 'Calendário'], ['metas', 'Metas']];
   if (ehGestao()) lista.push(['painel', 'Painel do mês'], ['equipe', 'Equipe'], ['arquivados', 'Arquivados']);
   const abas = lista.map(([id, nome]) => el('button', { class: 'aba', 'data-aba': id, text: nome, onclick: () => irPara(id) }));
   const busca = el('input', { type: 'search', placeholder: 'Buscar nome, e-mail, telefone ou cargo', 'aria-label': 'Buscar contatos' });
@@ -671,7 +704,7 @@ function montarTopo() {
 function irPara(aba) {
   estado.aba = aba;
   document.querySelectorAll('.aba').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === aba));
-  const telas = { funil: mostrarFunil, conversas: mostrarConversas, tarefas: mostrarTarefas, calendario: mostrarCalendario, metas: mostrarMetas };
+  const telas = { funil: mostrarFunil, imoveis: mostrarImoveis, conversas: mostrarConversas, tarefas: mostrarTarefas, calendario: mostrarCalendario, metas: mostrarMetas };
   if (ehGestao()) Object.assign(telas, { painel: mostrarPainel, equipe: mostrarEquipe, arquivados: mostrarArquivados });
   (telas[aba] || mostrarFunil)();
 }
@@ -684,11 +717,17 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '1.2',
+  versao: '1.3',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
+    { desde: '1.3', titulo: 'Chegou a vitrine de imóveis', ir: 'imoveis', destaque: '#btn-imovel',
+      texto: 'Nova aba Imóveis: cadastre cada imóvel com valores, características, fotos e vídeos. Os documentos (escritura, matrícula…) ficam num cofre que só a Gestão, o Contrato e quem cadastrou abrem. Corretor sem foto do imóvel é como garçom sem cardápio.' },
+    { desde: '1.3', titulo: 'Filtro que acha rapidinho', ir: 'imoveis', destaque: '#filtros-imoveis',
+      texto: 'Filtre por bairro, cidade, preço, tipo e disponibilidade. Digite "#12" para ir direto no imóvel de código 12. Sem acento também vale.' },
+    { desde: '1.3', titulo: 'O imóvel certo para o cliente certo', ir: 'funil', destaque: '.card',
+      texto: 'Abra um card e role até "Imóveis": ligue os imóveis que o cliente curtiu ou clique em "Sugerir imóveis compatíveis". O CRM cruza tipo, bairro, orçamento e quartos e dá uma nota de 0 a 100. Cupido imobiliário, só que sem flecha.' },
     { desde: '1.2', titulo: 'Ficha do cliente caprichada', ir: 'funil', destaque: '.card',
       texto: 'Abra um card: agora ele tem Dados pessoais, Perfil financeiro, Interesse imobiliário e Informações comerciais, com etiquetas e observações. Só o nome é obrigatório; o resto você preenche conforme o cliente se abre. Tudo que muda fica no histórico, igual fofoca de condomínio, só que organizada.' },
     { desde: '1.1', titulo: 'Cada um no seu quadrado', ir: 'equipe', destaque: '#btn-cadastrar', gestao: true,
@@ -1207,7 +1246,7 @@ async function abrirCard(id) {
       : el('div', { class: 'vazio', text: 'Nenhuma proposta.' }),
     formProposta(c.id));
 
-  const secaoFichaCad = await secaoFicha(c);
+  const [secaoFichaCad, secaoImoveis] = await Promise.all([secaoFicha(c), secaoImoveisCliente(c)]);
   const secaoDatas = datas.length ? el('div', { class: 'secao' }, el('h4', { text: 'Entrada em cada etapa' }), el('ul', { class: 'lista' }, datas)) : null;
 
   const secaoHist = el('div', { class: 'secao' },
@@ -1224,7 +1263,7 @@ async function abrirCard(id) {
     formTarefa(c.id, () => abrirCard(c.id)));
 
   abrirModal(c.nome, [secaoDados, secaoFinanceiro, secaoInteresse, secaoComercial, el('div', { class: 'secao' }, el('h4', { text: 'Conversa' }), painelConversa(c)),
-    secaoAtendimentos, secaoTarefas, secaoVisitas, secaoPropostas, secaoFichaCad, secaoTransferir(c), secaoDatas, secaoHist, secaoArquivar(c)],
+    secaoImoveis, secaoAtendimentos, secaoTarefas, secaoVisitas, secaoPropostas, secaoFichaCad, secaoTransferir(c), secaoDatas, secaoHist, secaoArquivar(c)],
     el('div', { class: 'rodape-modal' }, el('button', { class: 'btn claro', text: 'Fechar', onclick: fecharModal }), salvar));
 }
 
@@ -1237,6 +1276,7 @@ function textoHistorico(h) {
   if (h.tipo === 'ficha') return `${base}: ${(STATUS_FICHA[d.status] || d.status || '').toLowerCase()}${d.modelo && MODELOS_FICHA[d.modelo] ? ' (' + MODELOS_FICHA[d.modelo].nome + ')' : ''}`;
   if (h.tipo === 'criacao') return `${base} (${CANAIS[d.origem] || d.origem || ''})`;
   if (h.tipo === 'dados') return textoAlteracao(d.campos || {});
+  if (h.tipo === 'imovel') return (d.acao === 'ligado' ? 'Imóvel ligado: ' : d.acao === 'desligado' ? 'Imóvel desligado: ' : 'Papel no imóvel mudou: ') + (d.imovel || '') + (d.papel === 'proprietario' ? ' (cliente é o dono)' : '');
   return base;
 }
 
@@ -2040,10 +2080,10 @@ async function enviarDocumento(contatoId, arquivo) {
   return { id: linha.id, caminho, nome: arquivo.name };
 }
 
-async function abrirDocumento(caminho) {
+async function abrirDocumento(caminho, balde = 'arquivos') {
   const janela = window.open('', '_blank');
   try {
-    const r = await storage('POST', 'object/sign/arquivos/' + caminho.split('/').map(q).join('/'), JSON.stringify({ expiresIn: 300 }));
+    const r = await storage('POST', 'object/sign/' + balde + '/' + caminho.split('/').map(q).join('/'), JSON.stringify({ expiresIn: 300 }));
     const url = CONFIG.SUPABASE_URL + '/storage/v1' + (r.signedURL || r.signedUrl);
     if (janela) { janela.opener = null; janela.location = url; } else window.location.assign(url);
   } catch (e) { if (janela) janela.close(); aviso(mensagemErro(e), true); }
@@ -2208,6 +2248,454 @@ function imprimirFicha(c, ficha, m, dados, imovel, valor, venc) {
   const limpar = () => { document.body.classList.remove('imprimindo'); folha.remove(); window.removeEventListener('afterprint', limpar); };
   window.addEventListener('afterprint', limpar);
   window.print();
+}
+
+/* ------------------------------------------------------------------ */
+/* Imóveis: catálogo, cadastro, fotos/vídeos, documentos privados,    */
+/* ligação com clientes e sugestão.                                    */
+/* Arquivos na pasta privada "imoveis" do Storage:                     */
+/*   <imovel>/fotos/…, <imovel>/videos/…, <imovel>/documentos/…        */
+/* ------------------------------------------------------------------ */
+const FINALIDADES = [['venda', 'Venda'], ['locacao', 'Locação'], ['venda_locacao', 'Venda e locação']];
+const NOME_FINALIDADE = Object.fromEntries(FINALIDADES);
+const STATUS_IMOVEL = [['disponivel', 'Disponível'], ['reservado', 'Reservado'], ['vendido', 'Vendido'], ['alugado', 'Alugado'], ['indisponivel', 'Indisponível']];
+const NOME_STATUS_IMOVEL = Object.fromEntries(STATUS_IMOVEL);
+const NOME_TIPO_IMOVEL = Object.fromEntries(TIPOS_IMOVEL);
+const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
+const PAPEIS_IMOVEL = [['interesse', 'Interesse do cliente'], ['proprietario', 'Cliente é o dono']];
+const MIDIA_ACEITA = { 'image/jpeg': 'foto', 'image/png': 'foto', 'image/webp': 'foto', 'video/mp4': 'video', 'video/quicktime': 'video', 'video/webm': 'video' };
+const DOC_ACEITO = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+const LIMITE_IMOVEL = 50 * 1024 * 1024;
+const PASTA_TIPO = { foto: 'fotos', video: 'videos', documento: 'documentos' };
+const NOMES_CAMPOS_IMOVEL = {
+  titulo: 'título', tipo: 'tipo', finalidade: 'finalidade', endereco: 'endereço', bairro: 'bairro', cidade: 'cidade', estado: 'estado',
+  valor_venda: 'valor de venda', valor_locacao: 'valor de locação', valor_condominio: 'condomínio', valor_iptu: 'IPTU',
+  area_total: 'área total', area_construida: 'área construída', quartos: 'quartos', suites: 'suítes', banheiros: 'banheiros',
+  vagas: 'vagas', descricao: 'descrição', link_site: 'link no site', status: 'status',
+};
+const caminhoUrl = (c) => c.split('/').map(q).join('/');
+const urlAssinada = (r) => CONFIG.SUPABASE_URL + '/storage/v1' + (r.signedURL || r.signedUrl);
+
+// Links temporários (1 hora) para várias fotos de uma vez.
+async function assinarVarios(caminhos) {
+  if (!caminhos.length) return {};
+  const r = await storage('POST', 'object/sign/imoveis', JSON.stringify({ expiresIn: 3600, paths: caminhos }));
+  return Object.fromEntries((r || []).filter((x) => !x.error && (x.signedURL || x.signedUrl)).map((x) => [x.path, urlAssinada(x)]));
+}
+
+function precoImovel(i) {
+  const partes = [];
+  if (i.finalidade !== 'locacao' && i.valor_venda != null) partes.push(fmtReais(i.valor_venda));
+  if (i.finalidade !== 'venda' && i.valor_locacao != null) partes.push(fmtReais(i.valor_locacao) + '/mês');
+  return partes.join(' · ') || 'Valor a combinar';
+}
+function resumoImovel(i) {
+  return [i.quartos != null ? i.quartos + ' qto' + (i.quartos === 1 ? '' : 's') : null,
+    i.suites ? i.suites + ' suíte' + (i.suites === 1 ? '' : 's') : null,
+    i.vagas != null ? i.vagas + ' vaga' + (i.vagas === 1 ? '' : 's') : null,
+    i.area_construida != null ? Number(i.area_construida).toLocaleString('pt-BR') + ' m²' : (i.area_total != null ? Number(i.area_total).toLocaleString('pt-BR') + ' m²' : null)]
+    .filter(Boolean).join(' · ');
+}
+const localImovel = (i) => [i.bairro, [i.cidade, i.estado].filter(Boolean).join('/')].filter(Boolean).join(', ');
+const etiquetaStatus = (s) => el('span', { class: 'etiqueta status-imovel st-' + s, text: NOME_STATUS_IMOVEL[s] || s });
+
+const filtroImoveis = { local: '', tipo: '', finalidade: '', min: '', max: '', status: '', arquivados: false };
+
+async function mostrarImoveis() {
+  const main = $('conteudo');
+  const fl = filtroImoveis;
+  const local = el('input', { type: 'search', id: 'fi-local', placeholder: 'Bairro, cidade, endereço ou #código', value: fl.local, 'aria-label': 'Localização' });
+  const tipo = el('select', { id: 'fi-tipo', 'aria-label': 'Tipo de imóvel' }, opcoes([['', 'Todos os tipos'], ...TIPOS_IMOVEL], fl.tipo));
+  const finalidade = el('select', { id: 'fi-fin', 'aria-label': 'Finalidade' }, opcoes([['', 'Venda ou locação'], ['venda', 'Venda'], ['locacao', 'Locação']], fl.finalidade));
+  const min = el('input', { type: 'number', id: 'fi-min', min: 0, step: 1000, placeholder: 'Preço de', value: fl.min, 'aria-label': 'Preço mínimo' });
+  const max = el('input', { type: 'number', id: 'fi-max', min: 0, step: 1000, placeholder: 'Preço até', value: fl.max, 'aria-label': 'Preço máximo' });
+  const status = el('select', { id: 'fi-status', 'aria-label': 'Disponibilidade' }, opcoes([['', 'Qualquer situação'], ...STATUS_IMOVEL], fl.status));
+  const arq = el('input', { type: 'checkbox', id: 'fi-arq' }); arq.checked = fl.arquivados;
+  const lista = el('div', { class: 'grade-imoveis', id: 'lista-imoveis' }, el('div', { class: 'carregando', text: 'Carregando…' }));
+  const contador = el('span', { class: 'quando' });
+  let t;
+  const aplicar = () => {
+    Object.assign(fl, { local: local.value.trim(), tipo: tipo.value, finalidade: finalidade.value, min: min.value, max: max.value, status: status.value, arquivados: arq.checked });
+    carregarImoveis(lista, contador);
+  };
+  for (const i of [tipo, finalidade, status, arq]) i.addEventListener('change', aplicar);
+  for (const i of [local, min, max]) i.addEventListener('input', () => { clearTimeout(t); t = setTimeout(aplicar, 350); });
+  main.replaceChildren(
+    el('div', { class: 'barra' }, el('h2', { text: 'Imóveis' }), contador,
+      el('div', { class: 'direita' },
+        el('button', { class: 'btn', id: 'btn-imovel', text: '+ Cadastrar imóvel', onclick: () => abrirImovel(null) }))),
+    el('div', { class: 'filtros-imoveis', id: 'filtros-imoveis' }, local, tipo, finalidade, min, max, status,
+      ehGestao() ? el('label', { class: 'marcar' }, arq, ' Arquivados') : null,
+      el('button', { class: 'btn claro pequeno', type: 'button', text: 'Limpar', onclick: () => { Object.assign(fl, { local: '', tipo: '', finalidade: '', min: '', max: '', status: '', arquivados: false }); mostrarImoveis(); } })),
+    lista);
+  carregarImoveis(lista, contador);
+}
+
+async function carregarImoveis(lista, contador) {
+  const fl = filtroImoveis;
+  const n = (v) => (v === '' ? null : Number(v));
+  let imoveis, capas = {};
+  try {
+    imoveis = await rpc('buscar_imoveis', {
+      p_local: fl.local || null, p_tipo: fl.tipo || null, p_finalidade: fl.finalidade || null,
+      p_preco_min: n(fl.min), p_preco_max: n(fl.max), p_status: fl.status || null, p_arquivados: !!fl.arquivados,
+    });
+    if (imoveis.length) {
+      const fotos = await api('GET', 'imovel_arquivos?select=imovel_id,caminho,ordem&tipo=eq.foto&imovel_id=in.(' + imoveis.map((i) => i.id).join(',') + ')&order=ordem.asc,criado_em.asc');
+      const capa = {};
+      for (const f of fotos) if (!capa[f.imovel_id]) capa[f.imovel_id] = f.caminho;
+      const urls = await assinarVarios(Object.values(capa)).catch(() => ({}));
+      for (const [id, cam] of Object.entries(capa)) capas[id] = urls[cam];
+    }
+  } catch (e) { lista.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  contador.textContent = imoveis.length === 1 ? '1 imóvel' : imoveis.length + ' imóveis';
+  if (!imoveis.length) {
+    lista.replaceChildren(el('div', { class: 'vazio', text: 'Nenhum imóvel com esses filtros. Que tal cadastrar o primeiro?' }));
+    return;
+  }
+  lista.replaceChildren(...imoveis.map((i) => el('button', { class: 'cartao-imovel', type: 'button', onclick: () => abrirImovel(i.id) },
+    capas[i.id] ? el('img', { class: 'capa', src: capas[i.id], alt: '', loading: 'lazy' }) : el('div', { class: 'capa sem-foto', text: '🏠' }),
+    el('div', { class: 'info-imovel' },
+      el('div', { class: 'linha-imovel' }, etiquetaStatus(i.status), el('span', { class: 'quando', text: '#' + i.codigo })),
+      el('strong', { text: i.titulo }),
+      el('span', { class: 'quando', text: [NOME_TIPO_IMOVEL[i.tipo], NOME_FINALIDADE[i.finalidade]].join(' · ') }),
+      el('span', { text: localImovel(i) || 'Sem endereço' }),
+      el('span', { class: 'preco-imovel', text: precoImovel(i) }),
+      el('span', { class: 'quando', text: resumoImovel(i) })))));
+}
+
+function textoHistoricoImovel(h) {
+  const d = h.detalhes || {};
+  if (h.tipo === 'cadastro') return 'Imóvel cadastrado';
+  if (h.tipo === 'arquivado') return 'Arquivado';
+  if (h.tipo === 'restaurado') return 'Recuperado';
+  if (h.tipo === 'arquivo') return (d.acao === 'removido' ? 'Removeu ' : 'Enviou ') + ({ foto: 'foto', video: 'vídeo', documento: 'documento' }[d.tipo] || 'arquivo') + (d.nome ? ': ' + d.nome : '');
+  if (h.tipo === 'cliente') return d.acao === 'ligado' ? 'Ligado a um cliente' : d.acao === 'desligado' ? 'Desligado de um cliente' : 'Papel do cliente alterado';
+  if (h.tipo === 'dados') {
+    const valor = (k, v) => (v == null ? 'vazio' : k === 'status' ? NOME_STATUS_IMOVEL[v] || v : k === 'tipo' ? NOME_TIPO_IMOVEL[v] || v
+      : k === 'finalidade' ? NOME_FINALIDADE[v] || v : String(k).startsWith('valor_') ? fmtReais(v) : String(v));
+    return 'Alterou ' + Object.entries(d.campos || {}).map(([k, [a, b]]) => k === 'descricao' ? 'a descrição'
+      : `${NOMES_CAMPOS_IMOVEL[k] || k} (${valor(k, a)} → ${valor(k, b)})`).join(', ');
+  }
+  return h.tipo;
+}
+
+async function abrirImovel(id) {
+  abrirModal('Carregando…', [el('div', { class: 'carregando', text: 'Carregando…' })]);
+  let i = { tipo: 'apartamento', finalidade: 'venda', status: 'disponivel' }, arquivos = [], historico = [], ligacoes = [], nomes = {}, podeDocs = false, urls = {};
+  if (id) {
+    try {
+      let lista;
+      [lista, arquivos, historico, ligacoes, podeDocs] = await Promise.all([
+        api('GET', 'imoveis?select=*&id=eq.' + q(id)),
+        api('GET', 'imovel_arquivos?select=*&imovel_id=eq.' + q(id) + '&order=ordem.asc,criado_em.asc'),
+        api('GET', 'imoveis_historico?select=*&imovel_id=eq.' + q(id) + '&order=criado_em.desc&limit=200'),
+        api('GET', 'contato_imoveis?select=*&imovel_id=eq.' + q(id)),
+        rpc('pode_ver_documentos_imovel', { p_imovel: id }),
+      ]);
+      if (!lista.length) { fecharModal(); aviso('Imóvel não encontrado ou arquivado.', true); return; }
+      i = lista[0];
+      if (ligacoes.length) {
+        const cs = await api('GET', 'contatos?select=id,nome&id=in.(' + ligacoes.map((l) => l.contato_id).join(',') + ')');
+        nomes = Object.fromEntries(cs.map((c) => [c.id, c.nome]));
+      }
+      urls = await assinarVarios(arquivos.filter((a) => a.tipo !== 'documento').map((a) => a.caminho)).catch(() => ({}));
+    } catch (e) { fecharModal(); aviso(mensagemErro(e), true); return; }
+  }
+  const arquivado = !!i.arquivado_em;
+  const num = (cid, valor, passo) => el('input', { id: cid, type: 'number', min: 0, step: passo || '0.01', value: valor ?? '', inputmode: 'decimal' });
+  const txt = (cid, valor, extra) => el('input', Object.assign({ id: cid, value: valor || '' }, extra || {}));
+  const f = {
+    titulo: txt('i-titulo', i.titulo, { required: true, maxlength: 160, placeholder: 'Ex.: Apartamento 3 quartos com vista para o mar' }),
+    tipo: el('select', { id: 'i-tipo' }, opcoes(TIPOS_IMOVEL, i.tipo)),
+    finalidade: el('select', { id: 'i-fin' }, opcoes(FINALIDADES, i.finalidade)),
+    status: el('select', { id: 'i-status' }, opcoes(STATUS_IMOVEL, i.status)),
+    endereco: txt('i-end', i.endereco, { maxlength: 200, placeholder: 'Rua, número, complemento' }),
+    bairro: txt('i-bairro', i.bairro, { maxlength: 80 }),
+    cidade: txt('i-cidade', i.cidade, { maxlength: 80 }),
+    estado: el('select', { id: 'i-uf' }, opcoes([['', '—'], ...UFS.map((u) => [u, u])], i.estado || '')),
+    valor_venda: num('i-venda', i.valor_venda, '1000'),
+    valor_locacao: num('i-loc', i.valor_locacao, '50'),
+    valor_condominio: num('i-cond', i.valor_condominio),
+    valor_iptu: num('i-iptu', i.valor_iptu),
+    area_total: num('i-at', i.area_total),
+    area_construida: num('i-ac', i.area_construida),
+    quartos: num('i-qto', i.quartos, '1'), suites: num('i-suite', i.suites, '1'),
+    banheiros: num('i-ban', i.banheiros, '1'), vagas: num('i-vagas', i.vagas, '1'),
+    link_site: txt('i-link', i.link_site, { type: 'url', maxlength: 500, placeholder: 'https://… (anúncio no site)' }),
+    descricao: el('textarea', { id: 'i-desc', rows: 6, maxlength: 10000 }),
+  };
+  f.descricao.value = i.descricao || '';
+  if (arquivado) Object.values(f).forEach((x) => { x.disabled = true; });
+  const NUMS = ['valor_venda', 'valor_locacao', 'valor_condominio', 'valor_iptu', 'area_total', 'area_construida', 'quartos', 'suites', 'banheiros', 'vagas'];
+  const valores = () => {
+    const v = {};
+    for (const [k, inp] of Object.entries(f)) {
+      if (NUMS.includes(k)) v[k] = inp.value === '' ? null : Number(inp.value);
+      else if (k === 'descricao') v[k] = inp.value.trim() || null;
+      else v[k] = inp.value.trim() || null;
+    }
+    return v;
+  };
+  const salvar = el('button', { class: 'btn', text: id ? 'Salvar' : 'Cadastrar' });
+  salvar.addEventListener('click', async () => {
+    const v = valores();
+    if (!v.titulo) { aviso('Dê um título ao imóvel.', true); f.titulo.focus(); return; }
+    if (v.link_site && !/^https?:\/\//i.test(v.link_site)) { aviso('O link precisa começar com https://', true); return; }
+    salvar.disabled = true;
+    try {
+      if (!id) {
+        const novoId = crypto.randomUUID();
+        await api('POST', 'imoveis', Object.assign({ id: novoId, cadastrado_por: estado.eu.id }, v));
+        aviso('Imóvel cadastrado. Agora é só pôr as fotos!');
+        if (estado.aba === 'imoveis') mostrarImoveis();
+        await abrirImovel(novoId);
+        return;
+      }
+      const mudou = {};
+      for (const [k, val] of Object.entries(v)) {
+        const antes = NUMS.includes(k) && i[k] != null ? Number(i[k]) : (i[k] ?? null);
+        if (val !== antes) mudou[k] = val;
+      }
+      if (!Object.keys(mudou).length) { aviso('Nada mudou.'); salvar.disabled = false; return; }
+      const r = await api('PATCH', 'imoveis?id=eq.' + q(id) + '&atualizado_em=eq.' + q(i.atualizado_em), mudou);
+      if (!r.length) { aviso('Alguém mexeu neste imóvel agora há pouco. Abri a versão mais nova, confira e salve de novo.', true); await abrirImovel(id); return; }
+      aviso('Salvo');
+      if (estado.aba === 'imoveis') mostrarImoveis();
+      await abrirImovel(id);
+    } catch (e) { aviso(mensagemErro(e), true); salvar.disabled = false; }
+  });
+
+  const secoes = [
+    el('div', { class: 'secao', id: 'secao-imovel-dados' },
+      id ? el('div', { class: 'info-linha' },
+        el('span', {}, el('span', { class: 'quando', text: 'Código' }), el('strong', { text: '#' + i.codigo })),
+        el('span', {}, el('span', { class: 'quando', text: 'Situação' }), etiquetaStatus(i.status)),
+        el('span', {}, el('span', { class: 'quando', text: 'Cadastrado em' }), el('strong', { text: fmtData(i.cadastrado_em) })),
+        el('span', {}, el('span', { class: 'quando', text: 'Por' }), el('strong', { text: nomeEquipe(i.cadastrado_por) || '—' }))) : null,
+      arquivado ? el('div', { class: 'aviso erro', text: 'Imóvel arquivado: não aparece para a equipe. Recupere para editar.' }) : null,
+      el('h4', { text: 'Dados do imóvel' }),
+      el('div', { class: 'grade' }, campo('Título do imóvel', f.titulo, 'inteiro'), campo('Tipo de imóvel', f.tipo), campo('Finalidade', f.finalidade),
+        campo('Status', f.status), campo('Link do anúncio no site', f.link_site))),
+    el('div', { class: 'secao' }, el('h4', { text: 'Localização' }),
+      el('div', { class: 'grade' }, campo('Endereço', f.endereco, 'inteiro'), campo('Bairro', f.bairro), campo('Cidade', f.cidade), campo('Estado', f.estado))),
+    el('div', { class: 'secao' }, el('h4', { text: 'Valores' }),
+      el('div', { class: 'grade' }, campo('Valor de venda (R$)', f.valor_venda), campo('Valor de locação (R$/mês)', f.valor_locacao),
+        campo('Condomínio (R$/mês)', f.valor_condominio), campo('IPTU (R$/ano)', f.valor_iptu))),
+    el('div', { class: 'secao' }, el('h4', { text: 'Características' }),
+      el('div', { class: 'grade grade-4' }, campo('Área total (m²)', f.area_total), campo('Área construída (m²)', f.area_construida),
+        campo('Quartos', f.quartos), campo('Suítes', f.suites), campo('Banheiros', f.banheiros), campo('Vagas de garagem', f.vagas))),
+    el('div', { class: 'secao' }, el('h4', { text: 'Descrição completa' }), f.descricao),
+  ];
+
+  if (id) {
+    secoes.push(secaoMidiaImovel(i, arquivos.filter((a) => a.tipo !== 'documento'), urls, arquivado));
+    if (podeDocs) secoes.push(secaoDocsImovel(i, arquivos.filter((a) => a.tipo === 'documento'), arquivado));
+    secoes.push(el('div', { class: 'secao', id: 'secao-imovel-clientes' }, el('h4', { text: 'Clientes ligados' }),
+      ligacoes.length ? el('ul', { class: 'lista' }, ligacoes.map((l) => el('li', {},
+        nomes[l.contato_id] ? el('button', { class: 'link', type: 'button', text: nomes[l.contato_id], onclick: () => abrirCard(l.contato_id) }) : el('span', { text: 'Cliente' }),
+        el('span', { class: 'etiqueta', text: l.papel === 'proprietario' ? 'Dono' : 'Interesse' }),
+        el('span', { class: 'quando', text: fmtData(l.criado_em) }))))
+        : el('div', { class: 'vazio', text: 'Nenhum cliente seu ligado a este imóvel. Ligue pelo card do cliente.' })));
+    secoes.push(el('div', { class: 'secao' }, el('h4', { text: 'Histórico do imóvel' }),
+      historico.length ? el('ul', { class: 'lista' }, historico.map((h) => el('li', {},
+        el('span', { text: textoHistoricoImovel(h) }),
+        el('span', { class: 'quando', text: fmtDataHora(h.criado_em) + (h.feito_por ? ' · ' + nomeEquipe(h.feito_por) : '') }))))
+        : el('div', { class: 'vazio', text: 'Sem registros.' })));
+    if (ehGestao()) {
+      secoes.push(el('div', { class: 'secao' }, el('h4', { text: arquivado ? 'Recuperar' : 'Arquivar' }),
+        el('p', { class: 'quando', text: arquivado ? 'Volta para o catálogo da equipe.' : 'Tira o imóvel do catálogo da equipe. Nada é apagado: a Gestão pode recuperar depois.' }),
+        el('button', { class: 'btn claro', text: arquivado ? 'Recuperar imóvel' : 'Arquivar imóvel', onclick: async () => {
+          try {
+            await rpc('arquivar_imovel', { p_imovel: id, p_arquivar: !arquivado });
+            aviso(arquivado ? 'Imóvel recuperado' : 'Imóvel arquivado');
+            if (estado.aba === 'imoveis') mostrarImoveis();
+            if (arquivado) await abrirImovel(id); else fecharModal();
+          } catch (e) { aviso(mensagemErro(e), true); }
+        } })));
+    }
+  }
+  abrirModal(id ? '#' + i.codigo + ' · ' + i.titulo : 'Cadastrar imóvel', secoes,
+    el('div', { class: 'rodape-modal' }, el('button', { class: 'btn claro', text: 'Fechar', onclick: fecharModal }), arquivado ? null : salvar));
+}
+
+async function enviarArquivoImovel(imovelId, arquivo, tipo, ordem) {
+  if (arquivo.size > LIMITE_IMOVEL) throw new Error(arquivo.name + ': passa de 50 MB.');
+  const caminho = imovelId + '/' + PASTA_TIPO[tipo] + '/' + nomeSeguro(arquivo.name);
+  await storage('POST', 'object/imoveis/' + caminhoUrl(caminho), arquivo, arquivo.type);
+  try {
+    await api('POST', 'imovel_arquivos', { imovel_id: imovelId, tipo, caminho, nome_original: arquivo.name.slice(0, 200), ordem: ordem || 0, enviado_por: estado.eu.id });
+  } catch (e) {
+    await storage('DELETE', 'object/imoveis/' + caminhoUrl(caminho)).catch(() => {});
+    throw e;
+  }
+}
+
+async function removerArquivoImovel(a, imovelId) {
+  if (!confirmar2('Remover "' + (a.nome_original || 'arquivo') + '"? Isso não tem volta.')) return;
+  try {
+    await storage('DELETE', 'object/imoveis/' + caminhoUrl(a.caminho));
+    await api('DELETE', 'imovel_arquivos?id=eq.' + q(a.id));
+    aviso('Removido');
+    await abrirImovel(imovelId);
+  } catch (e) { aviso(mensagemErro(e), true); }
+}
+// Confirmação sem janela do navegador: o segundo clique em até 4 s confirma.
+const confirmacoes = new Map();
+function confirmar2(msg) {
+  const agora = Date.now();
+  if (confirmacoes.get(msg) > agora - 4000) { confirmacoes.delete(msg); return true; }
+  confirmacoes.set(msg, agora);
+  aviso(msg + ' Clique de novo para confirmar.');
+  return false;
+}
+const possoApagar = (a) => ehGestao() || a.enviado_por === estado.eu.id;
+
+function secaoMidiaImovel(i, midias, urls, arquivado) {
+  const entrada = el('input', { type: 'file', id: 'i-midia', multiple: true, accept: Object.keys(MIDIA_ACEITA).join(','), class: 'oculto' });
+  const progresso = el('span', { class: 'quando' });
+  entrada.addEventListener('change', async () => {
+    const arquivosEscolhidos = [...entrada.files];
+    entrada.value = '';
+    let ok = 0, ordem = midias.length;
+    for (const [n, arq] of arquivosEscolhidos.entries()) {
+      const tipo = MIDIA_ACEITA[arq.type];
+      if (!tipo) { aviso(arq.name + ': só fotos (JPG, PNG, WEBP) ou vídeos (MP4, MOV, WEBM).', true); continue; }
+      progresso.textContent = `Enviando ${n + 1} de ${arquivosEscolhidos.length}…`;
+      try { await enviarArquivoImovel(i.id, arq, tipo, ordem++); ok++; } catch (e) { aviso(mensagemErro(e), true); }
+    }
+    progresso.textContent = '';
+    if (ok) { aviso(ok === 1 ? '1 arquivo enviado' : ok + ' arquivos enviados'); if (estado.aba === 'imoveis') mostrarImoveis(); await abrirImovel(i.id); }
+  });
+  const fotos = midias.filter((a) => a.tipo === 'foto');
+  const tornarCapa = async (a) => {
+    try {
+      const menor = Math.min(0, ...fotos.map((x) => x.ordem));
+      await api('PATCH', 'imovel_arquivos?id=eq.' + q(a.id), { ordem: menor - 1 });
+      aviso('Nova capa escolhida');
+      if (estado.aba === 'imoveis') mostrarImoveis();
+      await abrirImovel(i.id);
+    } catch (e) { aviso(mensagemErro(e), true); }
+  };
+  return el('div', { class: 'secao', id: 'secao-imovel-midia' },
+    el('h4', { text: `Fotos e vídeos (${midias.length})` }),
+    midias.length ? el('div', { class: 'galeria' }, midias.map((a, n) => el('figure', { class: 'midia' },
+      !urls[a.caminho] ? el('div', { class: 'capa sem-foto', text: '⚠️' })
+        : a.tipo === 'video' ? el('video', { src: urls[a.caminho], controls: true, preload: 'metadata' })
+          : el('button', { class: 'abrir-foto', type: 'button', 'aria-label': 'Abrir foto ' + (a.nome_original || ''), onclick: () => abrirDocumento(a.caminho, 'imoveis') },
+            el('img', { src: urls[a.caminho], alt: a.nome_original || 'Foto do imóvel', loading: 'lazy' })),
+      el('figcaption', {},
+        a.tipo === 'foto' && a.id === (fotos[0] || {}).id ? el('span', { class: 'etiqueta', text: 'Capa' }) : null,
+        !arquivado && a.tipo === 'foto' && a.id !== (fotos[0] || {}).id ? el('button', { class: 'link', type: 'button', text: 'Usar como capa', onclick: () => tornarCapa(a) }) : null,
+        !arquivado && possoApagar(a) ? el('button', { class: 'link perigo', type: 'button', text: 'Remover', onclick: () => removerArquivoImovel(a, i.id) }) : null))))
+      : el('div', { class: 'vazio', text: 'Nenhuma foto ainda. Imóvel sem foto é igual a cardápio sem foto: ninguém pede.' }),
+    arquivado ? null : el('div', { class: 'acoes-linha' },
+      el('label', { class: 'btn claro', for: 'i-midia', text: '📷 Enviar fotos ou vídeos' }), entrada, progresso,
+      el('span', { class: 'quando', text: 'Até 50 MB por arquivo. Pode escolher vários de uma vez.' })));
+}
+
+function secaoDocsImovel(i, docs, arquivado) {
+  const entrada = el('input', { type: 'file', id: 'i-doc', multiple: true, accept: DOC_ACEITO.join(','), class: 'oculto' });
+  entrada.addEventListener('change', async () => {
+    const escolhidos = [...entrada.files];
+    entrada.value = '';
+    let ok = 0;
+    for (const arq of escolhidos) {
+      if (!DOC_ACEITO.includes(arq.type)) { aviso(arq.name + ': só PDF ou foto.', true); continue; }
+      try { await enviarArquivoImovel(i.id, arq, 'documento', 0); ok++; } catch (e) { aviso(mensagemErro(e), true); }
+    }
+    if (ok) { aviso('Documento guardado'); await abrirImovel(i.id); }
+  });
+  return el('div', { class: 'secao', id: 'secao-imovel-docs' },
+    el('h4', { text: '🔒 Documentos privados' }),
+    el('p', { class: 'quando', text: 'Escritura, matrícula, IPTU, contrato com o dono… Só a Gestão, o setor Contrato e quem cadastrou o imóvel veem.' }),
+    docs.length ? el('ul', { class: 'lista' }, docs.map((a) => el('li', {},
+      el('button', { class: 'link', type: 'button', text: '📎 ' + (a.nome_original || 'documento'), onclick: () => abrirDocumento(a.caminho, 'imoveis') }),
+      el('span', { class: 'quando', text: fmtData(a.criado_em) + ' · ' + nomeEquipe(a.enviado_por) }),
+      !arquivado && possoApagar(a) ? el('button', { class: 'link perigo', type: 'button', text: 'Remover', onclick: () => removerArquivoImovel(a, i.id) }) : null)))
+      : el('div', { class: 'vazio', text: 'Nenhum documento.' }),
+    arquivado ? null : el('div', { class: 'acoes-linha' }, el('label', { class: 'btn claro', for: 'i-doc', text: '📎 Guardar documento' }), entrada));
+}
+
+/* Imóveis no card do cliente: ligados, ligar por busca e sugestões. */
+async function secaoImoveisCliente(c) {
+  const caixa = el('div', { class: 'secao', id: 'secao-imoveis-cliente' }, el('h4', { text: 'Imóveis' }), el('div', { class: 'carregando', text: 'Carregando…' }));
+  const recarregar = async () => caixa.replaceWith(await secaoImoveisCliente(c));
+  let ligacoes, imoveis = {};
+  try {
+    ligacoes = await api('GET', 'contato_imoveis?select=*&contato_id=eq.' + q(c.id) + '&order=criado_em.desc');
+    if (ligacoes.length) {
+      const lista = await api('GET', 'imoveis?select=*&id=in.(' + ligacoes.map((l) => l.imovel_id).join(',') + ')');
+      imoveis = Object.fromEntries(lista.map((i) => [i.id, i]));
+    }
+  } catch (e) { caixa.replaceChildren(el('h4', { text: 'Imóveis' }), el('div', { class: 'aviso erro', text: mensagemErro(e) })); return caixa; }
+  const ligados = new Set(ligacoes.map((l) => l.imovel_id));
+  const ligar = async (imovelId, papel) => {
+    try {
+      await api('POST', 'contato_imoveis', { contato_id: c.id, imovel_id: imovelId, papel: papel || (c.interesse === 'locador' ? 'proprietario' : 'interesse'), ligado_por: estado.eu.id });
+      aviso('Imóvel ligado ao cliente');
+      await recarregar();
+    } catch (e) { aviso(mensagemErro(e), true); }
+  };
+  const linhaImovel = (i, extra) => el('li', { class: 'linha-sugestao' },
+    el('button', { class: 'link', type: 'button', text: '#' + i.codigo + ' ' + i.titulo, onclick: () => abrirImovel(i.id) }),
+    el('span', { class: 'quando', text: [NOME_TIPO_IMOVEL[i.tipo], localImovel(i), precoImovel(i)].filter(Boolean).join(' · ') }),
+    i.status ? etiquetaStatus(i.status) : null, extra);
+
+  const listaLigados = ligacoes.length ? el('ul', { class: 'lista' }, ligacoes.map((l) => {
+    const i = imoveis[l.imovel_id];
+    if (!i) return el('li', {}, el('span', { class: 'quando', text: 'Imóvel arquivado' }));
+    return linhaImovel(i, el('span', { class: 'acoes' },
+      el('select', { 'aria-label': 'Papel do cliente', onchange: async (e) => {
+        try { await api('PATCH', 'contato_imoveis?contato_id=eq.' + q(c.id) + '&imovel_id=eq.' + q(i.id), { papel: e.target.value }); aviso('Salvo'); await recarregar(); } catch (er) { aviso(mensagemErro(er), true); }
+      } }, opcoes(PAPEIS_IMOVEL, l.papel)),
+      el('button', { class: 'btn pequeno claro', type: 'button', text: 'Desligar', onclick: async () => {
+        try { await api('DELETE', 'contato_imoveis?contato_id=eq.' + q(c.id) + '&imovel_id=eq.' + q(i.id)); aviso('Imóvel desligado'); await recarregar(); } catch (e) { aviso(mensagemErro(e), true); }
+      } })));
+  })) : el('div', { class: 'vazio', text: 'Nenhum imóvel ligado a este cliente.' });
+
+  // Ligar por busca
+  const busca = el('input', { type: 'search', id: 'c-busca-imovel', placeholder: 'Buscar imóvel por bairro, cidade, título ou #código', 'aria-label': 'Buscar imóvel para ligar' });
+  const achados = el('ul', { class: 'lista' });
+  let t;
+  busca.addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(async () => {
+      const termo = busca.value.trim();
+      if (termo.length < 2) { achados.replaceChildren(); return; }
+      try {
+        const r = (await rpc('buscar_imoveis', { p_local: termo })).filter((i) => !ligados.has(i.id)).slice(0, 8);
+        achados.replaceChildren(...(r.length ? r.map((i) => linhaImovel(i, el('button', { class: 'btn pequeno', type: 'button', text: 'Ligar', onclick: () => ligar(i.id) })))
+          : [el('li', { class: 'vazio', text: 'Nada encontrado.' })]));
+      } catch (e) { aviso(mensagemErro(e), true); }
+    }, 300);
+  });
+
+  // Sugestões
+  const sugestoes = el('div', { id: 'c-sugestoes' });
+  const botaoSugerir = el('button', { class: 'btn claro', type: 'button', id: 'btn-sugerir', text: '✨ Sugerir imóveis compatíveis', onclick: async () => {
+    if (c.interesse === 'locador') { sugestoes.replaceChildren(el('div', { class: 'vazio', text: 'Locador é o dono do imóvel: em vez de sugestão, cadastre o imóvel dele e ligue aqui como "Cliente é o dono".' })); return; }
+    botaoSugerir.disabled = true;
+    try {
+      const r = await rpc('sugerir_imoveis', { p_contato: c.id, p_limite: 10 });
+      const semPerfil = !c.tipo_imovel && c.preco_max == null && c.orcamento == null && !c.bairros && c.quartos == null;
+      sugestoes.replaceChildren(...[
+        semPerfil ? el('p', { class: 'quando', text: 'Dica: preencha o Interesse imobiliário (tipo, bairros, preço, quartos) para a sugestão ficar certeira.' }) : null,
+        r.length ? el('ul', { class: 'lista' }, r.map((s) => el('li', { class: 'linha-sugestao' },
+          el('span', { class: 'pontos', title: 'Compatibilidade', text: s.pontos + '%' }),
+          el('button', { class: 'link', type: 'button', text: '#' + s.codigo + ' ' + s.titulo, onclick: () => abrirImovel(s.imovel_id) }),
+          el('span', { class: 'quando', text: [NOME_TIPO_IMOVEL[s.tipo], [s.bairro, s.cidade].filter(Boolean).join(', '), s.valor != null ? fmtReais(s.valor) + (c.interesse === 'aluguel' ? '/mês' : '') : null].filter(Boolean).join(' · ') }),
+          el('span', { class: 'motivos', text: (s.motivos || []).join(' · ') }),
+          el('button', { class: 'btn pequeno', type: 'button', text: 'Ligar', onclick: () => ligar(s.imovel_id, 'interesse') }))))
+          : el('div', { class: 'vazio', text: 'Nenhum imóvel disponível combina com o perfil deste cliente agora.' })].filter(Boolean));
+    } catch (e) { aviso(mensagemErro(e), true); }
+    botaoSugerir.disabled = false;
+  } });
+
+  caixa.replaceChildren(el('h4', { text: 'Imóveis' }), listaLigados,
+    el('div', { class: 'acoes-linha' }, botaoSugerir), sugestoes,
+    el('div', { class: 'campo' }, el('label', { for: 'c-busca-imovel', text: 'Ligar outro imóvel' }), busca), achados);
+  return caixa;
 }
 </script>
 </body>
