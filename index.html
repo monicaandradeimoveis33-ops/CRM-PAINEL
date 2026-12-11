@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OA9rX/eYUUQ0PTmmi/oDfnAbrvX3UZT2e4i5+rV2US0='; style-src 'sha256-PZN6PXOH7ATg3dINP6+olWzHJMQ6F3BGQ+7+q6vq9iQ='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aA8HdDmuX7uW1RWWDUnpOb7ybAs1SD1FaeI9GeL7KUk='; style-src 'sha256-PZN6PXOH7ATg3dINP6+olWzHJMQ6F3BGQ+7+q6vq9iQ='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -431,11 +431,12 @@ const TIPOS_ATENDIMENTO = [['ligacao', 'Ligação'], ['whatsapp', 'WhatsApp'], [
 const NOME_TIPO_ATENDIMENTO = Object.fromEntries(TIPOS_ATENDIMENTO);
 const STATUS_VISITA = { agendada: 'Agendada', realizada: 'Realizada', cancelada: 'Cancelada' };
 const STATUS_PROPOSTA = { em_aberto: 'Em aberto', aceita: 'Aceita', recusada: 'Recusada' };
+const PLATAFORMAS_META = { facebook: 'Facebook', instagram: 'Instagram', messenger: 'Messenger', audience_network: 'Audience Network', whatsapp: 'WhatsApp', desconhecida: 'Meta' };
 const TIPOS_HISTORICO = {
   criacao: 'Contato criado', etapa: 'Mudou de etapa', transferencia: 'Transferido',
   desistencia: 'Cliente desistiu', retorno: 'Cliente voltou', chaves_entregues: 'Chaves entregues',
   distribuicao: 'Distribuído', arquivado: 'Arquivado', restaurado: 'Restaurado',
-  saiu_da_conversa: 'Saiu da conversa', ficha: 'Ficha cadastral', dados: 'Ficha do cliente alterada', imovel: 'Imóvel', consentimento: 'Autorização de WhatsApp',
+  saiu_da_conversa: 'Saiu da conversa', ficha: 'Ficha cadastral', dados: 'Ficha do cliente alterada', imovel: 'Imóvel', consentimento: 'Autorização de WhatsApp', captacao: 'Formulário de anúncio',
 };
 
 /* ------------------------------------------------------------------ */
@@ -711,7 +712,7 @@ async function iniciarApp() {
 
 function montarTopo() {
   const lista = [['funil', 'Funil'], ['imoveis', 'Imóveis'], ['conversas', 'Conversas'], ['tarefas', 'Tarefas'], ['calendario', 'Calendário'], ['metas', 'Metas']];
-  if (ehGestao()) lista.push(['painel', 'Painel do mês'], ['equipe', 'Equipe'], ['modelos', 'Modelos'], ['arquivados', 'Arquivados']);
+  if (ehGestao()) lista.push(['painel', 'Painel do mês'], ['equipe', 'Equipe'], ['modelos', 'Modelos'], ['anuncios', 'Anúncios'], ['arquivados', 'Arquivados']);
   const abas = lista.map(([id, nome]) => el('button', { class: 'aba', 'data-aba': id, text: nome, onclick: () => irPara(id) }));
   const busca = el('input', { type: 'search', placeholder: 'Buscar nome, e-mail, telefone ou cargo', 'aria-label': 'Buscar contatos' });
   const resultados = el('div', { class: 'resultados oculto' });
@@ -741,7 +742,7 @@ function irPara(aba) {
   estado.aba = aba;
   document.querySelectorAll('.aba').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === aba));
   const telas = { funil: mostrarFunil, imoveis: mostrarImoveis, conversas: mostrarConversas, tarefas: mostrarTarefas, calendario: mostrarCalendario, metas: mostrarMetas };
-  if (ehGestao()) Object.assign(telas, { painel: mostrarPainel, equipe: mostrarEquipe, modelos: mostrarModelos, arquivados: mostrarArquivados });
+  if (ehGestao()) Object.assign(telas, { painel: mostrarPainel, equipe: mostrarEquipe, modelos: mostrarModelos, anuncios: mostrarAnuncios, arquivados: mostrarArquivados });
   (telas[aba] || mostrarFunil)();
 }
 
@@ -753,11 +754,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '1.5',
+  versao: '1.6',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
+    { desde: '1.6', titulo: 'Lead de anúncio cai sozinho', ir: null, destaque: '#sino',
+      texto: 'Quem preencher um formulário de anúncio no Facebook ou no Instagram vai aparecer direto em Novo lead, já com o corretor certo e aviso no sino. No card, o Histórico mostra a campanha, o formulário e a hora do envio. Lead esfriando no Gerenciador de Anúncios nunca mais.' },
+    { desde: '1.6', titulo: 'Raio-X dos anúncios', ir: 'anuncios', destaque: '#situacao-meta', gestao: true,
+      texto: 'Na aba Anúncios a Gestão vê cada lead que chegou, de qual campanha e formulário, se veio na hora ou foi recuperado, e se a ligação com a Meta está saudável. Se algo falhar, o CRM vai buscar de novo sozinho a cada 30 minutos.' },
     { desde: '1.5', titulo: 'WhatsApp a um clique', ir: 'funil', destaque: '.card',
       texto: 'Abra um card e clique em "💬 WhatsApp": o número e a mensagem já vêm prontos, com modelos de boas-vindas, confirmação de visita e proposta. Você confere, aperta enviar no seu WhatsApp e o CRM registra o atendimento. Copiar e colar número é coisa do passado.' },
     { desde: '1.5', titulo: 'Seus modelos, seu jeito', ir: 'modelos', destaque: '#btn-modelo', gestao: true,
@@ -1324,6 +1329,10 @@ function textoHistorico(h) {
   if (h.tipo === 'criacao') return `${base} (${CANAIS[d.origem] || d.origem || ''})`;
   if (h.tipo === 'dados') return textoAlteracao(d.campos || {});
   if (h.tipo === 'consentimento') return d.bloqueado ? 'WhatsApp: cliente pediu para não receber mensagens comerciais' : d.autorizou ? 'WhatsApp: cliente autorizou receber mensagens' : 'WhatsApp: autorização retirada';
+  if (h.tipo === 'captacao') return `${base} (${PLATAFORMAS_META[d.plataforma] || 'Meta'}${d.organico ? ', orgânico' : ''}): ${d.formulario || '?'}`
+    + (d.campanha ? ` · Campanha: ${d.campanha}` : '') + (d.anuncio ? ` · Anúncio: ${d.anuncio}` : '')
+    + (d.captado_em ? ` · Enviado em ${fmtDataHora(d.captado_em)}` : '') + (d.via === 'recuperacao' ? ' · recuperado pela conferência' : '')
+    + (d.cliente_novo === false ? ' · cliente já existia' : '');
   if (h.tipo === 'imovel') return (d.acao === 'ligado' ? 'Imóvel ligado: ' : d.acao === 'desligado' ? 'Imóvel desligado: ' : 'Papel no imóvel mudou: ') + (d.imovel || '') + (d.papel === 'proprietario' ? ' (cliente é o dono)' : '');
   return base;
 }
@@ -3048,6 +3057,77 @@ async function abrirWhatsApp(contatoId, depois) {
     consentimento],
   el('div', { class: 'rodape-modal' }, el('button', { class: 'btn claro', type: 'button', text: 'Voltar', onclick: voltar }), abrir));
   if (!numero.value) aviso('Este cliente não tem telefone válido. Digite o número.', true);
+}
+
+/* ------------------------------------------------------------------ */
+/* Leads de anúncios do Facebook e Instagram (Gestão)                 */
+/* ------------------------------------------------------------------ */
+async function mostrarAnuncios() {
+  const main = $('conteudo');
+  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  let leads, forms, pend, sit;
+  try {
+    [leads, forms, pend, sit] = await Promise.all([
+      api('GET', 'leads_anuncios?select=leadgen_id,contato_id,plataforma,organico,formulario_nome,campanha_nome,campanha_id,anuncio_nome,captado_em,recebido_em,via,cliente_novo&order=recebido_em.desc&limit=200'),
+      api('GET', 'meta_formularios?select=*&order=nome.asc'),
+      api('GET', 'leads_anuncios_pendentes?select=*&order=criado_em.desc&limit=100'),
+      api('GET', 'meta_integracao?select=*'),
+    ]);
+    const ids = [...new Set(leads.map((l) => l.contato_id))];
+    const nomes = ids.length ? await api('GET', 'contatos?select=id,nome&id=in.(' + ids.map(q).join(',') + ')') : [];
+    const porId = Object.fromEntries(nomes.map((c) => [c.id, c.nome]));
+    leads.forEach((l) => { l.nome = porId[l.contato_id]; });
+  } catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  const m = sit[0] || {};
+  const ligado = !!(m.ultimo_aviso_em || m.ultima_conferencia_em);
+  const atrasada = m.ultima_conferencia_em && (Date.now() - new Date(m.ultima_conferencia_em).getTime()) > 2 * 3600e3;
+  const erroRecente = m.ultimo_erro_em && (!m.ultima_conferencia_em || new Date(m.ultimo_erro_em) >= new Date(m.ultima_conferencia_em));
+  const r = m.ultima_conferencia_resumo || {};
+  const hoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  const deHoje = leads.filter((l) => fmtData(l.recebido_em) === hoje);
+  const situacao = !ligado
+    ? el('div', { class: 'aviso', text: 'A ligação com a Meta ainda não foi feita. O passo a passo está no documento "Leads do Facebook e Instagram Ads no CRM: o que configurar".' })
+    : el('div', { class: 'aviso' + (erroRecente || atrasada ? ' erro' : ''), text:
+        (erroRecente ? 'Atenção: última falha em ' + fmtDataHora(m.ultimo_erro_em) + ' · ' + m.ultimo_erro + '. '
+          : atrasada ? 'Atenção: a conferência automática não roda há mais de 2 horas. ' : 'Ligação com a Meta funcionando. ')
+        + (m.ultimo_aviso_em ? 'Último aviso da Meta: ' + fmtDataHora(m.ultimo_aviso_em) + '. ' : '')
+        + (m.ultima_conferencia_em ? 'Última conferência: ' + fmtDataHora(m.ultima_conferencia_em)
+          + ` (${r.formularios ?? 0} formulários, ${r.novos ?? 0} recuperados, ${r.refeitos ?? 0} refeitos).` : '') });
+  const linhaLead = (l) => el('tr', {},
+    el('td', { text: fmtDataHora(l.captado_em) }),
+    el('td', {}, el('a', { href: '#', text: l.nome || 'Cliente', onclick: (e) => { e.preventDefault(); abrirCard(l.contato_id); } }),
+      l.cliente_novo ? null : el('span', { class: 'etiqueta', text: 'Já era cliente' })),
+    el('td', { text: (PLATAFORMAS_META[l.plataforma] || 'Meta') + (l.organico ? ' (orgânico)' : '') }),
+    el('td', { text: l.campanha_nome || '—', title: l.campanha_id ? 'ID da campanha: ' + l.campanha_id : undefined }),
+    el('td', { text: l.formulario_nome || '—' }),
+    el('td', { text: l.via === 'recuperacao' ? 'Recuperado' : 'Na hora' }));
+  main.replaceChildren(...[
+    el('div', { class: 'barra' }, el('h2', { text: 'Leads de anúncios (Facebook e Instagram)' })),
+    el('div', { id: 'situacao-meta' }, situacao),
+    el('div', { class: 'kpis' },
+      el('div', { class: 'kpi' }, el('div', { class: 'rotulo', text: 'Hoje' }), el('div', { class: 'valor', text: String(deHoje.length) })),
+      el('div', { class: 'kpi' }, el('div', { class: 'rotulo', text: 'Instagram (últimos 200)' }), el('div', { class: 'valor', text: String(leads.filter((l) => l.plataforma === 'instagram').length) })),
+      el('div', { class: 'kpi' }, el('div', { class: 'rotulo', text: 'Facebook (últimos 200)' }), el('div', { class: 'valor', text: String(leads.filter((l) => l.plataforma === 'facebook').length) })),
+      el('div', { class: 'kpi' }, el('div', { class: 'rotulo', text: 'Na fila para tentar de novo' }), el('div', { class: 'valor', text: String(pend.length) }))),
+    el('div', { class: 'secao sem-margem' }, el('h4', { text: 'Últimos leads recebidos' }),
+      leads.length ? el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-anuncios' },
+        el('thead', {}, el('tr', {}, ['Enviado em', 'Cliente', 'Plataforma', 'Campanha', 'Formulário', 'Chegada'].map((t) => el('th', { text: t })))),
+        el('tbody', {}, leads.map(linhaLead))))
+        : el('div', { class: 'vazio', text: 'Nenhum lead de anúncio ainda.' })),
+    el('div', { class: 'secao sem-margem' }, el('h4', { text: 'Formulários conferidos' }),
+      forms.length ? el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela' },
+        el('thead', {}, el('tr', {}, ['Formulário', 'Situação na Meta', 'Último lead', 'Conferido até', 'Erro'].map((t) => el('th', { text: t })))),
+        el('tbody', {}, forms.map((f) => el('tr', {},
+          el('td', { text: f.nome || f.id }), el('td', { text: f.status || '—' }),
+          el('td', { text: fmtDataHora(f.ultimo_lead_em) || '—' }), el('td', { text: fmtDataHora(f.ultima_conferencia_em) || '—' }),
+          el('td', { text: f.ultimo_erro || '' }))))))
+        : el('div', { class: 'vazio', text: 'Os formulários aparecem aqui depois da primeira conferência.' })),
+    pend.length ? el('div', { class: 'secao sem-margem' }, el('h4', { text: 'Leads na fila (a Meta avisou, mas a leitura falhou)' }),
+      el('ul', { class: 'lista' }, pend.map((p) => el('li', {},
+        el('strong', { text: 'Lead ' + p.leadgen_id }),
+        el('span', { class: 'quando', text: `Avisado em ${fmtDataHora(p.criado_em)} · ${p.tentativas} tentativa(s) · próxima ${fmtDataHora(p.proxima_tentativa_em)}${p.ultimo_erro ? ' · ' + p.ultimo_erro : ''}` })))))
+      : null,
+  ].filter(Boolean));
 }
 
 /* Modelos de mensagem (Gestão) */
