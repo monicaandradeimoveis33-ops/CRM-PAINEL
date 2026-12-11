@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PBvLmaGfQlMS2xg3lz5l0VH/yDYR1KWWFhk1HpUjdss='; style-src 'sha256-j04RN6segde7x0qn5gzlvrUwZcQZJ2AH+0BtliDxGWg='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qAWAri2Fock1FKUO+QvRewTEex58eJB4/VqdnSKbxVI='; style-src 'sha256-QNBtqf9+sazdQYMFytkr0xPdS9e69IXV3Sc5xrAduoE='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -296,6 +296,14 @@ details.ficha-bloco[open] summary { margin-bottom: 8px; }
 .senha-provisoria div { display: flex; flex-direction: column; }
 .senha-provisoria .senha { font-family: ui-monospace, Consolas, monospace; font-size: 22px; letter-spacing: 1px; color: var(--marinho); }
 .resumo-atendimento { flex: 1; }
+
+/* ---------- Ficha do cliente ---------- */
+.etiqueta.locador { background: #fff4e0; color: var(--amarelo); }
+.etiqueta.tag { background: #f1f3f6; color: var(--texto); font-weight: 600; }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.info-linha { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.info-linha > span { display: flex; flex-direction: column; gap: 2px; }
+.secao textarea { width: 100%; resize: vertical; }
 </style>
 </head>
 <body>
@@ -334,7 +342,18 @@ const DATA_ETAPA = {
   em_contato: 'data_em_contato', apresentacao_imovel: 'data_apresentacao_imovel', proposta: 'data_proposta',
   visita_agendada: 'data_visita_agendada', ficha_cadastral: 'data_ficha_cadastral', fechamento: 'data_fechamento',
 };
-const INTERESSES = [['indefinido', 'Indefinido'], ['compra', 'Compra'], ['aluguel', 'Aluguel']];
+const INTERESSES = [['indefinido', 'Ainda não sabe'], ['compra', 'Comprar'], ['aluguel', 'Locação (quer alugar um imóvel)'], ['locador', 'Locador (quer pôr o imóvel para alugar)']];
+const ESTADOS_CIVIS = [['solteiro', 'Solteiro(a)'], ['casado', 'Casado(a)'], ['uniao_estavel', 'União estável'], ['divorciado', 'Divorciado(a)'], ['viuvo', 'Viúvo(a)'], ['outro', 'Outro']];
+const FORMAS_PAGAMENTO = [['a_vista', 'À vista'], ['financiamento', 'Financiamento'], ['consorcio', 'Consórcio'], ['permuta', 'Permuta'], ['parcelado_direto', 'Parcelado direto'], ['outro', 'Outro']];
+const TIPOS_IMOVEL = [['apartamento', 'Apartamento'], ['casa', 'Casa'], ['casa_condominio', 'Casa em condomínio'], ['loft', 'Loft'], ['kitnet', 'Kitnet'], ['terreno', 'Terreno'], ['sala_comercial', 'Sala comercial'], ['loja', 'Loja'], ['galpao', 'Galpão'], ['outro', 'Outro']];
+const PRAZOS = [['imediato', 'Imediato'], ['ate_3_meses', 'Até 3 meses'], ['3_a_6_meses', '3 a 6 meses'], ['6_a_12_meses', '6 a 12 meses'], ['mais_de_12_meses', 'Mais de 12 meses'], ['sem_pressa', 'Sem pressa']];
+const NOMES_CAMPOS = {
+  nome: 'nome', tratamento: 'tratamento', telefone: 'telefone', whatsapp: 'WhatsApp', email: 'e-mail', cargo: 'profissão', cidade: 'cidade',
+  estado_civil: 'estado civil', renda_mensal: 'renda mensal', orcamento: 'orçamento', valor_entrada: 'valor de entrada', possui_fgts: 'FGTS',
+  forma_pagamento: 'forma de pagamento', interesse: 'interesse', tipo_imovel: 'tipo de imóvel', bairros: 'bairros', preco_min: 'preço mínimo',
+  preco_max: 'preço máximo', quartos: 'quartos', prazo: 'prazo', campanha: 'campanha', etiquetas: 'etiquetas', valor_negocio: 'valor do negócio',
+  proxima_acao: 'próxima ação', proxima_acao_em: 'data da próxima ação', observacoes: 'observações',
+};
 const TRATAMENTOS = [['senhor_a', 'Senhor(a)'], ['senhor', 'Senhor'], ['senhora', 'Senhora']];
 const SITUACOES = [['ativo', 'Ativo'], ['perdido', 'Perdido (desistiu)'], ['chaves_entregues', 'Chaves entregues']];
 const CANAIS = {
@@ -354,7 +373,7 @@ const TIPOS_HISTORICO = {
   criacao: 'Contato criado', etapa: 'Mudou de etapa', transferencia: 'Transferido',
   desistencia: 'Cliente desistiu', retorno: 'Cliente voltou', chaves_entregues: 'Chaves entregues',
   distribuicao: 'Distribuído', arquivado: 'Arquivado', restaurado: 'Restaurado',
-  saiu_da_conversa: 'Saiu da conversa', ficha: 'Ficha cadastral',
+  saiu_da_conversa: 'Saiu da conversa', ficha: 'Ficha cadastral', dados: 'Ficha do cliente alterada',
 };
 
 /* ------------------------------------------------------------------ */
@@ -665,11 +684,13 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '1.1',
+  versao: '1.2',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
+    { desde: '1.2', titulo: 'Ficha do cliente caprichada', ir: 'funil', destaque: '.card',
+      texto: 'Abra um card: agora ele tem Dados pessoais, Perfil financeiro, Interesse imobiliário e Informações comerciais, com etiquetas e observações. Só o nome é obrigatório; o resto você preenche conforme o cliente se abre. Tudo que muda fica no histórico, igual fofoca de condomínio, só que organizada.' },
     { desde: '1.1', titulo: 'Cada um no seu quadrado', ir: 'equipe', destaque: '#btn-cadastrar', gestao: true,
       texto: 'Agora a Gestão cadastra a equipe aqui mesmo: nome, e-mail, nível (Gestão, Atendente ou Vendedor) e setor. O CRM gera uma senha provisória. Ninguém se promove sozinho, nem a chefia.' },
     { desde: '1.1', titulo: 'Metas com barrinha', ir: 'metas', destaque: '#metas-minhas, #metas-equipe',
@@ -800,7 +821,7 @@ function vigiarUso() {
 /* ------------------------------------------------------------------ */
 async function carregarContatos() {
   estado.contatos = await api('GET',
-    'contatos?select=id,nome,interesse,origem,etapa,situacao,responsavel_id,proxima_acao,proxima_acao_em,valor_negocio,atualizado_em' +
+    'contatos?select=id,nome,interesse,origem,etapa,situacao,responsavel_id,proxima_acao,proxima_acao_em,valor_negocio,etiquetas,atualizado_em' +
     '&arquivado_em=is.null&situacao=eq.ativo&order=atualizado_em.desc&limit=2000');
 }
 
@@ -831,7 +852,8 @@ function cartao(c) {
   const card = el('article', { class: 'card', tabindex: 0, 'data-id': c.id },
     el('div', { class: 'nome', text: c.nome }),
     el('div', { class: 'linha' },
-      c.interesse !== 'indefinido' ? el('span', { class: 'etiqueta ' + c.interesse, text: c.interesse === 'compra' ? 'Compra' : 'Aluguel' }) : null,
+      c.interesse !== 'indefinido' ? el('span', { class: 'etiqueta ' + c.interesse, text: ({ compra: 'Compra', aluguel: 'Locação', locador: 'Locador' })[c.interesse] || c.interesse }) : null,
+      ...(c.etiquetas || []).slice(0, 2).map((e) => el('span', { class: 'etiqueta tag', text: e })),
       el('span', { text: CANAIS[c.origem] || c.origem }),
       ehGestao() && c.responsavel_id ? el('span', { text: '· ' + nomeEquipe(c.responsavel_id) }) : null,
       ehGestao() && !c.responsavel_id ? el('span', { class: 'etiqueta perdido', text: 'Sem responsável' }) : null),
@@ -1026,34 +1048,76 @@ async function abrirCard(id) {
   } catch (e) { fecharModal(); aviso(mensagemErro(e), true); return; }
   if (!c) { fecharModal(); aviso('Contato não encontrado ou sem acesso.', true); return; }
 
+  const num = (id, valor, passo) => el('input', { id, type: 'number', min: 0, step: passo || '0.01', value: valor ?? '', inputmode: 'decimal' });
+  const txt = (id, valor, extra) => el('input', Object.assign({ id, value: valor || '' }, extra || {}));
+  const sel = (id, lista, valor) => el('select', { id }, opcoes([['', '— não informado —'], ...lista], valor ?? ''));
   const f = {
-    nome: el('input', { id: 'c-nome', value: c.nome, required: true }),
+    // Dados pessoais
+    nome: txt('c-nome', c.nome, { required: true, maxlength: 160 }),
     tratamento: el('select', { id: 'c-trat' }, opcoes(TRATAMENTOS, c.tratamento)),
-    telefone: el('input', { id: 'c-tel', type: 'tel', value: c.telefone || '' }),
-    email: el('input', { id: 'c-email', type: 'email', value: c.email || '' }),
-    cargo: el('input', { id: 'c-cargo', value: c.cargo || '' }),
+    telefone: txt('c-tel', c.telefone, { type: 'tel', maxlength: 30 }),
+    whatsapp: txt('c-zap', c.whatsapp, { type: 'tel', maxlength: 30, placeholder: 'Se for diferente do telefone' }),
+    email: txt('c-email', c.email, { type: 'email', maxlength: 160 }),
+    cargo: txt('c-cargo', c.cargo, { maxlength: 120 }),
+    cidade: txt('c-cidade', c.cidade, { maxlength: 80 }),
+    estado_civil: sel('c-civil', ESTADOS_CIVIS, c.estado_civil),
+    // Perfil financeiro
+    renda_mensal: num('c-renda', c.renda_mensal),
+    orcamento: num('c-orc', c.orcamento),
+    valor_entrada: num('c-entrada', c.valor_entrada),
+    possui_fgts: sel('c-fgts', [['sim', 'Sim'], ['nao', 'Não']], c.possui_fgts === true ? 'sim' : c.possui_fgts === false ? 'nao' : ''),
+    forma_pagamento: sel('c-pgto', FORMAS_PAGAMENTO, c.forma_pagamento),
+    // Interesse imobiliário
     interesse: el('select', { id: 'c-int' }, opcoes(INTERESSES, c.interesse)),
+    tipo_imovel: sel('c-tipo', TIPOS_IMOVEL, c.tipo_imovel),
+    bairros: txt('c-bairros', c.bairros, { maxlength: 300, placeholder: 'Ex.: Jardins, Atalaia' }),
+    preco_min: num('c-pmin', c.preco_min, '1000'),
+    preco_max: num('c-pmax', c.preco_max, '1000'),
+    quartos: num('c-quartos', c.quartos, '1'),
+    prazo: sel('c-prazo', PRAZOS, c.prazo),
+    // Informações comerciais
+    campanha: txt('c-campanha', c.campanha, { maxlength: 120, placeholder: 'Ex.: Meta Ads dezembro' }),
+    etiquetas: txt('c-etiquetas', (c.etiquetas || []).join(', '), { maxlength: 600, placeholder: 'Separe por vírgula. Ex.: VIP, Indicação' }),
     etapa: el('select', { id: 'c-etapa' }, opcoes(ETAPAS, c.etapa)),
     situacao: el('select', { id: 'c-sit' }, opcoes(SITUACOES, c.situacao)),
-    valor_negocio: el('input', { id: 'c-valor', type: 'number', min: 0, step: '0.01', value: c.valor_negocio ?? '' }),
-    proxima_acao: el('input', { id: 'c-prox', value: c.proxima_acao || '', placeholder: 'Ex.: Ligar para confirmar a visita' }),
+    valor_negocio: num('c-valor', c.valor_negocio),
+    proxima_acao: txt('c-prox', c.proxima_acao, { maxlength: 300, placeholder: 'Ex.: Ligar para confirmar a visita' }),
     proxima_acao_em: el('input', { id: 'c-prox-em', type: 'datetime-local', value: paraCampoDataHora(c.proxima_acao_em) }),
+    observacoes: el('textarea', { id: 'c-obs', rows: 3, maxlength: 5000 }),
   };
+  f.observacoes.value = c.observacoes || '';
+  f.quartos.setAttribute('max', '20');
+  const numero = (i) => (i.value === '' ? null : Number(i.value));
+  const texto = (i) => i.value.trim() || null;
+  const escolha = (i) => i.value || null;
   const valores = () => ({
-    nome: f.nome.value.trim(), tratamento: f.tratamento.value, telefone: f.telefone.value.trim() || null,
-    email: f.email.value.trim() || null, cargo: f.cargo.value.trim() || null, interesse: f.interesse.value,
-    etapa: f.etapa.value, situacao: f.situacao.value,
-    valor_negocio: f.valor_negocio.value === '' ? null : Number(f.valor_negocio.value),
-    proxima_acao: f.proxima_acao.value.trim() || null, proxima_acao_em: doCampoDataHora(f.proxima_acao_em.value),
+    nome: f.nome.value.trim(), tratamento: f.tratamento.value, telefone: texto(f.telefone), whatsapp: texto(f.whatsapp),
+    email: texto(f.email), cargo: texto(f.cargo), cidade: texto(f.cidade), estado_civil: escolha(f.estado_civil),
+    renda_mensal: numero(f.renda_mensal), orcamento: numero(f.orcamento), valor_entrada: numero(f.valor_entrada),
+    possui_fgts: f.possui_fgts.value === 'sim' ? true : f.possui_fgts.value === 'nao' ? false : null,
+    forma_pagamento: escolha(f.forma_pagamento),
+    interesse: f.interesse.value, tipo_imovel: escolha(f.tipo_imovel), bairros: texto(f.bairros),
+    preco_min: numero(f.preco_min), preco_max: numero(f.preco_max), quartos: numero(f.quartos), prazo: escolha(f.prazo),
+    campanha: texto(f.campanha),
+    etiquetas: [...new Set(f.etiquetas.value.split(',').map((e) => e.trim().slice(0, 40)).filter(Boolean))].slice(0, 20),
+    etapa: f.etapa.value, situacao: f.situacao.value, valor_negocio: numero(f.valor_negocio),
+    proxima_acao: texto(f.proxima_acao), proxima_acao_em: doCampoDataHora(f.proxima_acao_em.value),
+    observacoes: f.observacoes.value.trim() || null,
   });
+  const NUMERICOS = ['valor_negocio', 'renda_mensal', 'orcamento', 'valor_entrada', 'preco_min', 'preco_max', 'quartos'];
   const salvar = el('button', { class: 'btn', text: 'Salvar' });
   salvar.addEventListener('click', async () => {
     const v = valores();
     if (!v.nome) { aviso('O nome não pode ficar vazio.', true); return; }
+    if (v.preco_min !== null && v.preco_max !== null && v.preco_max < v.preco_min) { aviso('Na faixa de preço, o máximo precisa ser maior que o mínimo.', true); return; }
     const mudou = {};
     for (const [k, val] of Object.entries(v)) {
-      const antes = k === 'valor_negocio' ? (c[k] === null ? null : Number(c[k])) : (c[k] ?? null);
-      if (val !== antes) mudou[k] = val;
+      let antes = c[k] ?? null;
+      if (NUMERICOS.includes(k) && antes !== null) antes = Number(antes);
+      const igual = k === 'etiquetas' ? JSON.stringify(val) === JSON.stringify(antes || [])
+        : k === 'proxima_acao_em' ? paraCampoDataHora(antes) === f.proxima_acao_em.value  // o campo só guarda até os minutos
+        : val === antes;
+      if (!igual) mudou[k] = val;
     }
     if (!Object.keys(mudou).length) { aviso('Nada mudou.'); return; }
     salvar.disabled = true;
@@ -1074,17 +1138,41 @@ async function abrirCard(id) {
   const datas = ETAPAS.filter(([e]) => DATA_ETAPA[e] && c[DATA_ETAPA[e]])
     .map(([e, nome]) => el('li', {}, el('span', { text: nome }), el('span', { class: 'quando', text: fmtDataHora(c[DATA_ETAPA[e]]) })));
 
-  const secaoDados = el('div', { class: 'secao' },
-    el('h4', { text: 'Dados do cliente' }),
+  const dica = (t) => el('p', { class: 'quando', text: t });
+  const secaoDados = el('div', { class: 'secao', id: 'secao-pessoais' },
+    el('h4', { text: 'Dados pessoais' }),
     el('div', { class: 'grade' },
-      campo('Nome', f.nome, 'inteiro'), campo('Tratamento', f.tratamento), campo('Interesse', f.interesse),
-      campo('Telefone', f.telefone), campo('E-mail', f.email), campo('Cargo', f.cargo), campo('Valor do negócio (R$)', f.valor_negocio),
-      campo('Etapa', f.etapa), campo('Situação', f.situacao)),
-    el('p', { class: 'quando', text: 'Origem: ' + (CANAIS[c.origem] || c.origem) + ' · Responsável: ' + (nomeEquipe(c.responsavel_id) || 'ninguém') + ' · Criado em ' + fmtData(c.criado_em) }));
+      campo('Nome completo', f.nome, 'inteiro'), campo('Tratamento', f.tratamento), campo('Telefone', f.telefone), campo('WhatsApp', f.whatsapp),
+      campo('E-mail', f.email), campo('Profissão', f.cargo), campo('Cidade', f.cidade), campo('Estado civil', f.estado_civil)),
+    dica('Só o nome é obrigatório. Preencha o resto quando o cliente contar.'));
 
-  const secaoProx = el('div', { class: 'secao' },
-    el('h4', { text: 'Próxima ação' }),
-    el('div', { class: 'grade' }, campo('O que fazer', f.proxima_acao), campo('Quando', f.proxima_acao_em)));
+  const secaoFinanceiro = el('div', { class: 'secao', id: 'secao-financeiro' },
+    el('h4', { text: 'Perfil financeiro' }),
+    el('div', { class: 'grade' },
+      campo('Renda mensal (R$)', f.renda_mensal), campo('Orçamento disponível (R$)', f.orcamento),
+      campo('Valor para entrada (R$)', f.valor_entrada), campo('Possui FGTS?', f.possui_fgts), campo('Forma de pagamento pretendida', f.forma_pagamento)),
+    dica('Opcional. No histórico, mudanças aqui aparecem só como "alterado", sem o valor.'));
+
+  const secaoInteresse = el('div', { class: 'secao', id: 'secao-interesse' },
+    el('h4', { text: 'Interesse imobiliário' }),
+    el('div', { class: 'grade' },
+      campo('O cliente quer', f.interesse), campo('Tipo de imóvel', f.tipo_imovel), campo('Bairros de interesse', f.bairros, 'inteiro'),
+      campo('Preço de (R$)', f.preco_min), campo('Preço até (R$)', f.preco_max), campo('Quartos (mínimo)', f.quartos), campo('Prazo para aquisição', f.prazo)));
+
+  const secaoComercial = el('div', { class: 'secao', id: 'secao-comercial' },
+    el('h4', { text: 'Informações comerciais' }),
+    el('div', { class: 'info-linha' },
+      el('span', {}, el('span', { class: 'quando', text: 'Corretor responsável' }), el('strong', { text: nomeEquipe(c.responsavel_id) || 'ninguém' })),
+      el('span', {}, el('span', { class: 'quando', text: 'Origem do lead' }), el('strong', { text: CANAIS[c.origem] || c.origem })),
+      el('span', {}, el('span', { class: 'quando', text: 'Último contato' }), el('strong', { text: c.ultimo_contato_em ? fmtDataHora(c.ultimo_contato_em) : 'ainda não houve' })),
+      el('span', {}, el('span', { class: 'quando', text: 'Criado em' }), el('strong', { text: fmtData(c.criado_em) }))),
+    (c.etiquetas || []).length ? el('div', { class: 'etiquetas' }, c.etiquetas.map((e) => el('span', { class: 'etiqueta tag', text: e }))) : null,
+    el('div', { class: 'grade' },
+      campo('Campanha de origem', f.campanha), campo('Etiquetas', f.etiquetas),
+      campo('Etapa', f.etapa), campo('Situação', f.situacao), campo('Valor do negócio (R$)', f.valor_negocio),
+      campo('Próxima ação', f.proxima_acao, 'inteiro'), campo('Quando', f.proxima_acao_em),
+      campo('Observações', f.observacoes, 'inteiro')),
+    dica('Para trocar o corretor responsável, use "Transferir" mais abaixo. O último contato se atualiza sozinho quando alguém manda mensagem ou registra um atendimento.'));
 
   const secaoAtendimentos = el('div', { class: 'secao', id: 'secao-atendimentos' },
     el('h4', { text: 'Atendimentos' }),
@@ -1135,7 +1223,7 @@ async function abrirCard(id) {
       : el('div', { class: 'vazio', text: 'Nenhuma tarefa.' }),
     formTarefa(c.id, () => abrirCard(c.id)));
 
-  abrirModal(c.nome, [secaoDados, secaoProx, el('div', { class: 'secao' }, el('h4', { text: 'Conversa' }), painelConversa(c)),
+  abrirModal(c.nome, [secaoDados, secaoFinanceiro, secaoInteresse, secaoComercial, el('div', { class: 'secao' }, el('h4', { text: 'Conversa' }), painelConversa(c)),
     secaoAtendimentos, secaoTarefas, secaoVisitas, secaoPropostas, secaoFichaCad, secaoTransferir(c), secaoDatas, secaoHist, secaoArquivar(c)],
     el('div', { class: 'rodape-modal' }, el('button', { class: 'btn claro', text: 'Fechar', onclick: fecharModal }), salvar));
 }
@@ -1148,7 +1236,24 @@ function textoHistorico(h) {
   if (h.tipo === 'distribuicao') return `${base} para ${nomeEquipe(d.para) || 'ninguém (setor sem pessoa ativa)'}`;
   if (h.tipo === 'ficha') return `${base}: ${(STATUS_FICHA[d.status] || d.status || '').toLowerCase()}${d.modelo && MODELOS_FICHA[d.modelo] ? ' (' + MODELOS_FICHA[d.modelo].nome + ')' : ''}`;
   if (h.tipo === 'criacao') return `${base} (${CANAIS[d.origem] || d.origem || ''})`;
+  if (h.tipo === 'dados') return textoAlteracao(d.campos || {});
   return base;
+}
+
+function textoAlteracao(campos) {
+  const rotulo = (k, v) => {
+    if (v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)) return 'vazio';
+    const listas = { estado_civil: ESTADOS_CIVIS, forma_pagamento: FORMAS_PAGAMENTO, tipo_imovel: TIPOS_IMOVEL, prazo: PRAZOS, interesse: INTERESSES, tratamento: TRATAMENTOS };
+    if (listas[k]) return (listas[k].find(([x]) => x === v) || [, v])[1];
+    if (Array.isArray(v)) return v.join(', ');
+    if (['preco_min', 'preco_max', 'valor_negocio'].includes(k)) return fmtReais(v);
+    if (k === 'proxima_acao_em') return fmtDataHora(v);
+    return String(v);
+  };
+  const partes = Object.entries(campos).map(([k, v]) => Array.isArray(v) && v.length === 2
+    ? `${NOMES_CAMPOS[k] || k}: ${rotulo(k, v[0])} → ${rotulo(k, v[1])}`
+    : `${NOMES_CAMPOS[k] || k}: alterado`);
+  return 'Ficha alterada · ' + partes.join(' · ');
 }
 
 function formAtendimento(contatoId) {
