@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DL885zoFd3tElV3fiQlBsXgYBwetkOPE9WIxtLYbWWc='; style-src 'sha256-VK0MqTgTbkVbTI9sTUEAdZASicVwskvp61EIVgnx0uw='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PBvLmaGfQlMS2xg3lz5l0VH/yDYR1KWWFhk1HpUjdss='; style-src 'sha256-j04RN6segde7x0qn5gzlvrUwZcQZJ2AH+0BtliDxGWg='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -275,6 +275,27 @@ details.ficha-bloco[open] summary { margin-bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .tour, .destaque-tour { animation: none; } }
 @media print { .tour { display: none; } }
+
+/* ---------- Equipe e metas ---------- */
+.tabela-rolagem { overflow-x: auto; }
+.tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabela th { text-align: left; font-size: 12px; color: var(--suave); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--borda); white-space: nowrap; }
+.tabela td { padding: 10px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+.tabela tr.inativo td { color: var(--suave); background: #fafbfc; }
+.celula-meta { display: flex; flex-direction: column; gap: 4px; min-width: 110px; }
+.meta-campo { width: 100%; max-width: 140px; padding: 5px 7px; border: 1px solid var(--borda); border-radius: 6px; }
+.etiqueta.nivel-gestao { background: var(--marinho); color: #fff; }
+.etiqueta.nivel-vendedor { background: #e3effd; color: #164a8a; }
+.etiqueta.nivel-atendente { background: #e6f4ec; color: var(--verde); }
+.etiqueta.reuniao { background: #fff4e0; color: var(--amarelo); }
+.metas-minhas { margin-top: 12px; }
+.metas-minhas h3 { margin: 18px 0 10px; color: var(--marinho); }
+.marcar { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 14px; }
+.aviso-desativar { color: var(--vermelho); }
+.senha-provisoria { display: grid; gap: 10px; background: var(--marinho-claro); border-radius: var(--raio); padding: 14px; margin: 12px 0; }
+.senha-provisoria div { display: flex; flex-direction: column; }
+.senha-provisoria .senha { font-family: ui-monospace, Consolas, monospace; font-size: 22px; letter-spacing: 1px; color: var(--marinho); }
+.resumo-atendimento { flex: 1; }
 </style>
 </head>
 <body>
@@ -321,6 +342,12 @@ const CANAIS = {
   meta_ads: 'Meta Ads', site: 'Site', olx: 'OLX', manual: 'Manual',
 };
 const NOME_SETOR = { atendimento: 'Atendimento', vendas: 'Vendas', contrato: 'Contrato', encerramento: 'Encerramento', gestao: 'Gestão' };
+const NIVEIS = [['atendente', 'Atendente'], ['vendedor', 'Vendedor'], ['gestao', 'Gestão']];
+const NOME_NIVEL = Object.fromEntries(NIVEIS);
+const TIPOS_VISITA = [['visita', 'Visita'], ['reuniao', 'Reunião']];
+const NOME_TIPO_VISITA = Object.fromEntries(TIPOS_VISITA);
+const TIPOS_ATENDIMENTO = [['ligacao', 'Ligação'], ['whatsapp', 'WhatsApp'], ['presencial', 'Presencial'], ['email', 'E-mail'], ['outro', 'Outro']];
+const NOME_TIPO_ATENDIMENTO = Object.fromEntries(TIPOS_ATENDIMENTO);
 const STATUS_VISITA = { agendada: 'Agendada', realizada: 'Realizada', cancelada: 'Cancelada' };
 const STATUS_PROPOSTA = { em_aberto: 'Em aberto', aceita: 'Aceita', recusada: 'Recusada' };
 const TIPOS_HISTORICO = {
@@ -560,6 +587,7 @@ function mostrarNovaSenha(titulo) {
         botao.disabled = true;
         try {
           await chamarAuth('user', { password: s1.value }, 'PUT', sessao.access_token);
+          await rpc('marcar_senha_trocada').catch(() => {});
           await iniciarApp();
         } catch (e) { erro.textContent = mensagemErro(e); erro.classList.remove('oculto'); botao.disabled = false; }
       },
@@ -582,15 +610,16 @@ async function iniciarApp() {
     return;
   }
   estado.eu = eu[0];
+  if (estado.eu.trocar_senha) return mostrarNovaSenha('Boas-vindas ao CRM! Troque a senha provisória');
   rpc('registrar_login', { p_aparelho: navigator.userAgent }).catch(() => {});
-  const equipe = await api('GET', 'equipe?select=id,nome,setor_id,gestao,ativo&order=nome.asc');
+  const equipe = await api('GET', 'equipe?select=id,nome,setor_id,gestao,nivel,ativo&order=nome.asc');
   estado.equipe = Object.fromEntries(equipe.map((p) => [p.id, p]));
   $('login').classList.add('oculto');
   $('app').classList.remove('oculto');
   montarTopo();
   // Endereços diretos: #painel abre o Painel do mês; #card=<id> abre um card.
   const destino = location.hash.slice(1);
-  irPara(['painel', 'conversas', 'tarefas', 'calendario', 'arquivados'].includes(destino) ? destino : 'funil');
+  irPara(['painel', 'conversas', 'tarefas', 'calendario', 'metas', 'equipe', 'arquivados'].includes(destino) ? destino : 'funil');
   const m = /^card=([0-9a-f-]{36})$/.exec(destino);
   if (m) abrirCard(m[1]);
   vigiarUso();
@@ -598,8 +627,8 @@ async function iniciarApp() {
 }
 
 function montarTopo() {
-  const lista = [['funil', 'Funil'], ['conversas', 'Conversas'], ['tarefas', 'Tarefas'], ['calendario', 'Calendário']];
-  if (ehGestao()) lista.push(['painel', 'Painel do mês'], ['arquivados', 'Arquivados']);
+  const lista = [['funil', 'Funil'], ['conversas', 'Conversas'], ['tarefas', 'Tarefas'], ['calendario', 'Calendário'], ['metas', 'Metas']];
+  if (ehGestao()) lista.push(['painel', 'Painel do mês'], ['equipe', 'Equipe'], ['arquivados', 'Arquivados']);
   const abas = lista.map(([id, nome]) => el('button', { class: 'aba', 'data-aba': id, text: nome, onclick: () => irPara(id) }));
   const busca = el('input', { type: 'search', placeholder: 'Buscar nome, e-mail, telefone ou cargo', 'aria-label': 'Buscar contatos' });
   const resultados = el('div', { class: 'resultados oculto' });
@@ -615,16 +644,16 @@ function montarTopo() {
     el('nav', { class: 'abas' }, abas),
     el('div', { class: 'busca' }, busca, resultados),
     el('div', { class: 'usuario' },
-      el('button', { class: 'btn pequeno', type: 'button', text: '✨ Novidades', title: 'Ver de novo as novidades', onclick: abrirNovidades }),
-      el('span', { class: 'nome-usuario', text: estado.eu.nome }),
+      el('button', { class: 'btn pequeno', type: 'button', text: '✨ Novidades', title: 'Ver de novo as novidades', onclick: () => abrirNovidades(true) }),
+      el('span', { class: 'nome-usuario', text: estado.eu.nome + ' · ' + (NOME_NIVEL[estado.eu.nivel] || '') }),
       el('button', { class: 'btn pequeno', text: 'Sair', onclick: () => sair('Você saiu.') })));
 }
 
 function irPara(aba) {
   estado.aba = aba;
   document.querySelectorAll('.aba').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === aba));
-  const telas = { funil: mostrarFunil, conversas: mostrarConversas, tarefas: mostrarTarefas, calendario: mostrarCalendario };
-  if (ehGestao()) Object.assign(telas, { painel: mostrarPainel, arquivados: mostrarArquivados });
+  const telas = { funil: mostrarFunil, conversas: mostrarConversas, tarefas: mostrarTarefas, calendario: mostrarCalendario, metas: mostrarMetas };
+  if (ehGestao()) Object.assign(telas, { painel: mostrarPainel, equipe: mostrarEquipe, arquivados: mostrarArquivados });
   (telas[aba] || mostrarFunil)();
 }
 
@@ -636,10 +665,20 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '1.0',
+  versao: '1.1',
   titulo: 'Bem-vindo ao CRM novo!',
+  tituloAtualizacao: 'Chegou coisa nova no CRM!',
+  // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
-    { titulo: 'Seu funil, sem planilha', ir: 'funil', destaque: '#funil',
+    { desde: '1.1', titulo: 'Cada um no seu quadrado', ir: 'equipe', destaque: '#btn-cadastrar', gestao: true,
+      texto: 'Agora a Gestão cadastra a equipe aqui mesmo: nome, e-mail, nível (Gestão, Atendente ou Vendedor) e setor. O CRM gera uma senha provisória. Ninguém se promove sozinho, nem a chefia.' },
+    { desde: '1.1', titulo: 'Metas com barrinha', ir: 'metas', destaque: '#metas-minhas, #metas-equipe',
+      texto: 'Suas metas do mês, com atendimentos, visitas, vendas e faturamento. A barrinha enche conforme você trabalha. Ela não aceita suborno, só resultado.' },
+    { desde: '1.1', titulo: 'Atendeu? Registra!', ir: 'funil', destaque: '.card',
+      texto: 'Abra um card e use "Atendimentos" para anotar ligação, WhatsApp ou conversa presencial. Seu eu do futuro agradece quando o cliente disser "mas eu falei isso pra você".' },
+    { desde: '1.1', titulo: 'Visita ou reunião', ir: 'calendario', destaque: '#conteudo',
+      texto: 'Na hora de agendar, escolha se é visita ao imóvel ou reunião. As duas aparecem no Calendário, então ninguém marca café em cima de visita.' },
+    { desde: '1.0', titulo: 'Seu funil, sem planilha', ir: 'funil', destaque: '#funil',
       texto: 'Cada cliente é um card. Arraste de uma coluna para a outra conforme o atendimento anda. É como mudar móvel de lugar, só que sem dor nas costas.' },
     { titulo: 'Tudo do cliente num clique', ir: 'funil', destaque: '.card',
       texto: 'Abra um card para ver o histórico, marcar visita, lançar proposta e preencher a ficha cadastral com os documentos anexados. A pasta de papel pode tirar férias.' },
@@ -658,8 +697,17 @@ const NOVIDADES = {
 
 const chaveNovidades = () => 'crm-novidades-vistas-' + (estado.eu ? estado.eu.id : '');
 
-function passosNovidades() {
-  return NOVIDADES.passos.filter((p) => !p.gestao || ehGestao());
+const numVersao = (v) => (v ? v.split('.').reduce((t, n) => t * 1000 + Number(n || 0), 0) : 0);
+function ultimaVistaNovidades() {
+  let local = null;
+  try { local = localStorage.getItem(chaveNovidades()); } catch (_) { /* sem acesso */ }
+  const banco = estado.eu && estado.eu.novidades_vistas;
+  return numVersao(banco) >= numVersao(local) ? banco : local;
+}
+function passosNovidades(todos) {
+  const vista = todos ? null : ultimaVistaNovidades();
+  return NOVIDADES.passos.filter((p) => (!p.gestao || ehGestao()) && (!vista || numVersao(p.desde || '1.0') > numVersao(vista)))
+    .sort((a, b) => numVersao(a.desde || '1.0') - numVersao(b.desde || '1.0'));
 }
 
 function novidadesJaVistas() {
@@ -688,8 +736,9 @@ function destacar(seletor, tentativas = 8) {
   setTimeout(() => alvo.classList.remove('destaque-tour'), 2600);
 }
 
-function abrirNovidades() {
-  const passos = passosNovidades();
+function abrirNovidades(todos) {
+  const passos = passosNovidades(todos === true);
+  const atualizacao = todos !== true && !!ultimaVistaNovidades();
   if (!passos.length) return;
   document.querySelectorAll('.tour').forEach((t) => t.remove());
   let i = 0;
@@ -708,7 +757,7 @@ function abrirNovidades() {
       el('div', { class: 'tour-topo' },
         el('span', { class: 'tour-etiqueta', text: '✨ Novidades · versão ' + NOVIDADES.versao }),
         el('button', { class: 'tour-fechar', type: 'button', 'aria-label': 'Fechar novidades', text: '×', onclick: fechar })),
-      i === 0 && NOVIDADES.titulo ? el('div', { class: 'tour-chamada', text: NOVIDADES.titulo }) : null,
+      i === 0 ? el('div', { class: 'tour-chamada', text: atualizacao ? NOVIDADES.tituloAtualizacao : NOVIDADES.titulo }) : null,
       el('h3', { text: p.titulo }),
       el('p', { text: p.texto }),
       el('div', { class: 'tour-pontos' },
@@ -964,14 +1013,15 @@ function fecharModal() {
 
 async function abrirCard(id) {
   abrirModal('Carregando…', [el('div', { class: 'carregando', text: 'Carregando…' })]);
-  let c, visitas, propostas, historico, tarefas;
+  let c, visitas, propostas, historico, tarefas, atendimentos;
   try {
-    [[c], tarefas, visitas, propostas, historico] = await Promise.all([
+    [[c], tarefas, visitas, propostas, historico, atendimentos] = await Promise.all([
       api('GET', 'contatos?select=*&id=eq.' + q(id)),
       api('GET', 'tarefas?select=*&contato_id=eq.' + q(id) + '&order=criado_em.desc'),
       api('GET', 'visitas?select=*&contato_id=eq.' + q(id) + '&order=data_hora.desc'),
       api('GET', 'propostas?select=*&contato_id=eq.' + q(id) + '&order=criado_em.desc'),
       api('GET', 'historico?select=*&contato_id=eq.' + q(id) + '&order=criado_em.desc&limit=200'),
+      api('GET', 'atendimentos?select=*&contato_id=eq.' + q(id) + '&order=criado_em.desc&limit=200'),
     ]);
   } catch (e) { fecharModal(); aviso(mensagemErro(e), true); return; }
   if (!c) { fecharModal(); aviso('Contato não encontrado ou sem acesso.', true); return; }
@@ -1036,15 +1086,25 @@ async function abrirCard(id) {
     el('h4', { text: 'Próxima ação' }),
     el('div', { class: 'grade' }, campo('O que fazer', f.proxima_acao), campo('Quando', f.proxima_acao_em)));
 
+  const secaoAtendimentos = el('div', { class: 'secao', id: 'secao-atendimentos' },
+    el('h4', { text: 'Atendimentos' }),
+    atendimentos.length ? el('ul', { class: 'lista' }, atendimentos.map((a) => el('li', {},
+      el('span', { class: 'etiqueta', text: NOME_TIPO_ATENDIMENTO[a.tipo] || a.tipo }),
+      el('span', { class: 'resumo-atendimento', text: a.resumo }),
+      el('span', { class: 'quando', text: fmtDataHora(a.criado_em) + ' · ' + nomeEquipe(a.equipe_id) }))))
+      : el('div', { class: 'vazio', text: 'Nenhum atendimento registrado.' }),
+    formAtendimento(c.id));
+
   const secaoVisitas = el('div', { class: 'secao' },
-    el('h4', { text: 'Visitas' }),
+    el('h4', { text: 'Visitas e reuniões' }),
     visitas.length ? el('ul', { class: 'lista' }, visitas.map((v) => el('li', {},
+      el('span', { class: 'etiqueta' + (v.tipo === 'reuniao' ? ' reuniao' : ''), text: NOME_TIPO_VISITA[v.tipo] || 'Visita' }),
       el('strong', { text: fmtDataHora(v.data_hora) }), el('span', { text: v.endereco || '' }),
       el('span', { class: 'etiqueta', text: STATUS_VISITA[v.status] }),
       v.status === 'agendada' ? el('span', { class: 'acoes' },
         el('button', { class: 'btn pequeno claro', text: 'Realizada', onclick: () => mudarVisita(v.id, 'realizada', c.id) }),
         el('button', { class: 'btn pequeno claro', text: 'Cancelar', onclick: () => mudarVisita(v.id, 'cancelada', c.id) })) : null)))
-      : el('div', { class: 'vazio', text: 'Nenhuma visita.' }),
+      : el('div', { class: 'vazio', text: 'Nenhuma visita ou reunião.' }),
     formVisita(c.id));
 
   const secaoPropostas = el('div', { class: 'secao' },
@@ -1076,7 +1136,7 @@ async function abrirCard(id) {
     formTarefa(c.id, () => abrirCard(c.id)));
 
   abrirModal(c.nome, [secaoDados, secaoProx, el('div', { class: 'secao' }, el('h4', { text: 'Conversa' }), painelConversa(c)),
-    secaoTarefas, secaoVisitas, secaoPropostas, secaoFichaCad, secaoTransferir(c), secaoDatas, secaoHist, secaoArquivar(c)],
+    secaoAtendimentos, secaoTarefas, secaoVisitas, secaoPropostas, secaoFichaCad, secaoTransferir(c), secaoDatas, secaoHist, secaoArquivar(c)],
     el('div', { class: 'rodape-modal' }, el('button', { class: 'btn claro', text: 'Fechar', onclick: fecharModal }), salvar));
 }
 
@@ -1091,19 +1151,38 @@ function textoHistorico(h) {
   return base;
 }
 
+function formAtendimento(contatoId) {
+  const tipo = el('select', { id: 'a-tipo' }, opcoes(TIPOS_ATENDIMENTO, 'ligacao'));
+  const resumo = el('input', { id: 'a-resumo', required: true, maxlength: 2000, placeholder: 'Ex.: Liguei, quer ver o apartamento no sábado' });
+  const botao = el('button', { class: 'btn pequeno', type: 'submit', text: 'Registrar' });
+  return el('form', {
+    class: 'form-linha',
+    onsubmit: async (ev) => {
+      ev.preventDefault();
+      if (!resumo.value.trim()) return;
+      botao.disabled = true;
+      try {
+        await api('POST', 'atendimentos', { contato_id: contatoId, tipo: tipo.value, resumo: resumo.value.trim() });
+        aviso('Atendimento registrado'); abrirCard(contatoId);
+      } catch (e) { aviso(mensagemErro(e), true); botao.disabled = false; }
+    },
+  }, campo('Como foi', tipo), campo('Resumo', resumo, 'inteiro'), botao);
+}
+
 function formVisita(contatoId) {
+  const tipo = el('select', { id: 'v-tipo' }, opcoes(TIPOS_VISITA, 'visita'));
   const quando = el('input', { type: 'datetime-local', id: 'v-quando', required: true });
-  const onde = el('input', { id: 'v-onde', placeholder: 'Endereço do imóvel' });
+  const onde = el('input', { id: 'v-onde', placeholder: 'Endereço ou local' });
   return el('form', {
     class: 'form-linha',
     onsubmit: async (ev) => {
       ev.preventDefault();
       try {
-        await api('POST', 'visitas', { contato_id: contatoId, data_hora: doCampoDataHora(quando.value), endereco: onde.value.trim() || null, acompanhante_id: estado.eu.id });
-        aviso('Visita agendada'); abrirCard(contatoId);
+        await api('POST', 'visitas', { contato_id: contatoId, tipo: tipo.value, data_hora: doCampoDataHora(quando.value), endereco: onde.value.trim() || null, acompanhante_id: estado.eu.id });
+        aviso(tipo.value === 'reuniao' ? 'Reunião agendada' : 'Visita agendada'); abrirCard(contatoId);
       } catch (e) { aviso(mensagemErro(e), true); }
     },
-  }, campo('Data e hora', quando), campo('Endereço', onde), el('button', { class: 'btn pequeno', type: 'submit', text: 'Agendar' }));
+  }, campo('Tipo', tipo), campo('Data e hora', quando), campo('Endereço', onde), el('button', { class: 'btn pequeno', type: 'submit', text: 'Agendar' }));
 }
 async function mudarVisita(id, status, contatoId) {
   try { await api('PATCH', 'visitas?id=eq.' + q(id), { status }); aviso('Visita atualizada'); abrirCard(contatoId); }
@@ -1180,6 +1259,8 @@ async function mostrarPainel(mesEscolhido) {
       kpi('Leads', d.leads, 'contatos novos no mês'),
       kpi('Visitas agendadas', d.visitas_agendadas, 'com data no mês'),
       kpi('Visitas realizadas', d.visitas_realizadas, d.visitas_agendadas ? pct(d.visitas_realizadas, d.visitas_agendadas) + '% das agendadas' : ''),
+      kpi('Reuniões', d.reunioes || 0, 'com data no mês'),
+      kpi('Atendimentos', d.atendimentos || 0, 'registrados nos cards'),
       kpi('Propostas', d.propostas, 'feitas no mês'),
       kpi('Vendas', d.vendas, 'chaves entregues no mês'),
       kpi('Aguardando chaves', d.aguardando_chaves || 0, 'em Fechamento agora'),
@@ -1201,6 +1282,228 @@ async function mostrarPainel(mesEscolhido) {
     },
     el('h3', { text: 'Meta do mês' }),
     el('div', { class: 'form-linha' }, campo('Vendas', metaV), campo('Faturamento (R$)', metaF), salvarMeta)));
+}
+
+/* ------------------------------------------------------------------ */
+/* Metas: cada um vê as suas; a Gestão vê e define as de todos         */
+/* ------------------------------------------------------------------ */
+const pctDe = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
+function barraMeta(atual, meta, formato) {
+  const p = pctDe(atual, meta);
+  const preenchido = el('div', { class: p >= 100 ? 'batida' : '' });
+  requestAnimationFrame(() => { preenchido.style.width = Math.min(p, 100) + '%'; });
+  return [el('div', { class: 'barra-meta', role: 'progressbar', 'aria-valuenow': p, 'aria-valuemin': 0, 'aria-valuemax': 100 }, preenchido),
+    el('div', { class: 'meta-numeros' },
+      el('span', {}, el('strong', { text: formato(atual) }), ' de ' + (meta ? formato(meta) : 'meta não definida')),
+      el('span', { text: meta ? p + '%' : '' }))];
+}
+const INDICADORES = [
+  ['atendimentos', 'meta_atendimentos', 'Atendimentos', (n) => String(n)],
+  ['visitas', 'meta_visitas', 'Visitas', (n) => String(n)],
+  ['vendas', 'meta_vendas', 'Vendas (chaves entregues)', (n) => String(n)],
+  ['faturamento', 'meta_faturamento', 'Faturamento', fmtReais],
+];
+
+async function mostrarMetas(mesEscolhido) {
+  const main = $('conteudo');
+  const hoje = new Date();
+  const mes = mesEscolhido || `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+  const seletor = el('input', { type: 'month', value: mes, 'aria-label': 'Mês', onchange: (e) => e.target.value && mostrarMetas(e.target.value) });
+  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  let linhas;
+  try { linhas = await rpc('desempenho_mes', { p_mes: mes + '-01' }); }
+  catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+
+  const minha = linhas.find((l) => l.equipe_id === estado.eu.id);
+  const blocoMeu = minha ? el('div', { class: 'metas-minhas', id: 'metas-minhas' },
+    el('h3', { text: 'Minhas metas' }),
+    el('div', { class: 'kpis' }, el('div', { class: 'kpi' }, el('div', { class: 'rotulo', text: 'Leads recebidos' }),
+      el('div', { class: 'valor', text: minha.leads_recebidos }), el('div', { class: 'detalhe', text: 'distribuídos ou transferidos para você' })),
+      el('div', { class: 'kpi' }, el('div', { class: 'rotulo', text: 'Reuniões' }), el('div', { class: 'valor', text: minha.reunioes }))),
+    INDICADORES.map(([k, m, nome, fmt]) => el('div', { class: 'meta-bloco' }, el('h3', { text: nome }), barraMeta(Number(minha[k]), Number(minha[m]), fmt))))
+    : null;
+
+  let blocoEquipe = null;
+  if (ehGestao()) {
+    const campos = {};
+    const corpoTabela = linhas.map((l) => {
+      campos[l.equipe_id] = Object.fromEntries(INDICADORES.map(([, m]) =>
+        [m, el('input', { type: 'number', min: 0, step: m === 'meta_faturamento' ? '1000' : '1', value: Number(l[m]) || '', 'aria-label': m.replace('meta_', 'Meta de ') + ' de ' + l.nome, class: 'meta-campo' })]));
+      return el('tr', {},
+        el('td', {}, el('strong', { text: l.nome }), el('div', { class: 'quando', text: (NOME_NIVEL[l.nivel] || '') + ' · ' + (NOME_SETOR[l.setor_id] || '') })),
+        el('td', { text: String(l.leads_recebidos) }),
+        INDICADORES.map(([k, m, , fmt]) => el('td', {},
+          el('div', { class: 'celula-meta' }, el('span', { text: fmt(Number(l[k])) + (Number(l[m]) ? ' (' + pctDe(Number(l[k]), Number(l[m])) + '%)' : '') }), campos[l.equipe_id][m]))));
+    });
+    const salvar = el('button', { class: 'btn', type: 'submit', text: 'Salvar metas da equipe' });
+    blocoEquipe = el('form', {
+      class: 'meta-bloco', id: 'metas-equipe',
+      onsubmit: async (ev) => {
+        ev.preventDefault();
+        salvar.disabled = true;
+        try {
+          for (const l of linhas) {
+            const corpo = Object.fromEntries(INDICADORES.map(([, m]) => [m, Number(campos[l.equipe_id][m].value || 0)]));
+            const mudou = INDICADORES.some(([, m]) => Number(l[m]) !== corpo[m]);
+            if (!mudou) continue;
+            Object.assign(corpo, { atualizado_por: estado.eu.id, atualizado_em: new Date().toISOString() });
+            const r = await api('PATCH', 'metas_pessoa?mes=eq.' + q(mes + '-01') + '&equipe_id=eq.' + q(l.equipe_id), corpo);
+            if (!r.length) await api('POST', 'metas_pessoa', Object.assign({ mes: mes + '-01', equipe_id: l.equipe_id }, corpo));
+          }
+          aviso('Metas salvas'); mostrarMetas(mes);
+        } catch (e) { aviso(mensagemErro(e), true); salvar.disabled = false; }
+      },
+    },
+    el('h3', { text: 'Desempenho e metas da equipe' }),
+    el('p', { class: 'quando', text: 'Cada célula mostra o resultado do mês e, embaixo, a meta. Venda conta quando as chaves são entregues, para a pessoa responsável pelo card.' }),
+    el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela' },
+      el('thead', {}, el('tr', {}, el('th', { text: 'Pessoa' }), el('th', { text: 'Leads' }), INDICADORES.map(([, , nome]) => el('th', { text: nome })))),
+      el('tbody', {}, corpoTabela))),
+    el('div', { class: 'form-linha' }, salvar));
+  }
+
+  main.replaceChildren(
+    el('div', { class: 'barra' }, el('h2', { text: ehGestao() ? 'Metas e desempenho' : 'Minhas metas' }), el('div', { class: 'direita' }, seletor)),
+    blocoEquipe, blocoMeu || (ehGestao() ? null : el('div', { class: 'vazio', text: 'Sem dados para este mês.' })));
+}
+
+/* ------------------------------------------------------------------ */
+/* Equipe: só a Gestão cadastra, edita e desativa funcionários         */
+/* ------------------------------------------------------------------ */
+async function chamarFuncao(nome, corpo) {
+  if (sessao && Date.now() > sessao.expires_at - 60000) await renovar().catch(() => {});
+  const resp = await fetch(CONFIG.SUPABASE_URL + '/functions/v1/' + nome, {
+    method: 'POST',
+    headers: { apikey: CONFIG.SUPABASE_CHAVE_PUBLICA, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo),
+  });
+  const dados = await resp.json().catch(() => null);
+  if (!resp.ok || !dados || !dados.ok) throw new Error((dados && (dados.erro || dados.message)) || 'Erro ' + resp.status);
+  return dados;
+}
+
+function mostrarSenhaProvisoria(titulo, nome, email, senha) {
+  const copiar = el('button', {
+    class: 'btn', type: 'button', text: 'Copiar e-mail e senha',
+    onclick: async () => {
+      try { await navigator.clipboard.writeText(`CRM Monica Andrade Imóveis\nEndereço: ${location.origin + location.pathname}\nE-mail: ${email}\nSenha provisória: ${senha}`); aviso('Copiado'); }
+      catch (_) { aviso('Não consegui copiar. Anote a senha.', true); }
+    },
+  });
+  abrirModal(titulo, [el('div', { class: 'secao' },
+    el('p', { text: `Entregue estes dados para ${nome}. A senha provisória aparece só agora: no primeiro acesso, o CRM pede para criar uma senha nova.` }),
+    el('div', { class: 'senha-provisoria' },
+      el('div', {}, el('span', { class: 'quando', text: 'E-mail' }), el('strong', { text: email })),
+      el('div', {}, el('span', { class: 'quando', text: 'Senha provisória' }), el('strong', { class: 'senha', text: senha }))),
+    el('p', { class: 'quando', text: 'Mande por um canal privado (WhatsApp direto para a pessoa), nunca em grupo.' }))],
+  el('div', { class: 'rodape-modal' }, copiar, el('button', { class: 'btn claro', text: 'Fechar', onclick: () => { fecharModal(); mostrarEquipe(); } })));
+}
+
+function abrirCadastroFuncionario() {
+  const nome = el('input', { id: 'f-nome', required: true, maxlength: 120 });
+  const email = el('input', { id: 'f-email', type: 'email', required: true, maxlength: 160 });
+  const nivel = el('select', { id: 'f-nivel' }, opcoes(NIVEIS, 'atendente'));
+  const setor = el('select', { id: 'f-setor' }, opcoes(Object.entries(NOME_SETOR), 'atendimento'));
+  nivel.addEventListener('change', () => {
+    if (nivel.value === 'vendedor' && setor.value === 'atendimento') setor.value = 'vendas';
+    if (nivel.value === 'atendente' && setor.value === 'vendas') setor.value = 'atendimento';
+  });
+  const botao = el('button', { class: 'btn', type: 'submit', text: 'Cadastrar' });
+  const erro = el('div', { class: 'aviso erro oculto' });
+  const form = el('form', {
+    class: 'secao',
+    onsubmit: async (ev) => {
+      ev.preventDefault();
+      botao.disabled = true; botao.textContent = 'Cadastrando…'; erro.classList.add('oculto');
+      try {
+        const r = await chamarFuncao('equipe', { acao: 'cadastrar', nome: nome.value.trim(), email: email.value.trim(), nivel: nivel.value, setor: setor.value });
+        mostrarSenhaProvisoria('Funcionário cadastrado', nome.value.trim(), r.email, r.senha);
+      } catch (e) {
+        erro.textContent = mensagemErro(e); erro.classList.remove('oculto');
+        botao.disabled = false; botao.textContent = 'Cadastrar';
+      }
+    },
+  },
+  erro,
+  el('div', { class: 'grade' }, campo('Nome', nome, 'inteiro'), campo('E-mail (será o login)', email, 'inteiro'),
+    campo('Nível de acesso', nivel), campo('Setor', setor)),
+  el('p', { class: 'quando', text: 'Gestão vê e faz tudo. Atendente e Vendedor veem só os próprios clientes. O setor decide de onde vêm os leads: Atendimento recebe aluguel e Vendas recebe compra.' }),
+  el('div', { class: 'form-linha' }, botao));
+  abrirModal('Cadastrar funcionário', [form]);
+  nome.focus();
+}
+
+function abrirEdicaoFuncionario(p) {
+  const souEu = p.id === estado.eu.id;
+  const nome = el('input', { id: 'e-nome', value: p.nome, required: true, maxlength: 120 });
+  const nivel = el('select', { id: 'e-nivel', disabled: souEu }, opcoes(NIVEIS, p.nivel));
+  const setor = el('select', { id: 'e-setor' }, opcoes(Object.entries(NOME_SETOR), p.setor_id));
+  const recebe = el('input', { id: 'e-recebe', type: 'checkbox' }); recebe.checked = p.recebe_leads;
+  const ativo = el('input', { id: 'e-ativo', type: 'checkbox', disabled: souEu }); ativo.checked = p.ativo;
+  const salvar = el('button', { class: 'btn', type: 'submit', text: 'Salvar' });
+  const form = el('form', {
+    class: 'secao',
+    onsubmit: async (ev) => {
+      ev.preventDefault();
+      if (!ativo.checked && p.ativo && !confirmarDesativar.checked) { aviso('Marque a confirmação para desativar.', true); return; }
+      salvar.disabled = true;
+      try {
+        await rpc('salvar_membro', { p_membro: p.id, p_nome: nome.value.trim(), p_nivel: nivel.value, p_setor: setor.value, p_ativo: ativo.checked, p_recebe_leads: recebe.checked });
+        aviso('Salvo'); fecharModal(); await recarregarEquipe(); mostrarEquipe();
+      } catch (e) { aviso(mensagemErro(e), true); salvar.disabled = false; }
+    },
+  },
+  el('div', { class: 'grade' }, campo('Nome', nome, 'inteiro'), campo('Nível de acesso', nivel), campo('Setor', setor)),
+  souEu ? el('p', { class: 'aviso', text: 'Você não pode mudar o seu próprio nível de acesso nem desativar a sua conta. Peça para outra pessoa da Gestão.' }) : null,
+  el('label', { class: 'marcar' }, recebe, ' Recebe leads automaticamente (rodízio do setor)'),
+  el('label', { class: 'marcar' }, ativo, ' Conta ativa (desmarque para cortar o acesso na hora)'));
+  const confirmarDesativar = el('input', { type: 'checkbox', id: 'e-conf' });
+  const avisoDesativar = el('label', { class: 'marcar aviso-desativar oculto' }, confirmarDesativar,
+    ' Confirmo: ' + p.nome + ' perde o acesso agora. Os clientes dela continuam no CRM; transfira-os pela tela de cada card.');
+  ativo.addEventListener('change', () => avisoDesativar.classList.toggle('oculto', ativo.checked || !p.ativo));
+  form.append(avisoDesativar, el('div', { class: 'form-linha' }, salvar));
+
+  const novaSenha = souEu ? null : el('div', { class: 'secao' },
+    el('h4', { text: 'Senha' }),
+    el('p', { class: 'quando', text: 'Esqueceu a senha? Gere uma provisória: a senha antiga para de funcionar e a pessoa cria outra no próximo acesso.' }),
+    el('button', {
+      class: 'btn claro', type: 'button', text: 'Gerar senha provisória',
+      onclick: async (ev) => {
+        ev.target.disabled = true;
+        try { const r = await chamarFuncao('equipe', { acao: 'nova_senha', membro: p.id }); mostrarSenhaProvisoria('Senha provisória nova', p.nome, r.email, r.senha); }
+        catch (e) { aviso(mensagemErro(e), true); ev.target.disabled = false; }
+      },
+    }));
+  abrirModal('Editar ' + p.nome, [form, novaSenha]);
+}
+
+async function recarregarEquipe() {
+  const equipe = await api('GET', 'equipe?select=id,nome,setor_id,gestao,nivel,ativo&order=nome.asc');
+  estado.equipe = Object.fromEntries(equipe.map((p) => [p.id, p]));
+}
+
+async function mostrarEquipe() {
+  const main = $('conteudo');
+  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  let pessoas;
+  try { pessoas = await api('GET', 'equipe?select=id,nome,email,nivel,setor_id,ativo,recebe_leads,trocar_senha,criado_em&order=ativo.desc,nome.asc'); }
+  catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  const linha = (p) => el('tr', { class: p.ativo ? '' : 'inativo' },
+    el('td', {}, el('strong', { text: p.nome }), p.id === estado.eu.id ? el('span', { class: 'quando', text: ' (você)' }) : null,
+      el('div', { class: 'quando', text: p.email })),
+    el('td', {}, el('span', { class: 'etiqueta nivel-' + p.nivel, text: NOME_NIVEL[p.nivel] || p.nivel })),
+    el('td', { text: NOME_SETOR[p.setor_id] || p.setor_id }),
+    el('td', { text: p.recebe_leads ? 'Sim' : 'Não' }),
+    el('td', { text: !p.ativo ? 'Desativada' : p.trocar_senha ? 'Aguardando 1º acesso' : 'Ativa' }),
+    el('td', {}, el('button', { class: 'btn pequeno claro', type: 'button', text: 'Editar', onclick: () => abrirEdicaoFuncionario(p) })));
+  main.replaceChildren(
+    el('div', { class: 'barra' }, el('h2', { text: 'Equipe' }),
+      el('div', { class: 'direita' }, el('button', { class: 'btn', id: 'btn-cadastrar', type: 'button', text: '+ Cadastrar funcionário', onclick: abrirCadastroFuncionario }))),
+    el('div', { class: 'meta-bloco' },
+      el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-equipe' },
+        el('thead', {}, el('tr', {}, ['Pessoa', 'Nível', 'Setor', 'Recebe leads', 'Situação', ''].map((t) => el('th', { text: t })))),
+        el('tbody', {}, pessoas.map(linha))))),
+    el('p', { class: 'quando', text: 'Gestão: acesso total. Atendente e Vendedor: só os próprios clientes, cards, atendimentos, visitas, reuniões e metas. Ninguém muda o próprio nível.' }));
 }
 
 /* ------------------------------------------------------------------ */
@@ -1466,7 +1769,7 @@ async function mostrarCalendario() {
   const nomes = await nomesDosContatos().catch(() => ({}));
   const eventos = [
     ...visitas.filter((v) => v.status !== 'cancelada').map((v) => ({
-      quando: v.data_hora, tipo: 'Visita', texto: (nomes[v.contato_id] || '') + (v.endereco ? ' · ' + v.endereco : ''), contato: v.contato_id, classe: 'visita',
+      quando: v.data_hora, tipo: NOME_TIPO_VISITA[v.tipo] || 'Visita', texto: (nomes[v.contato_id] || '') + (v.endereco ? ' · ' + v.endereco : ''), contato: v.contato_id, classe: 'visita',
     })),
     ...tarefas.map((t) => ({ quando: t.prazo, tipo: 'Tarefa', texto: t.titulo + (t.contato_id && nomes[t.contato_id] ? ' · ' + nomes[t.contato_id] : ''), contato: t.contato_id, classe: 'tarefa' })),
     ...contatos.map((c) => ({ quando: c.proxima_acao_em, tipo: 'Próxima ação', texto: c.proxima_acao ? c.proxima_acao + ' · ' + c.nome : c.nome, contato: c.id, classe: 'acao' })),
