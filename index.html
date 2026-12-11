@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CtvSME5EVppP3D6IH1xkD9QXt9OCF+Z5NSU/WpCgYGA='; style-src 'sha256-aISIuLTybwiG3dpfSQtjj1dCs2gLKog7pxM4VVq4tcM='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OA9rX/eYUUQ0PTmmi/oDfnAbrvX3UZT2e4i5+rV2US0='; style-src 'sha256-PZN6PXOH7ATg3dINP6+olWzHJMQ6F3BGQ+7+q6vq9iQ='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -352,6 +352,20 @@ details.ficha-bloco[open] summary { margin-bottom: 8px; }
 #regras-distribuicao { margin-top: 18px; }
 #regras-distribuicao select, #regras-distribuicao input { border: 1px solid var(--borda); border-radius: 8px; padding: 7px 9px; background: var(--branco); font: inherit; font-size: 14px; }
 @media (max-width: 700px) { .lista-avisos { position: fixed; left: 8px; right: 8px; top: 110px; width: auto; } }
+
+/* WhatsApp */
+.btn.whats { background: #1f8f4e; color: #fff; }
+.titulo-secao { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.titulo-secao h4 { margin: 0; }
+.responder .btn.whats { align-self: stretch; }
+.aviso-campos { color: var(--vermelho); }
+.variaveis { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 10px; }
+.modelo-item { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.texto-modelo { white-space: pre-wrap; font-size: 13px; color: var(--suave); }
+.etiqueta.marketing { background: #fff1e0; color: #8a4b00; }
+.lista li.inativo { opacity: .55; }
+.janela { margin: 6px 0 0; }
+#secao-whatsapp textarea, #secao-modelo textarea { width: 100%; }
 </style>
 </head>
 <body>
@@ -421,7 +435,7 @@ const TIPOS_HISTORICO = {
   criacao: 'Contato criado', etapa: 'Mudou de etapa', transferencia: 'Transferido',
   desistencia: 'Cliente desistiu', retorno: 'Cliente voltou', chaves_entregues: 'Chaves entregues',
   distribuicao: 'Distribuído', arquivado: 'Arquivado', restaurado: 'Restaurado',
-  saiu_da_conversa: 'Saiu da conversa', ficha: 'Ficha cadastral', dados: 'Ficha do cliente alterada', imovel: 'Imóvel',
+  saiu_da_conversa: 'Saiu da conversa', ficha: 'Ficha cadastral', dados: 'Ficha do cliente alterada', imovel: 'Imóvel', consentimento: 'Autorização de WhatsApp',
 };
 
 /* ------------------------------------------------------------------ */
@@ -686,7 +700,7 @@ async function iniciarApp() {
   montarTopo();
   // Endereços diretos: #painel abre o Painel do mês; #card=<id> abre um card.
   const destino = location.hash.slice(1);
-  irPara(['painel', 'imoveis', 'conversas', 'tarefas', 'calendario', 'metas', 'equipe', 'arquivados'].includes(destino) ? destino : 'funil');
+  irPara(['painel', 'imoveis', 'modelos', 'conversas', 'tarefas', 'calendario', 'metas', 'equipe', 'arquivados'].includes(destino) ? destino : 'funil');
   const m = /^card=([0-9a-f-]{36})$/.exec(destino);
   if (m) abrirCard(m[1]);
   vigiarUso();
@@ -697,7 +711,7 @@ async function iniciarApp() {
 
 function montarTopo() {
   const lista = [['funil', 'Funil'], ['imoveis', 'Imóveis'], ['conversas', 'Conversas'], ['tarefas', 'Tarefas'], ['calendario', 'Calendário'], ['metas', 'Metas']];
-  if (ehGestao()) lista.push(['painel', 'Painel do mês'], ['equipe', 'Equipe'], ['arquivados', 'Arquivados']);
+  if (ehGestao()) lista.push(['painel', 'Painel do mês'], ['equipe', 'Equipe'], ['modelos', 'Modelos'], ['arquivados', 'Arquivados']);
   const abas = lista.map(([id, nome]) => el('button', { class: 'aba', 'data-aba': id, text: nome, onclick: () => irPara(id) }));
   const busca = el('input', { type: 'search', placeholder: 'Buscar nome, e-mail, telefone ou cargo', 'aria-label': 'Buscar contatos' });
   const resultados = el('div', { class: 'resultados oculto' });
@@ -727,7 +741,7 @@ function irPara(aba) {
   estado.aba = aba;
   document.querySelectorAll('.aba').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === aba));
   const telas = { funil: mostrarFunil, imoveis: mostrarImoveis, conversas: mostrarConversas, tarefas: mostrarTarefas, calendario: mostrarCalendario, metas: mostrarMetas };
-  if (ehGestao()) Object.assign(telas, { painel: mostrarPainel, equipe: mostrarEquipe, arquivados: mostrarArquivados });
+  if (ehGestao()) Object.assign(telas, { painel: mostrarPainel, equipe: mostrarEquipe, modelos: mostrarModelos, arquivados: mostrarArquivados });
   (telas[aba] || mostrarFunil)();
 }
 
@@ -739,11 +753,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '1.4',
+  versao: '1.5',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
+    { desde: '1.5', titulo: 'WhatsApp a um clique', ir: 'funil', destaque: '.card',
+      texto: 'Abra um card e clique em "💬 WhatsApp": o número e a mensagem já vêm prontos, com modelos de boas-vindas, confirmação de visita e proposta. Você confere, aperta enviar no seu WhatsApp e o CRM registra o atendimento. Copiar e colar número é coisa do passado.' },
+    { desde: '1.5', titulo: 'Seus modelos, seu jeito', ir: 'modelos', destaque: '#btn-modelo', gestao: true,
+      texto: 'Na aba Modelos a Gestão cria e ajusta as mensagens prontas da equipe. Use os campos como {primeiro_nome} e {data} e o CRM preenche sozinho. Português caprichado em todas as conversas.' },
     { desde: '1.4', titulo: 'Plim! Cliente novo', ir: null, destaque: '#sino',
       texto: 'Quando um cliente cair com você, o sino 🔔 acende. Clique nele para abrir o card. Os leads agora se distribuem sozinhos, até com o CRM fechado: ninguém fica sem atendimento enquanto você almoça.' },
     { desde: '1.4', titulo: 'Folga sem culpa', ir: null, destaque: '#btn-disponivel',
@@ -1207,7 +1225,8 @@ async function abrirCard(id) {
 
   const dica = (t) => el('p', { class: 'quando', text: t });
   const secaoDados = el('div', { class: 'secao', id: 'secao-pessoais' },
-    el('h4', { text: 'Dados pessoais' }),
+    el('div', { class: 'titulo-secao' }, el('h4', { text: 'Dados pessoais' }),
+      el('button', { class: 'btn pequeno whats', type: 'button', id: 'btn-whatsapp', text: '💬 WhatsApp', onclick: () => abrirWhatsApp(c.id, () => abrirCard(c.id)) })),
     el('div', { class: 'grade' },
       campo('Nome completo', f.nome, 'inteiro'), campo('Tratamento', f.tratamento), campo('Telefone', f.telefone), campo('WhatsApp', f.whatsapp),
       campo('E-mail', f.email), campo('Profissão', f.cargo), campo('Cidade', f.cidade), campo('Estado civil', f.estado_civil)),
@@ -1304,6 +1323,7 @@ function textoHistorico(h) {
   if (h.tipo === 'ficha') return `${base}: ${(STATUS_FICHA[d.status] || d.status || '').toLowerCase()}${d.modelo && MODELOS_FICHA[d.modelo] ? ' (' + MODELOS_FICHA[d.modelo].nome + ')' : ''}`;
   if (h.tipo === 'criacao') return `${base} (${CANAIS[d.origem] || d.origem || ''})`;
   if (h.tipo === 'dados') return textoAlteracao(d.campos || {});
+  if (h.tipo === 'consentimento') return d.bloqueado ? 'WhatsApp: cliente pediu para não receber mensagens comerciais' : d.autorizou ? 'WhatsApp: cliente autorizou receber mensagens' : 'WhatsApp: autorização retirada';
   if (h.tipo === 'imovel') return (d.acao === 'ligado' ? 'Imóvel ligado: ' : d.acao === 'desligado' ? 'Imóvel desligado: ' : 'Papel no imóvel mudou: ') + (d.imovel || '') + (d.papel === 'proprietario' ? ' (cliente é o dono)' : '');
   return base;
 }
@@ -1755,8 +1775,9 @@ function painelConversa(c) {
       } catch (e) { aviso(mensagemErro(e), true); }
       enviar.disabled = false;
     },
-  }, texto, enviar);
-  return el('div', { class: 'conversa' }, caixa, form);
+  }, texto, enviar,
+  el('button', { class: 'btn whats', type: 'button', text: '💬 WhatsApp', title: 'Abrir no WhatsApp com modelo', onclick: () => abrirWhatsApp(c.id, () => { if (estado.aba === 'conversas') mostrarConversas(c.id); }) }));
+  return el('div', { class: 'conversa' }, caixa, form, c.whatsapp_ultima_msg_cliente_em !== undefined ? el('p', { class: 'quando janela', text: textoJanela(c) }) : null);
 }
 
 // O envio passa pela função do servidor (que guarda a chave do WhatsApp/Meta).
@@ -2876,6 +2897,227 @@ async function secaoRegrasDistribuicao() {
     el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-setores' },
       el('thead', {}, el('tr', {}, ['Setor', 'Como dividir entre as pessoas'].map((t) => el('th', { text: t })))),
       el('tbody', {}, setores.filter((st) => st.id !== 'gestao').map(linhaSetor)))));
+}
+
+/* ------------------------------------------------------------------ */
+/* WhatsApp                                                            */
+/* Fase 1: link oficial wa.me (o corretor envia do próprio WhatsApp).  */
+/* Fase 2: envio e recebimento pela API oficial, pelo servidor; o     */
+/* painel nunca vê token da Meta.                                     */
+/* ------------------------------------------------------------------ */
+const CATEGORIAS_MODELO = [['primeiro_atendimento', 'Primeiro atendimento'], ['confirmacao_visita', 'Confirmação de visita'], ['envio_proposta', 'Envio de proposta'], ['comercial', 'Comercial'], ['outro', 'Outro']];
+const NOME_CATEGORIA_MODELO = Object.fromEntries(CATEGORIAS_MODELO);
+const TIPOS_META = [['utilidade', 'Utilidade (confirmações, propostas)'], ['marketing', 'Marketing (ofertas, novidades)']];
+const STATUS_META = { nao_enviado: 'Não enviado à Meta', em_analise: 'Em análise na Meta', aprovado: 'Aprovado na Meta', rejeitado: 'Rejeitado pela Meta', pausado: 'Pausado pela Meta' };
+const ORIGENS_CONSENTIMENTO = [['verbal', 'Autorizou por telefone ou pessoalmente'], ['formulario', 'Marcou no formulário'], ['cliente_iniciou', 'O cliente chamou primeiro'], ['outro', 'Outro']];
+const VARIAVEIS_MODELO = ['tratamento', 'primeiro_nome', 'nome', 'corretor', 'imobiliaria', 'imovel', 'endereco', 'valor', 'link', 'data', 'hora'];
+
+// Número no formato internacional, só dígitos (ex.: 5579999991111).
+function numeroWhatsApp(t) {
+  let d = String(t || '').replace(/\D/g, '').replace(/^0+/, '');
+  if (d.length === 10 || d.length === 11) d = '55' + d;
+  return d.length >= 12 && d.length <= 15 ? d : '';
+}
+const textoTratamento = (t) => ({ senhor: 'Senhor', senhora: 'Senhora' }[t] || 'Senhor(a)');
+function preencherModelo(texto, v) {
+  let r = texto.replace(/\{([a-z_]+)\}/g, (m, k) => (v[k] != null && v[k] !== '' ? String(v[k]) : m));
+  // "o senhor(a)" vira "o senhor" ou "a senhora" quando o CRM sabe o tratamento.
+  if (v.trat === 'senhor') r = r.replace(/\bo senhor\(a\)/g, 'o senhor').replace(/\bO senhor\(a\)/g, 'O senhor');
+  if (v.trat === 'senhora') r = r.replace(/\bo senhor\(a\)/g, 'a senhora').replace(/\bO senhor\(a\)/g, 'A senhora');
+  return r;
+}
+const janelaAberta = (c) => !!(c.whatsapp_ultima_msg_cliente_em && Date.now() - new Date(c.whatsapp_ultima_msg_cliente_em) < 24 * 3600 * 1000);
+function textoJanela(c) {
+  if (!c.whatsapp_ultima_msg_cliente_em) return 'Janela de 24h: o cliente ainda não escreveu pelo WhatsApp.';
+  if (!janelaAberta(c)) return 'Janela de 24h fechada (última mensagem do cliente em ' + fmtDataHora(c.whatsapp_ultima_msg_cliente_em) + '). Pela API, só modelo aprovado.';
+  const fim = new Date(new Date(c.whatsapp_ultima_msg_cliente_em).getTime() + 24 * 3600 * 1000);
+  return 'Janela de 24h aberta até ' + fmtDataHora(fim.toISOString()) + ': dá para responder livremente.';
+}
+
+async function abrirWhatsApp(contatoId, depois) {
+  abrirModal('Carregando…', [el('div', { class: 'carregando', text: 'Carregando…' })]);
+  let c, modelos, ligacoes, visitas, propostas, imoveis = [];
+  try {
+    [[c], modelos, ligacoes, visitas, propostas] = await Promise.all([
+      api('GET', 'contatos?select=*&id=eq.' + q(contatoId)),
+      api('GET', 'modelos_mensagem?select=*&ativo=eq.true&order=categoria.asc,ordem.asc,nome.asc'),
+      api('GET', 'contato_imoveis?select=imovel_id&contato_id=eq.' + q(contatoId)),
+      api('GET', 'visitas?select=*&contato_id=eq.' + q(contatoId) + '&status=eq.agendada&order=data_hora.asc'),
+      api('GET', 'propostas?select=*&contato_id=eq.' + q(contatoId) + '&order=criado_em.desc&limit=1'),
+    ]);
+    if (ligacoes.length) imoveis = await api('GET', 'imoveis?select=*&id=in.(' + ligacoes.map((l) => l.imovel_id).join(',') + ')');
+  } catch (e) { fecharModal(); aviso(mensagemErro(e), true); return; }
+  if (!c) { fecharModal(); aviso('Contato não encontrado ou sem acesso.', true); return; }
+  const voltar = () => { fecharModal(); if (depois) depois(); };
+  const bloqueado = !!c.whatsapp_bloqueado_em;
+
+  const numero = el('input', { id: 'w-numero', type: 'tel', value: numeroWhatsApp(c.whatsapp || c.telefone), placeholder: '55 + DDD + número', maxlength: 20 });
+  const modelo = el('select', { id: 'w-modelo' }, el('option', { value: '', text: 'Mensagem livre (sem modelo)' }),
+    CATEGORIAS_MODELO.map(([cat, nomeCat]) => {
+      const lista = modelos.filter((m) => m.categoria === cat);
+      return lista.length ? el('optgroup', { label: nomeCat }, lista.map((m) => el('option', {
+        value: m.id, text: m.nome + (m.tipo_meta === 'marketing' ? ' (marketing)' : ''), disabled: bloqueado && m.tipo_meta === 'marketing' }))) : null;
+    }));
+  const imovel = el('select', { id: 'w-imovel' }, opcoes([['', imoveis.length ? '— escolha o imóvel —' : 'Nenhum imóvel ligado ao cliente'],
+    ...imoveis.map((i) => [i.id, '#' + i.codigo + ' ' + i.titulo])], imoveis.length === 1 ? imoveis[0].id : ''));
+  const texto = el('textarea', { id: 'w-texto', rows: 7, maxlength: 4000 });
+  const faltando = el('p', { class: 'quando aviso-campos' });
+  const visita = visitas.find((v) => new Date(v.data_hora) > new Date()) || visitas[0];
+  const proposta = propostas[0];
+  const valores = () => {
+    const i = imoveis.find((x) => x.id === imovel.value);
+    const primeiro = /^Cliente /.test(c.nome) ? '' : c.nome.trim().split(/\s+/)[0];
+    return {
+      trat: c.tratamento, tratamento: textoTratamento(c.tratamento), nome: c.nome, primeiro_nome: primeiro,
+      corretor: estado.eu.nome.split(' ')[0], imobiliaria: 'Monica Andrade Imóveis',
+      imovel: i ? i.titulo : '', link: i ? i.link_site || '' : '',
+      endereco: (visita && visita.endereco) || (i ? [i.endereco, i.bairro].filter(Boolean).join(', ') : ''),
+      valor: proposta ? fmtReais(proposta.valor) : i ? precoImovel(i) : '',
+      data: visita ? new Date(visita.data_hora).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '',
+      hora: visita ? new Date(visita.data_hora).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '',
+    };
+  };
+  const montar = () => {
+    const m = modelos.find((x) => x.id === modelo.value);
+    texto.value = m ? preencherModelo(m.texto, valores()) : texto.value;
+    conferir();
+  };
+  const conferir = () => {
+    const sobra = [...new Set((texto.value.match(/\{[a-z_]+\}/g) || []))];
+    faltando.textContent = sobra.length ? 'Falta preencher: ' + sobra.join(', ') + '. Complete no texto antes de abrir.' : '';
+  };
+  modelo.addEventListener('change', montar);
+  imovel.addEventListener('change', montar);
+  texto.addEventListener('input', conferir);
+  const registrar = el('input', { type: 'checkbox', id: 'w-registrar' }); registrar.checked = true;
+
+  const abrir = el('button', { class: 'btn', type: 'button', id: 'w-abrir', text: '💬 Abrir no WhatsApp' });
+  abrir.addEventListener('click', async () => {
+    const num = numeroWhatsApp(numero.value);
+    if (!num) { aviso('Número inválido. Use DDD + número (ex.: 79 99999-1111).', true); numero.focus(); return; }
+    const msg = texto.value.trim();
+    if (/\{[a-z_]+\}/.test(msg)) { aviso('Ainda há campos entre chaves no texto. Complete antes de abrir.', true); return; }
+    const m = modelos.find((x) => x.id === modelo.value);
+    if (bloqueado && m && m.tipo_meta === 'marketing') { aviso('Este cliente pediu para não receber ofertas.', true); return; }
+    // Link oficial do WhatsApp: abre a conversa com o número e o texto preenchidos.
+    const janela = window.open('https://wa.me/' + num + (msg ? '?text=' + encodeURIComponent(msg) : ''), '_blank', 'noopener');
+    if (!janela) aviso('O navegador bloqueou a nova aba. Libere pop-ups para o CRM.', true);
+    if (registrar.checked) {
+      try {
+        await api('POST', 'atendimentos', { contato_id: c.id, tipo: 'whatsapp',
+          resumo: ('WhatsApp' + (m ? ' (modelo "' + m.nome + '")' : '') + ': ' + (msg || 'abriu a conversa')).slice(0, 2000) });
+        aviso('Conversa aberta e atendimento registrado');
+      } catch (e) { aviso(mensagemErro(e), true); return; }
+    }
+    voltar();
+  });
+
+  const mudarConsentimento = async (mudou, msgOk) => {
+    try {
+      const r = await api('PATCH', 'contatos?id=eq.' + q(c.id), mudou);
+      if (!r.length) throw new Error('Sem acesso a este contato.');
+      aviso(msgOk);
+      await abrirWhatsApp(contatoId, depois);
+    } catch (e) { aviso(mensagemErro(e), true); }
+  };
+  const origem = el('select', { id: 'w-origem', 'aria-label': 'Como o cliente autorizou' }, opcoes(ORIGENS_CONSENTIMENTO.filter(([k]) => k !== 'cliente_iniciou'), 'verbal'));
+  const consentimento = el('div', { class: 'secao', id: 'secao-consentimento' },
+    el('h4', { text: 'Autorização do cliente' }),
+    bloqueado ? el('div', { class: 'aviso erro', text: 'O cliente pediu para não receber mensagens comerciais em ' + fmtData(c.whatsapp_bloqueado_em) + '. Os modelos de marketing ficam bloqueados.' })
+      : c.whatsapp_consentimento_em ? el('p', { text: '✅ Autorizou em ' + fmtData(c.whatsapp_consentimento_em) + ' (' + ((ORIGENS_CONSENTIMENTO.find(([k]) => k === c.whatsapp_consentimento_origem) || [])[1] || 'origem não informada') + ').' })
+        : el('p', { class: 'quando', text: 'Ainda sem autorização registrada. Para mensagens comerciais, a Meta exige que o cliente tenha aceitado receber.' }),
+    el('div', { class: 'acoes-linha' },
+      !c.whatsapp_consentimento_em && !bloqueado ? origem : null,
+      !c.whatsapp_consentimento_em && !bloqueado ? el('button', { class: 'btn claro pequeno', type: 'button', text: 'Registrar autorização', onclick: () =>
+        mudarConsentimento({ whatsapp_consentimento_em: new Date().toISOString(), whatsapp_consentimento_origem: origem.value }, 'Autorização registrada') }) : null,
+      bloqueado ? el('button', { class: 'btn claro pequeno', type: 'button', text: 'Cliente voltou a aceitar', onclick: () =>
+        mudarConsentimento({ whatsapp_bloqueado_em: null, whatsapp_consentimento_em: new Date().toISOString(), whatsapp_consentimento_origem: 'verbal' }, 'Autorização registrada de novo') })
+        : el('button', { class: 'link perigo', type: 'button', text: 'Cliente pediu para não receber', onclick: () =>
+          mudarConsentimento({ whatsapp_bloqueado_em: new Date().toISOString() }, 'Marcado: não enviar mensagens comerciais') })),
+    el('p', { class: 'quando', text: textoJanela(c) }));
+
+  abrirModal('WhatsApp · ' + c.nome, [
+    el('div', { class: 'secao', id: 'secao-whatsapp' },
+      el('div', { class: 'grade' },
+        campo('Número do cliente', numero), campo('Modelo', modelo),
+        imoveis.length ? campo('Imóvel', imovel, 'inteiro') : null),
+      campo('Mensagem (pode editar antes de abrir)', texto),
+      faltando,
+      el('label', { class: 'marcar' }, registrar, ' Registrar no card como atendimento por WhatsApp'),
+      el('p', { class: 'quando', text: 'Abre o seu WhatsApp (aplicativo ou WhatsApp Web) com o número e o texto prontos. Você confere e aperta enviar lá. É o link oficial do WhatsApp: sem risco para o número.' })),
+    consentimento],
+  el('div', { class: 'rodape-modal' }, el('button', { class: 'btn claro', type: 'button', text: 'Voltar', onclick: voltar }), abrir));
+  if (!numero.value) aviso('Este cliente não tem telefone válido. Digite o número.', true);
+}
+
+/* Modelos de mensagem (Gestão) */
+async function mostrarModelos() {
+  const main = $('conteudo');
+  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  let modelos;
+  try { modelos = await api('GET', 'modelos_mensagem?select=*&order=categoria.asc,ordem.asc,nome.asc'); }
+  catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  const bloco = ([cat, nomeCat]) => {
+    const lista = modelos.filter((m) => m.categoria === cat);
+    return el('div', { class: 'secao sem-margem' }, el('h4', { text: nomeCat + ' (' + lista.length + ')' }),
+      lista.length ? el('ul', { class: 'lista' }, lista.map((m) => el('li', { class: m.ativo ? '' : 'inativo' },
+        el('div', { class: 'modelo-item' },
+          el('div', {}, el('strong', { text: m.nome }), ' ',
+            el('span', { class: 'etiqueta' + (m.tipo_meta === 'marketing' ? ' marketing' : ''), text: m.tipo_meta === 'marketing' ? 'Marketing' : 'Utilidade' }), ' ',
+            el('span', { class: 'quando', text: STATUS_META[m.status_meta] || m.status_meta }),
+            m.ativo ? null : el('span', { class: 'etiqueta', text: 'Desativado' })),
+          el('div', { class: 'texto-modelo', text: m.texto })),
+        el('button', { class: 'btn pequeno claro', type: 'button', text: 'Editar', onclick: () => editarModelo(m) }))))
+        : el('div', { class: 'vazio', text: 'Nenhum modelo.' }));
+  };
+  main.replaceChildren(
+    el('div', { class: 'barra' }, el('h2', { text: 'Modelos de mensagem' }),
+      el('div', { class: 'direita' }, el('button', { class: 'btn', id: 'btn-modelo', type: 'button', text: '+ Novo modelo', onclick: () => editarModelo(null) }))),
+    el('p', { class: 'quando', text: 'A equipe usa estes modelos no botão "💬 WhatsApp" do card. O CRM troca {tratamento}, {primeiro_nome}, {corretor}, {imovel}, {data}, {hora}, {valor} e os outros campos pelos dados do cliente. Quando a API oficial estiver ligada, cada modelo é enviado para aprovação da Meta.' }),
+    ...CATEGORIAS_MODELO.map(bloco));
+}
+
+function editarModelo(m) {
+  const novo = !m;
+  m = m || { nome: '', categoria: 'primeiro_atendimento', tipo_meta: 'utilidade', texto: '{tratamento} {primeiro_nome}, ', ativo: true, ordem: 0 };
+  const nome = el('input', { id: 'm-nome', value: m.nome, maxlength: 80, required: true });
+  const categoria = el('select', { id: 'm-cat' }, opcoes(CATEGORIAS_MODELO, m.categoria));
+  const tipo = el('select', { id: 'm-tipo' }, opcoes(TIPOS_META, m.tipo_meta));
+  const texto = el('textarea', { id: 'm-texto', rows: 6, maxlength: 1024 }); texto.value = m.texto;
+  const contador = el('span', { class: 'quando' });
+  const ativo = el('input', { type: 'checkbox', id: 'm-ativo' }); ativo.checked = m.ativo;
+  const atualizar = () => { contador.textContent = texto.value.length + ' de 1.024 caracteres'; };
+  texto.addEventListener('input', atualizar); atualizar();
+  categoria.addEventListener('change', () => { if (novo) tipo.value = categoria.value === 'comercial' ? 'marketing' : 'utilidade'; });
+  const inserir = (v) => {
+    const ini = texto.selectionStart ?? texto.value.length;
+    texto.value = texto.value.slice(0, ini) + '{' + v + '}' + texto.value.slice(texto.selectionEnd ?? ini);
+    texto.focus(); atualizar();
+  };
+  const salvar = el('button', { class: 'btn', type: 'button', text: novo ? 'Criar modelo' : 'Salvar' });
+  salvar.addEventListener('click', async () => {
+    const v = { nome: nome.value.trim(), categoria: categoria.value, tipo_meta: tipo.value, texto: texto.value.trim(), ativo: ativo.checked };
+    if (!v.nome || !v.texto) { aviso('Preencha o nome e o texto.', true); return; }
+    const desconhecidas = (v.texto.match(/\{([a-z_]+)\}/g) || []).map((x) => x.slice(1, -1)).filter((x) => !VARIAVEIS_MODELO.includes(x));
+    if (desconhecidas.length) { aviso('Campo desconhecido: {' + desconhecidas[0] + '}. Use só os botões de campos.', true); return; }
+    salvar.disabled = true;
+    try {
+      if (novo) await api('POST', 'modelos_mensagem', Object.assign({ criado_por: estado.eu.id }, v));
+      else await api('PATCH', 'modelos_mensagem?id=eq.' + q(m.id), v);
+      aviso('Modelo salvo');
+      fecharModal();
+      mostrarModelos();
+    } catch (e) { aviso(mensagemErro(e), true); salvar.disabled = false; }
+  });
+  abrirModal(novo ? 'Novo modelo' : 'Editar modelo', [el('div', { class: 'secao', id: 'secao-modelo' },
+    el('div', { class: 'grade' }, campo('Nome do modelo', nome, 'inteiro'), campo('Uso', categoria), campo('Categoria na Meta', tipo)),
+    campo('Texto', texto), contador,
+    el('div', { class: 'variaveis' }, el('span', { class: 'quando', text: 'Inserir campo: ' }),
+      VARIAVEIS_MODELO.map((v) => el('button', { class: 'btn pequeno claro', type: 'button', text: '{' + v + '}', onclick: () => inserir(v) }))),
+    el('p', { class: 'quando', text: 'Dica: comece com "{tratamento} {primeiro_nome}," para o cliente receber "Senhor João,". "o senhor(a)" vira "o senhor" ou "a senhora" sozinho. Marketing (ofertas) custa mais na API e só vai para quem autorizou.' }),
+    el('label', { class: 'marcar' }, ativo, ' Modelo ativo (a equipe vê e usa)'),
+    !novo && m.status_meta !== 'nao_enviado' ? el('p', { class: 'quando', text: STATUS_META[m.status_meta] + '. Mudar o texto exige nova aprovação.' }) : null)],
+  el('div', { class: 'rodape-modal' }, el('button', { class: 'btn claro', type: 'button', text: 'Cancelar', onclick: fecharModal }), salvar));
 }
 </script>
 </body>
