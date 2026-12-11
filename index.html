@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aA8HdDmuX7uW1RWWDUnpOb7ybAs1SD1FaeI9GeL7KUk='; style-src 'sha256-PZN6PXOH7ATg3dINP6+olWzHJMQ6F3BGQ+7+q6vq9iQ='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fM1PP8HXFxzUMejScx/GxlCYmNGCh4ZPgrou5lTrFCo='; style-src 'sha256-8PlJN06TY1jP9khiwUdnjxveeeLRxZ7Te5rLQ1w0IJA='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -366,6 +366,15 @@ details.ficha-bloco[open] summary { margin-bottom: 8px; }
 .lista li.inativo { opacity: .55; }
 .janela { margin: 6px 0 0; }
 #secao-whatsapp textarea, #secao-modelo textarea { width: 100%; }
+
+/* API de Conversões (aba Anúncios) */
+.linha-form { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin: 8px 0 12px; }
+.linha-form .campo { flex: 1 1 320px; margin: 0; }
+label.check { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; padding: 10px 0; cursor: pointer; }
+label.check input { width: 18px; height: 18px; }
+.campo-medio { width: 220px; }
+#secao-conversoes .tabela input[type=checkbox] { width: 18px; height: 18px; }
+#secao-conversoes .tabela input:not([type=checkbox]), #secao-conversoes .tabela select { padding: 6px 8px; border: 1px solid var(--borda); border-radius: 8px; font: inherit; background: var(--branco); }
 </style>
 </head>
 <body>
@@ -754,11 +763,13 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '1.6',
+  versao: '1.7',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
+    { desde: '1.7', titulo: 'A Meta fica sabendo quem virou cliente', ir: 'anuncios', destaque: '#secao-conversoes', gestao: true,
+      texto: 'Na aba Anúncios, a seção API de Conversões conta à Meta o que acontece com cada lead de formulário: qualificado, proposta, visita e venda. Assim ela aprende quais anúncios trazem cliente de verdade e não só curioso. Sem nome, telefone ou e-mail: só o número do lead que a própria Meta criou.' },
     { desde: '1.6', titulo: 'Lead de anúncio cai sozinho', ir: null, destaque: '#sino',
       texto: 'Quem preencher um formulário de anúncio no Facebook ou no Instagram vai aparecer direto em Novo lead, já com o corretor certo e aviso no sino. No card, o Histórico mostra a campanha, o formulário e a hora do envio. Lead esfriando no Gerenciador de Anúncios nunca mais.' },
     { desde: '1.6', titulo: 'Raio-X dos anúncios', ir: 'anuncios', destaque: '#situacao-meta', gestao: true,
@@ -3066,6 +3077,7 @@ async function mostrarAnuncios() {
   const main = $('conteudo');
   main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
   let leads, forms, pend, sit;
+  const nomesPorContato = {};
   try {
     [leads, forms, pend, sit] = await Promise.all([
       api('GET', 'leads_anuncios?select=leadgen_id,contato_id,plataforma,organico,formulario_nome,campanha_nome,campanha_id,anuncio_nome,captado_em,recebido_em,via,cliente_novo&order=recebido_em.desc&limit=200'),
@@ -3077,6 +3089,7 @@ async function mostrarAnuncios() {
     const nomes = ids.length ? await api('GET', 'contatos?select=id,nome&id=in.(' + ids.map(q).join(',') + ')') : [];
     const porId = Object.fromEntries(nomes.map((c) => [c.id, c.nome]));
     leads.forEach((l) => { l.nome = porId[l.contato_id]; });
+    Object.assign(nomesPorContato, porId);
   } catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
   const m = sit[0] || {};
   const ligado = !!(m.ultimo_aviso_em || m.ultima_conferencia_em);
@@ -3127,7 +3140,83 @@ async function mostrarAnuncios() {
         el('strong', { text: 'Lead ' + p.leadgen_id }),
         el('span', { class: 'quando', text: `Avisado em ${fmtDataHora(p.criado_em)} · ${p.tentativas} tentativa(s) · próxima ${fmtDataHora(p.proxima_tentativa_em)}${p.ultimo_erro ? ' · ' + p.ultimo_erro : ''}` })))))
       : null,
+    await secaoConversoes(m, nomesPorContato),
   ].filter(Boolean));
+}
+
+const STATUS_CONVERSAO = { pendente: 'Na fila', enviado: 'Enviado', erro: 'Erro', vencido: 'Vencido (mais de 7 dias)' };
+const ETAPAS_QUALIFICADO = [['em_contato', 'Em contato'], ['apresentacao_imovel', 'Apresentação do imóvel'], ['proposta', 'Proposta'], ['visita_agendada', 'Visita agendada']];
+const NOME_EVENTO_CONVERSAO = { lead_recebido: 'Lead recebido', lead_qualificado: 'Lead qualificado', proposta_enviada: 'Proposta enviada', visita_agendada: 'Visita agendada', venda_realizada: 'Venda realizada' };
+
+// API de Conversões da Meta (Gestão): liga/desliga, código de teste, eventos e acompanhamento.
+async function secaoConversoes(sit, nomesPorContato) {
+  let cfg, eventos;
+  try {
+    [cfg, eventos] = await Promise.all([
+      api('GET', 'conversoes_meta_config?select=*&order=ordem.asc'),
+      api('GET', 'conversoes_meta?select=id,contato_id,leadgen_id,evento,event_name,event_time,valor,status,tentativas,proxima_tentativa_em,ultimo_erro,enviado_em,fbtrace_id,teste&order=event_time.desc&limit=200'),
+    ]);
+  } catch (e) { return el('div', { class: 'aviso erro', text: mensagemErro(e) }); }
+  const faltam = eventos.map((e) => e.contato_id).filter((id) => !(id in nomesPorContato));
+  if (faltam.length) {
+    try { (await api('GET', 'contatos?select=id,nome&id=in.(' + [...new Set(faltam)].map(q).join(',') + ')')).forEach((c) => { nomesPorContato[c.id] = c.nome; }); }
+    catch (_) { /* nomes são só para exibir */ }
+  }
+  const salvarGeral = async (mudou) => {
+    try { await api('PATCH', 'meta_integracao?id=eq.1', mudou); Object.assign(sit, mudou); aviso('Salvo'); }
+    catch (e) { aviso(mensagemErro(e), true); }
+  };
+  const ligado = el('input', { type: 'checkbox', id: 'capi-ligado' }); ligado.checked = !!sit.capi_ligado;
+  ligado.addEventListener('change', () => salvarGeral({ capi_ligado: ligado.checked }));
+  const codigo = el('input', { id: 'capi-teste', maxlength: 40, placeholder: 'Ex.: TEST12345 (vazio = eventos valem de verdade)', value: sit.capi_codigo_teste || '' });
+  codigo.addEventListener('change', () => {
+    const v = codigo.value.trim();
+    if (v && !/^[A-Za-z0-9]{1,40}$/.test(v)) { aviso('O código de teste tem só letras e números.', true); codigo.value = sit.capi_codigo_teste || ''; return; }
+    salvarGeral({ capi_codigo_teste: v || null });
+  });
+  const salvarCfg = async (c, mudou) => {
+    try { await api('PATCH', 'conversoes_meta_config?evento=eq.' + q(c.evento), mudou); Object.assign(c, mudou); aviso('Salvo'); }
+    catch (e) { aviso(mensagemErro(e), true); }
+  };
+  const linhaCfg = (c) => {
+    const at = el('input', { type: 'checkbox', 'aria-label': 'Enviar ' + c.nome_meta }); at.checked = c.ativo;
+    at.addEventListener('change', () => salvarCfg(c, { ativo: at.checked }));
+    const nome = el('input', { value: c.nome_meta, maxlength: 50, 'aria-label': 'Nome na Meta', class: 'campo-medio' });
+    nome.addEventListener('change', () => { const v = nome.value.trim(); if (v.length < 2) { nome.value = c.nome_meta; return; } salvarCfg(c, { nome_meta: v }); });
+    const quando = c.evento === 'lead_qualificado'
+      ? el('select', { 'aria-label': 'Etapa que conta como qualificado', id: 'capi-etapa-qualificado', onchange: (e) => salvarCfg(c, { etapa: e.target.value }) }, opcoes(ETAPAS_QUALIFICADO, c.etapa))
+      : el('span', { class: 'quando', text: { lead_recebido: 'Quando o lead do formulário chega', proposta_enviada: 'Card entra em Proposta', visita_agendada: 'Card entra em Visita agendada', venda_realizada: 'Chaves entregues (com o valor do negócio)' }[c.evento] });
+    return el('tr', {}, el('td', {}, at), el('td', {}, el('strong', { text: NOME_EVENTO_CONVERSAO[c.evento] })), el('td', {}, quando), el('td', {}, nome));
+  };
+  const cont = (st) => eventos.filter((e) => e.status === st).length;
+  const linhaEv = (e) => el('tr', {},
+    el('td', { text: fmtDataHora(e.event_time) }),
+    el('td', {}, el('a', { href: '#', text: nomesPorContato[e.contato_id] || 'Cliente', onclick: (ev) => { ev.preventDefault(); abrirCard(e.contato_id); } })),
+    el('td', { text: e.event_name + (e.valor ? ' · ' + fmtReais(e.valor) : '') }),
+    el('td', {}, el('span', { class: 'etiqueta' + (e.status === 'erro' ? ' marketing' : ''), text: STATUS_CONVERSAO[e.status] || e.status }), e.teste ? ' (teste)' : ''),
+    el('td', { text: String(e.tentativas) }),
+    el('td', { class: 'quando', text: [e.ultimo_erro, e.fbtrace_id ? 'Rastreio: ' + e.fbtrace_id : '', e.status === 'erro' ? 'Próxima: ' + fmtDataHora(e.proxima_tentativa_em) : ''].filter(Boolean).join(' · ') }),
+    el('td', {}, e.status === 'erro' ? el('button', { class: 'btn pequeno claro', type: 'button', text: 'Tentar de novo', onclick: async () => {
+      try { await rpc('reenviar_conversao', { p_id: e.id }); aviso('Volta para a fila; sai no próximo envio (até 10 min).'); mostrarAnuncios(); }
+      catch (err) { aviso(mensagemErro(err), true); }
+    } }) : null));
+  return el('div', { class: 'secao sem-margem', id: 'secao-conversoes' },
+    el('h4', { text: 'API de Conversões (o que acontece com cada lead, contado à Meta)' }),
+    el('p', { class: 'quando', text: 'Vai só para leads de formulário de anúncio, identificados pelo número que a própria Meta criou. Nome, telefone e e-mail do cliente nunca são enviados. O envio roda a cada 10 minutos; cada evento vai uma vez só por lead.' }),
+    sit.capi_ultimo_erro_em && (!sit.capi_ultimo_envio_em || new Date(sit.capi_ultimo_erro_em) > new Date(sit.capi_ultimo_envio_em))
+      ? el('div', { class: 'aviso erro', text: 'Última falha em ' + fmtDataHora(sit.capi_ultimo_erro_em) + ': ' + sit.capi_ultimo_erro })
+      : sit.capi_ultimo_envio_em ? el('div', { class: 'aviso', text: 'Último envio com sucesso: ' + fmtDataHora(sit.capi_ultimo_envio_em) + '.' }) : null,
+    el('div', { class: 'linha-form' },
+      el('label', { class: 'check' }, ligado, ' Enviar eventos para a Meta'),
+      campo('Código de teste (aba Testar eventos do Gerenciador)', codigo)),
+    el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-capi-config' },
+      el('thead', {}, el('tr', {}, ['Enviar', 'Evento', 'Quando', 'Nome que vai para a Meta'].map((t) => el('th', { text: t })))),
+      el('tbody', {}, cfg.map(linhaCfg)))),
+    el('p', { class: 'quando', text: `Últimos 200: ${cont('enviado')} enviados, ${cont('pendente')} na fila, ${cont('erro')} com erro, ${cont('vencido')} vencidos.` }),
+    eventos.length ? el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-capi' },
+      el('thead', {}, el('tr', {}, ['Data da etapa', 'Cliente', 'Evento', 'Situação', 'Tentativas', 'Detalhes', ''].map((t) => el('th', { text: t })))),
+      el('tbody', {}, eventos.map(linhaEv))))
+      : el('div', { class: 'vazio', text: 'Nenhum evento ainda. Eles aparecem quando chegam leads de formulário de anúncio.' }));
 }
 
 /* Modelos de mensagem (Gestão) */
