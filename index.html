@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AIHtlUip4MuynlxzfcVLRHaF00RdtYhp6K+uC9eO3FA='; style-src 'sha256-VK0MqTgTbkVbTI9sTUEAdZASicVwskvp61EIVgnx0uw='; connect-src https://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DL885zoFd3tElV3fiQlBsXgYBwetkOPE9WIxtLYbWWc='; style-src 'sha256-VK0MqTgTbkVbTI9sTUEAdZASicVwskvp61EIVgnx0uw='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -1521,6 +1521,8 @@ async function exportar() {
 /* Partida                                                             */
 /* ------------------------------------------------------------------ */
 (async function partida() {
+  // Não funciona dentro de outro site (evita página falsa por cima do CRM).
+  if (window.top !== window.self) { document.body.replaceChildren(el('p', { text: 'Abra o CRM direto pelo endereço oficial.' })); return; }
   const problema = verificarChave();
   if (problema) { document.body.replaceChildren(el('div', { class: 'tela-login' }, el('div', { class: 'caixa-login' }, el('h1', { text: 'Configuração' }), el('div', { class: 'aviso erro', text: problema })))); return; }
 
