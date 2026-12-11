@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q3qKtGcHzNQ9wjJhw/3DqREl6kOWODvPIkn2ineAzRg='; style-src 'sha256-4KLxndGp7n4TwY+7bHlw2M1NNCXU70coUdyGy7arp7c='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CtvSME5EVppP3D6IH1xkD9QXt9OCF+Z5NSU/WpCgYGA='; style-src 'sha256-aISIuLTybwiG3dpfSQtjj1dCs2gLKog7pxM4VVq4tcM='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -337,6 +337,21 @@ details.ficha-bloco[open] summary { margin-bottom: 8px; }
 .motivos { font-size: 12px; color: var(--suave); flex-basis: 100%; }
 @media (max-width: 700px) { .grade-4 { grid-template-columns: 1fr 1fr; } }
 .info-linha .etiqueta { align-self: flex-start; }
+
+/* Avisos e disponibilidade */
+.sino-caixa { position: relative; }
+.sino { position: relative; }
+.contador-avisos { position: absolute; top: -6px; right: -6px; background: #d93025; color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; min-width: 18px; height: 18px; line-height: 18px; text-align: center; padding: 0 4px; }
+.lista-avisos { position: absolute; right: 0; top: calc(100% + 8px); width: 340px; max-height: 70vh; overflow: auto; background: var(--branco); color: var(--texto, #1b2430); border: 1px solid var(--borda); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.18); z-index: 50; padding: 10px 12px; text-align: left; }
+.lista-avisos .btn.claro { background: #eef2f7; color: inherit; margin: 4px 0 8px; }
+.avisos-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.aviso-item { display: flex; flex-direction: column; gap: 2px; text-align: left; background: none; border: 0; padding: 0; width: 100%; cursor: pointer; color: inherit; font: inherit; font-size: 13px; }
+.lista-avisos li.nao-lido .aviso-item strong::before { content: '● '; color: #d93025; }
+.lista-avisos li.lido { opacity: .7; }
+.campo-curto { width: 80px !important; display: inline-block; }
+#regras-distribuicao { margin-top: 18px; }
+#regras-distribuicao select, #regras-distribuicao input { border: 1px solid var(--borda); border-radius: 8px; padding: 7px 9px; background: var(--branco); font: inherit; font-size: 14px; }
+@media (max-width: 700px) { .lista-avisos { position: fixed; left: 8px; right: 8px; top: 110px; width: auto; } }
 </style>
 </head>
 <body>
@@ -675,6 +690,8 @@ async function iniciarApp() {
   const m = /^card=([0-9a-f-]{36})$/.exec(destino);
   if (m) abrirCard(m[1]);
   vigiarUso();
+  atualizarBotaoDisponivel();
+  vigiarAvisos();
   if (!novidadesJaVistas()) setTimeout(abrirNovidades, 700);
 }
 
@@ -696,6 +713,11 @@ function montarTopo() {
     el('nav', { class: 'abas' }, abas),
     el('div', { class: 'busca' }, busca, resultados),
     el('div', { class: 'usuario' },
+      el('div', { class: 'sino-caixa' },
+        el('button', { class: 'btn pequeno sino', id: 'sino', type: 'button', 'aria-label': 'Avisos', title: 'Avisos', onclick: alternarAvisos },
+          '🔔', el('span', { class: 'contador-avisos oculto', id: 'contador-avisos' })),
+        el('div', { class: 'lista-avisos oculto', id: 'lista-avisos' })),
+      el('button', { class: 'btn pequeno', id: 'btn-disponivel', type: 'button', onclick: () => abrirDisponibilidade(estado.eu) }),
       el('button', { class: 'btn pequeno', type: 'button', text: '✨ Novidades', title: 'Ver de novo as novidades', onclick: () => abrirNovidades(true) }),
       el('span', { class: 'nome-usuario', text: estado.eu.nome + ' · ' + (NOME_NIVEL[estado.eu.nivel] || '') }),
       el('button', { class: 'btn pequeno', text: 'Sair', onclick: () => sair('Você saiu.') })));
@@ -717,11 +739,17 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '1.3',
+  versao: '1.4',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
+    { desde: '1.4', titulo: 'Plim! Cliente novo', ir: null, destaque: '#sino',
+      texto: 'Quando um cliente cair com você, o sino 🔔 acende. Clique nele para abrir o card. Os leads agora se distribuem sozinhos, até com o CRM fechado: ninguém fica sem atendimento enquanto você almoça.' },
+    { desde: '1.4', titulo: 'Folga sem culpa', ir: null, destaque: '#btn-disponivel',
+      texto: 'Vai sair, tirar férias ou está de atestado? Clique em "🟢 Disponível" e pause. Os leads novos vão para os colegas do setor e os seus clientes continuam com você.' },
+    { desde: '1.4', titulo: 'Quem recebe o quê', ir: 'equipe', destaque: '#regras-distribuicao', gestao: true,
+      texto: 'No fim da tela Equipe ficam as regras: qual setor recebe cada tipo de lead, quanto tempo esperar a IA e se o setor divide por rodízio ou para quem tem menos clientes.' },
     { desde: '1.3', titulo: 'Chegou a vitrine de imóveis', ir: 'imoveis', destaque: '#btn-imovel',
       texto: 'Nova aba Imóveis: cadastre cada imóvel com valores, características, fotos e vídeos. Os documentos (escritura, matrícula…) ficam num cofre que só a Gestão, o Contrato e quem cadastrou abrem. Corretor sem foto do imóvel é como garçom sem cardápio.' },
     { desde: '1.3', titulo: 'Filtro que acha rapidinho', ir: 'imoveis', destaque: '#filtros-imoveis',
@@ -1272,7 +1300,7 @@ function textoHistorico(h) {
   const base = TIPOS_HISTORICO[h.tipo] || h.tipo;
   if (h.tipo === 'etapa') return `${base}: ${NOME_ETAPA[d.de] || d.de} → ${NOME_ETAPA[d.para] || d.para}`;
   if (h.tipo === 'transferencia') return `${base} de ${nomeEquipe(d.de) || 'ninguém'} para ${nomeEquipe(d.para)}`;
-  if (h.tipo === 'distribuicao') return `${base} para ${nomeEquipe(d.para) || 'ninguém (setor sem pessoa ativa)'}`;
+  if (h.tipo === 'distribuicao') return `${base} para ${nomeEquipe(d.para) || 'ninguém ainda'}${d.motivo ? ' · ' + d.motivo : ''}`;
   if (h.tipo === 'ficha') return `${base}: ${(STATUS_FICHA[d.status] || d.status || '').toLowerCase()}${d.modelo && MODELOS_FICHA[d.modelo] ? ' (' + MODELOS_FICHA[d.modelo].nome + ')' : ''}`;
   if (h.tipo === 'criacao') return `${base} (${CANAIS[d.origem] || d.origem || ''})`;
   if (h.tipo === 'dados') return textoAlteracao(d.campos || {});
@@ -1631,7 +1659,7 @@ async function mostrarEquipe() {
   const main = $('conteudo');
   main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
   let pessoas;
-  try { pessoas = await api('GET', 'equipe?select=id,nome,email,nivel,setor_id,ativo,recebe_leads,trocar_senha,criado_em&order=ativo.desc,nome.asc'); }
+  try { pessoas = await api('GET', 'equipe?select=id,nome,email,nivel,setor_id,ativo,recebe_leads,indisponivel_ate,trocar_senha,criado_em&order=ativo.desc,nome.asc'); }
   catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
   const linha = (p) => el('tr', { class: p.ativo ? '' : 'inativo' },
     el('td', {}, el('strong', { text: p.nome }), p.id === estado.eu.id ? el('span', { class: 'quando', text: ' (você)' }) : null,
@@ -1639,6 +1667,7 @@ async function mostrarEquipe() {
     el('td', {}, el('span', { class: 'etiqueta nivel-' + p.nivel, text: NOME_NIVEL[p.nivel] || p.nivel })),
     el('td', { text: NOME_SETOR[p.setor_id] || p.setor_id }),
     el('td', { text: p.recebe_leads ? 'Sim' : 'Não' }),
+    el('td', {}, p.ativo ? el('button', { class: 'link', type: 'button', text: textoDisponivel(p), onclick: () => abrirDisponibilidade(p, mostrarEquipe) }) : '—'),
     el('td', { text: !p.ativo ? 'Desativada' : p.trocar_senha ? 'Aguardando 1º acesso' : 'Ativa' }),
     el('td', {}, el('button', { class: 'btn pequeno claro', type: 'button', text: 'Editar', onclick: () => abrirEdicaoFuncionario(p) })));
   main.replaceChildren(
@@ -1646,9 +1675,10 @@ async function mostrarEquipe() {
       el('div', { class: 'direita' }, el('button', { class: 'btn', id: 'btn-cadastrar', type: 'button', text: '+ Cadastrar funcionário', onclick: abrirCadastroFuncionario }))),
     el('div', { class: 'meta-bloco' },
       el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-equipe' },
-        el('thead', {}, el('tr', {}, ['Pessoa', 'Nível', 'Setor', 'Recebe leads', 'Situação', ''].map((t) => el('th', { text: t })))),
+        el('thead', {}, el('tr', {}, ['Pessoa', 'Nível', 'Setor', 'Recebe leads', 'Disponível', 'Situação', ''].map((t) => el('th', { text: t })))),
         el('tbody', {}, pessoas.map(linha))))),
-    el('p', { class: 'quando', text: 'Gestão: acesso total. Atendente e Vendedor: só os próprios clientes, cards, atendimentos, visitas, reuniões e metas. Ninguém muda o próprio nível.' }));
+    el('p', { class: 'quando', text: 'Gestão: acesso total. Atendente e Vendedor: só os próprios clientes, cards, atendimentos, visitas, reuniões e metas. Ninguém muda o próprio nível.' }),
+    await secaoRegrasDistribuicao());
 }
 
 /* ------------------------------------------------------------------ */
@@ -2696,6 +2726,156 @@ async function secaoImoveisCliente(c) {
     el('div', { class: 'acoes-linha' }, botaoSugerir), sugestoes,
     el('div', { class: 'campo' }, el('label', { for: 'c-busca-imovel', text: 'Ligar outro imóvel' }), busca), achados);
   return caixa;
+}
+
+/* ------------------------------------------------------------------ */
+/* Distribuição automática: disponibilidade, avisos (sino) e regras.   */
+/* A distribuição em si roda no Supabase, com o CRM aberto ou fechado. */
+/* ------------------------------------------------------------------ */
+const NOME_INTERESSE_REGRA = { compra: 'Comprar', aluguel: 'Locação (quer alugar)', locador: 'Locador (quer pôr para alugar)', indefinido: 'Ainda não sabe' };
+const SETORES_LEADS = [['atendimento', 'Atendimento'], ['vendas', 'Vendas'], ['contrato', 'Contrato'], ['encerramento', 'Encerramento']];
+const FORMAS_DISTRIBUICAO = [['rodizio', 'Rodízio (um de cada vez)'], ['menor_carga', 'Quem tem menos clientes']];
+
+const indisponivel = (p) => !!(p && p.indisponivel_ate && new Date(p.indisponivel_ate) > new Date());
+const textoDisponivel = (p) => (indisponivel(p) ? '🔴 Indisponível até ' + fmtDataHora(p.indisponivel_ate) : '🟢 Disponível');
+function atualizarBotaoDisponivel() {
+  const b = $('btn-disponivel');
+  if (!b) return;
+  b.textContent = indisponivel(estado.eu) ? '🔴 Indisponível' : '🟢 Disponível';
+  b.title = indisponivel(estado.eu) ? 'Você não recebe leads novos até ' + fmtDataHora(estado.eu.indisponivel_ate) : 'Você está recebendo leads. Clique para pausar.';
+}
+
+function abrirDisponibilidade(p, depois) {
+  const eu = p.id === estado.eu.id;
+  const fimDoDia = () => { const d = new Date(); d.setHours(23, 59, 0, 0); return d; };
+  const amanha = () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(23, 59, 0, 0); return d; };
+  const ate = el('input', { id: 'disp-ate', type: 'datetime-local', value: paraCampoDataHora(indisponivel(p) ? p.indisponivel_ate : null) });
+  const salvar = async (quando) => {
+    try {
+      await rpc('definir_indisponivel', { p_membro: p.id, p_ate: quando ? new Date(quando).toISOString() : null });
+      if (eu) {
+        const [novo] = await api('GET', 'equipe?select=*&id=eq.' + q(estado.eu.id));
+        if (novo) estado.eu = novo;
+        atualizarBotaoDisponivel();
+      }
+      fecharModal();
+      aviso(quando ? 'Pausado: sem leads novos até ' + fmtDataHora(new Date(quando).toISOString()) : 'Disponível de novo para receber leads');
+      if (depois) depois();
+    } catch (e) { aviso(mensagemErro(e), true); }
+  };
+  abrirModal(eu ? 'Sua disponibilidade' : 'Disponibilidade de ' + p.nome, [el('div', { class: 'secao', id: 'secao-disponibilidade' },
+    el('p', { text: indisponivel(p) ? textoDisponivel(p) + '. Enquanto isso, os leads novos vão para os colegas do setor. Os clientes que já são ' + (eu ? 'seus' : 'dele(a)') + ' continuam ' + (eu ? 'com você' : 'com ele(a)') + '.'
+      : (eu ? 'Você está recebendo leads novos.' : p.nome + ' está recebendo leads novos.') + ' Folga, férias ou atestado? Pause aqui: os leads novos vão para os colegas do setor, e ninguém perde os clientes que já tem.' }),
+    el('div', { class: 'acoes-linha' },
+      indisponivel(p) ? el('button', { class: 'btn', type: 'button', text: '🟢 Ficar disponível agora', onclick: () => salvar(null) }) : null,
+      el('button', { class: 'btn claro', type: 'button', text: 'Pausar até o fim do dia', onclick: () => salvar(fimDoDia()) }),
+      el('button', { class: 'btn claro', type: 'button', text: 'Pausar até amanhã à noite', onclick: () => salvar(amanha()) })),
+    campo('Ou pausar até (dia e hora)', ate),
+    el('button', { class: 'btn claro', type: 'button', text: 'Pausar até essa data', onclick: () => {
+      if (!ate.value || new Date(ate.value) <= new Date()) { aviso('Escolha uma data no futuro.', true); return; }
+      salvar(ate.value);
+    } }))]);
+}
+
+/* Sino de avisos: busca a cada 30 s com o CRM aberto. Os avisos ficam guardados
+   no Supabase, então quem estava com o CRM fechado vê tudo quando abrir. */
+let ultimoAvisoVisto = 0;
+let avisosCache = [];
+async function carregarAvisos(mostrarNoNavegador) {
+  let lista;
+  try { lista = await api('GET', 'notificacoes?select=*&order=criado_em.desc&limit=30'); } catch (_) { return; }
+  avisosCache = lista;
+  const naoLidos = lista.filter((a) => !a.lida_em);
+  const cont = $('contador-avisos');
+  if (cont) { cont.textContent = naoLidos.length > 9 ? '9+' : String(naoLidos.length); cont.classList.toggle('oculto', !naoLidos.length); }
+  const novos = naoLidos.filter((a) => a.id > ultimoAvisoVisto);
+  if (mostrarNoNavegador && novos.length && 'Notification' in window && Notification.permission === 'granted') {
+    for (const a of novos.slice(0, 3)) {
+      try { const n = new Notification(a.titulo, { body: a.texto || '', tag: 'crm-' + a.id }); n.onclick = () => { window.focus(); abrirAviso(a); }; } catch (_) { /* sem suporte */ }
+    }
+  }
+  if (lista.length) ultimoAvisoVisto = Math.max(ultimoAvisoVisto, ...lista.map((a) => a.id));
+  if (!$('lista-avisos')?.classList.contains('oculto')) desenharAvisos();
+}
+function vigiarAvisos() {
+  carregarAvisos(false);
+  setInterval(() => { if (document.visibilityState === 'visible' || ('Notification' in window && Notification.permission === 'granted')) carregarAvisos(true); }, 30000);
+  document.addEventListener('click', (e) => { if (!e.target.closest('.sino-caixa')) $('lista-avisos')?.classList.add('oculto'); });
+}
+async function abrirAviso(a) {
+  $('lista-avisos')?.classList.add('oculto');
+  if (!a.lida_em) { try { await rpc('marcar_notificacoes_lidas', { p_ids: [a.id] }); } catch (_) { /* tenta de novo depois */ } }
+  carregarAvisos(false);
+  if (a.contato_id) abrirCard(a.contato_id);
+}
+function desenharAvisos() {
+  const caixa = $('lista-avisos');
+  const pedirPermissao = 'Notification' in window && Notification.permission === 'default';
+  caixa.replaceChildren(...[
+    el('div', { class: 'avisos-topo' }, el('strong', { text: 'Avisos' }),
+      avisosCache.some((a) => !a.lida_em) ? el('button', { class: 'link', type: 'button', text: 'Marcar todos como lidos', onclick: async () => {
+        try { await rpc('marcar_notificacoes_lidas', {}); await carregarAvisos(false); desenharAvisos(); } catch (e) { aviso(mensagemErro(e), true); }
+      } }) : null),
+    pedirPermissao ? el('button', { class: 'btn pequeno claro', type: 'button', text: '🔔 Avisar também na tela do computador', onclick: async () => {
+      try { await Notification.requestPermission(); } catch (_) { /* navegador sem suporte */ }
+      desenharAvisos();
+    } }) : null,
+    avisosCache.length ? el('ul', { class: 'lista' }, avisosCache.map((a) => el('li', { class: a.lida_em ? 'lido' : 'nao-lido' },
+      el('button', { class: 'aviso-item', type: 'button', onclick: () => abrirAviso(a) },
+        el('strong', { text: a.titulo }), el('span', { text: a.texto || '' }), el('span', { class: 'quando', text: fmtDataHora(a.criado_em) })))))
+      : el('div', { class: 'vazio', text: 'Nenhum aviso por enquanto.' }),
+  ].filter(Boolean));
+}
+function alternarAvisos() {
+  const caixa = $('lista-avisos');
+  const abrir = caixa.classList.contains('oculto');
+  caixa.classList.toggle('oculto', !abrir);
+  if (abrir) { desenharAvisos(); carregarAvisos(false); }
+}
+
+/* Regras de distribuição (Gestão, na tela Equipe) */
+async function secaoRegrasDistribuicao() {
+  let regras, setores;
+  try {
+    [regras, setores] = await Promise.all([
+      api('GET', 'regras_distribuicao?select=*&order=interesse.asc'),
+      api('GET', 'setores?select=id,nome,distribuicao&order=id.asc'),
+    ]);
+  } catch (e) { return el('div', { class: 'aviso erro', text: mensagemErro(e) }); }
+  const ordem = ['compra', 'aluguel', 'locador', 'indefinido'];
+  regras.sort((a, b) => ordem.indexOf(a.interesse) - ordem.indexOf(b.interesse));
+  const salvarRegra = async (r, mudou) => {
+    try { await api('PATCH', 'regras_distribuicao?interesse=eq.' + q(r.interesse), mudou); Object.assign(r, mudou); aviso('Regra salva'); }
+    catch (e) { aviso(mensagemErro(e), true); }
+  };
+  const linhaRegra = (r) => {
+    const setor = el('select', { 'aria-label': 'Setor para ' + NOME_INTERESSE_REGRA[r.interesse], onchange: () => salvarRegra(r, { setor_id: setor.value || null }) },
+      opcoes([['', 'Não distribuir (fica sem responsável)'], ...SETORES_LEADS], r.setor_id || ''));
+    const espera = el('input', { type: 'number', min: 0, max: 1440, step: 1, value: r.espera_minutos, 'aria-label': 'Minutos de espera', class: 'campo-curto' });
+    espera.addEventListener('change', () => {
+      const v = Math.round(Number(espera.value));
+      if (!(v >= 0 && v <= 1440)) { aviso('Espera entre 0 e 1440 minutos.', true); espera.value = r.espera_minutos; return; }
+      salvarRegra(r, { espera_minutos: v });
+    });
+    return el('tr', {}, el('td', {}, el('strong', { text: NOME_INTERESSE_REGRA[r.interesse] || r.interesse })), el('td', {}, setor),
+      el('td', {}, espera, el('span', { class: 'quando', text: ' min' })));
+  };
+  const linhaSetor = (st) => {
+    const forma = el('select', { 'aria-label': 'Forma de distribuir no setor ' + st.nome, onchange: async () => {
+      try { await api('PATCH', 'setores?id=eq.' + q(st.id), { distribuicao: forma.value }); aviso('Salvo'); } catch (e) { aviso(mensagemErro(e), true); }
+    } }, opcoes(FORMAS_DISTRIBUICAO, st.distribuicao === 'menor_carga' ? 'menor_carga' : 'rodizio'));
+    return el('tr', {}, el('td', {}, el('strong', { text: st.nome })), el('td', {}, forma));
+  };
+  return el('div', { class: 'meta-bloco', id: 'regras-distribuicao' },
+    el('h3', { text: 'Distribuição automática de leads' }),
+    el('p', { class: 'quando', text: 'Funciona sozinha no Supabase, mesmo com o CRM fechado. Só recebe quem está ativo, com "Recebe leads" ligado e disponível. Cliente que já tem responsável continua com ele. Se ninguém do setor estiver disponível, o lead espera e o CRM tenta de novo a cada minuto. Toda distribuição fica no histórico do cliente, e a pessoa recebe um aviso no 🔔.' }),
+    el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-regras' },
+      el('thead', {}, el('tr', {}, ['O cliente quer', 'Vai para o setor', 'Esperar a IA'].map((t) => el('th', { text: t })))),
+      el('tbody', {}, regras.map(linhaRegra)))),
+    el('p', { class: 'quando', text: '"Esperar a IA": minutos que o CRM dá para a IA descobrir o que o cliente quer antes de distribuir. Use 0 para distribuir na hora.' }),
+    el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-setores' },
+      el('thead', {}, el('tr', {}, ['Setor', 'Como dividir entre as pessoas'].map((t) => el('th', { text: t })))),
+      el('tbody', {}, setores.filter((st) => st.id !== 'gestao').map(linhaSetor)))));
 }
 </script>
 </body>
