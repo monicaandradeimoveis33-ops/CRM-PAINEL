@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fzB+6Ulg11LNe855+c5ZNZtiaIag4OOy457rYtjdj/Y='; style-src 'sha256-9rfHngvKqypnyqyK7vSa0D2IGPC01lmYEJLbTOuNj5Y='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jioWGKHV72mH1sH640TpIO9BfbvQiU7D+i3GMJWL008='; style-src 'sha256-9rfHngvKqypnyqyK7vSa0D2IGPC01lmYEJLbTOuNj5Y='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -1389,13 +1389,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '3.1',
+  versao: '3.2',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
     { desde: '3.0', titulo: 'Casa nova, mesmo endereço', ir: 'dashboard', destaque: '#lateral',
       texto: 'O CRM ganhou roupa nova: tudo agora fica no menu da esquerda (no celular, no botão ☰ lá em cima). Nada sumiu, só ficou mais arrumado. Pode explorar sem medo, nenhum botão aqui morde.' },
+    { desde: '3.2', titulo: 'Ficha para quem quer alugar o imóvel', ir: 'documentos',
+      texto: 'Chegou o modelo "Proprietário · Cadastro para locação": dados do dono, do imóvel, débitos, IPTU, condomínio, documentos e a autorização de intermediação com LGPD. Em contatos "Locador" ele já vem escolhido. Aprovou? O CRM cria a tarefa de cadastrar e divulgar o imóvel.' },
     { desde: '3.1', titulo: 'Cliente repetido? Não aqui', ir: 'clientes', destaque: '#filtros-clientes',
       texto: 'Ao criar um contato à mão, o CRM confere se o telefone ou o e-mail já existem e oferece abrir o cadastro que já está lá. Também deixou de gravar duas vezes quando alguém clica duas vezes com a internet lenta, e venda com chaves entregues sem valor agora avisa antes de contar R$ 0.' },
     { desde: '3.0', titulo: 'Seu dia num olhar', ir: 'dashboard', destaque: '#dash-kpis',
@@ -3725,6 +3727,31 @@ const MODELOS_FICHA = {
     docs: [...D_PESSOA('locatário', 'loc_'), ...D_PESSOA('fiador', 'fia_'), ['fia_inteiro_teor', 'Certidão de inteiro teor atualizada do imóvel nesta capital (fiador)']],
     declaracao: 'Declaro serem verdadeiras as informações prestadas nesta ficha e autorizo a Mônica Andrade Imóveis a realizar consultas cadastrais e de crédito necessárias à análise da locação.',
     assinaturas: ['Locatário(a)', 'Cônjuge do(a) locatário(a)'] },
+  // Modelo enviado em 2026-12-14 ("Cadastro para venda"), adaptado para o dono que quer alugar o imóvel.
+  proprietario_locacao: { nome: 'Proprietário · Cadastro para locação', titulo: 'Cadastro para locação – Proprietário', proprietario: true,
+    secoes: [
+      { chave: 'proprietario', titulo: 'Dados do proprietário', campos: [['nome', 'Nome', 'inteiro'], ['cpf_cnpj', 'CPF/CNPJ'], ['rg', 'RG'],
+        ['orgao_estado', 'Órgão/Estado'], ['estado_civil', 'Estado civil'], ['profissao', 'Profissão'], ...F_ENDERECO('Endereço'),
+        ['email', 'E-mail'], ['telefones', 'Telefone(s)'], ['melhor_horario', 'Melhor horário para contato'],
+        ['cartorio', 'Cartório onde possui firma'], ['como_conheceu', 'Como obteve informação da imobiliária', 'inteiro']] },
+      { chave: 'imovel', titulo: 'Dados do imóvel', campos: [...F_ENDERECO('Endereço do imóvel'), ['referencia', 'Ponto de referência', 'inteiro'],
+        ['tipo', 'Tipo de imóvel'], ['posicao_sol', 'Posição em relação ao sol'], ['caracteristicas', 'Características do imóvel', 'inteiro'],
+        ['lazer', 'Características de lazer', 'inteiro'], ['debitos', 'Débitos a quitar', 'inteiro'], ['iptu', 'Valor do IPTU'],
+        ['condominio', 'Valor do condomínio'], ['spu', 'Valor da SPU'], ['agua_gas', 'Água e gás inclusos no condomínio?'],
+        ['observacao', 'Observação', 'inteiro']] },
+      { chave: 'autorizacao', titulo: 'Autorização', campos: [['remuneracao', 'Remuneração combinada da imobiliária (ex.: percentual ou taxa)', 'inteiro']] }],
+    docs: [['rg_cpf', 'Cópia do RG e CPF'], ['propriedade', 'Comprovante de propriedade'], ['iptu', 'Última conta de IPTU'],
+      ['energia', 'Última conta de energia'], ['agua', 'Última conta de água'], ['condominio', 'Último boleto de condomínio (se for o caso)'],
+      ['aforamento', 'Taxa de aforamento/ocupação (se for o caso)']],
+    declaracao: (d) => {
+      const r = ((d.autorizacao || {}).remuneracao || '').trim() || '________________';
+      return 'Autorizo a MÔNICA ANDRADE IMÓVEIS EIRELI – CRECI 299 PJ a promover a intermediação DA LOCAÇÃO e a divulgação do imóvel acima descrito, ' +
+        'com a remuneração combinada de ' + r + '. Acordo ainda que, caso posteriormente algum cliente apresentado por esta imobiliária venha a fechar ' +
+        'a locação, será paga a remuneração acordada.\n\nDA LEI GERAL DE PROTEÇÃO DE DADOS (LGPD) 13.709/2018: as partes declaram que foram ' +
+        'cientificadas de que as ações de tratamento dos dados pessoais são destinadas exclusivamente e proporcionalmente à finalidade do presente ato, ' +
+        'para atender à prestação do serviço, bem como a todo o processo da intermediação da locação do imóvel.';
+    },
+    assinaturas: ['Proprietário(a)'] },
 };
 const STATUS_FICHA = { enviada: 'Enviada ao cliente', devolvida: 'Devolvida pelo cliente', aprovada: 'Aprovada', recusada: 'Recusada' };
 const TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
@@ -3777,13 +3804,14 @@ async function secaoFicha(c) {
   const recusadas = fichas.filter((x) => x.status === 'recusada');
   const caixa = el('div', { class: 'secao', id: 'secao-ficha' }, el('h4', { text: 'Ficha cadastral' }));
   if (!ativa) {
-    const modelo = el('select', { id: 'ficha-modelo' }, opcoes(Object.entries(MODELOS_FICHA).map(([k, m]) => [k, m.nome]), 'pf_loft'));
+    const modelo = el('select', { id: 'ficha-modelo' }, opcoes(Object.entries(MODELOS_FICHA).map(([k, m]) => [k, m.nome]), c.interesse === 'locador' ? 'proprietario_locacao' : 'pf_loft'));
     caixa.append(el('div', { class: 'form-linha' }, campo('Modelo da ficha', modelo),
       el('button', { class: 'btn pequeno', text: 'Criar ficha', onclick: async (ev) => {
         ev.target.disabled = true;
         try {
+          const chave = MODELOS_FICHA[modelo.value].proprietario ? 'proprietario' : 'locatario';
           await api('POST', 'fichas_cadastrais', { contato_id: c.id, modelo: modelo.value, criada_por: estado.eu.id,
-            dados: { locatario: { nome: c.nome, email: c.email || '', telefones: c.telefone || '' } } });
+            dados: { [chave]: { nome: c.nome, email: c.email || '', telefones: c.telefone || '' } } });
           aviso('Ficha criada'); abrirCard(c.id);
         } catch (e) { aviso(mensagemErro(e), true); ev.target.disabled = false; }
       } })));
@@ -3869,11 +3897,14 @@ function formFicha(c, ficha) {
     if (status === 'aprovada' || status === 'recusada') { corpo.decidida_em = agora; corpo.decidida_por = estado.eu.id; }
     try {
       await api('PATCH', 'fichas_cadastrais?id=eq.' + q(ficha.id), corpo);
-      if (status === 'aprovada') {
+      if (status === 'aprovada' && m.proprietario) {
+        // Dono que quer alugar: aprovar não é fechamento; o próximo passo é cadastrar e divulgar o imóvel.
+        await api('POST', 'tarefas', { titulo: 'Cadastrar o imóvel em Imóveis e divulgar', contato_id: c.id, responsavel_id: c.responsavel_id || estado.eu.id, criado_por: estado.eu.id });
+      } else if (status === 'aprovada') {
         await api('POST', 'tarefas', { titulo: 'Entregar as chaves', contato_id: c.id, responsavel_id: c.responsavel_id || estado.eu.id, criado_por: estado.eu.id });
         if (c.etapa !== 'fechamento') await api('PATCH', 'contatos?id=eq.' + q(c.id), { etapa: 'fechamento' });
       }
-      if (status === 'devolvida' && ['novo_lead', 'em_contato', 'apresentacao_imovel', 'proposta', 'visita_agendada'].includes(c.etapa)) {
+      if (status === 'devolvida' && !m.proprietario && ['novo_lead', 'em_contato', 'apresentacao_imovel', 'proposta', 'visita_agendada'].includes(c.etapa)) {
         await api('PATCH', 'contatos?id=eq.' + q(c.id), { etapa: 'ficha_cadastral' });
       }
       aviso('Ficha: ' + STATUS_FICHA[status]); abrirCard(c.id);
@@ -3896,8 +3927,11 @@ function formFicha(c, ficha) {
   return el('div', { class: 'ficha' },
     el('p', { class: 'quando', text: m.nome + ' · criada em ' + fmtData(ficha.enviada_em) }),
     botoes,
-    el('fieldset', { class: 'ficha-bloco' }, el('legend', { text: 'Dados do imóvel e da locação' }),
-      el('div', { class: 'grade' }, campo('Imóvel', imovel, 'inteiro'), campo('Valor do aluguel (R$)', valor), campo('Vencimento', venc))),
+    m.proprietario
+      ? el('fieldset', { class: 'ficha-bloco' }, el('legend', { text: 'Valor pretendido' }),
+        el('div', { class: 'grade' }, campo('Valor do aluguel pretendido (R$)', valor)))
+      : el('fieldset', { class: 'ficha-bloco' }, el('legend', { text: 'Dados do imóvel e da locação' }),
+        el('div', { class: 'grade' }, campo('Imóvel', imovel, 'inteiro'), campo('Valor do aluguel (R$)', valor), campo('Vencimento', venc))),
     ...blocos,
     el('fieldset', { class: 'ficha-bloco' }, el('legend', { text: 'Documentos necessários' }), listaDocs));
 }
@@ -3906,10 +3940,11 @@ function imprimirFicha(c, ficha, m, dados, imovel, valor, venc) {
   const linha = (rotulo, v) => el('div', { class: 'imp-campo' }, el('b', { text: rotulo + ': ' }), el('span', { text: v || '' }));
   const folha = el('div', { id: 'impressao' },
     el('h1', { text: m.titulo.toUpperCase() }),
-    el('h2', { text: 'Dados do imóvel e da locação' }),
-    linha('Imóvel', imovel), linha('Valor do aluguel', valor ? fmtReais(valor) : ''),
-    linha('Vencimento', ['1', '5', '15', '25'].map((d) => (venc === d ? '☒ ' : '☐ ') + d.padStart(2, '0')).join('  ')),
-    el('p', { class: 'imp-nota', text: 'O primeiro pagamento poderá ser proporcional à data de início da locação.' }),
+    ...(m.proprietario ? [el('h2', { text: 'Valor pretendido' }), linha('Valor do aluguel pretendido', valor ? fmtReais(valor) : '')] : [
+      el('h2', { text: 'Dados do imóvel e da locação' }),
+      linha('Imóvel', imovel), linha('Valor do aluguel', valor ? fmtReais(valor) : ''),
+      linha('Vencimento', ['1', '5', '15', '25'].map((d) => (venc === d ? '☒ ' : '☐ ') + d.padStart(2, '0')).join('  ')),
+      el('p', { class: 'imp-nota', text: 'O primeiro pagamento poderá ser proporcional à data de início da locação.' })]),
     ...m.secoes.flatMap((s) => {
       const lista = s.linhas ? Array.from({ length: s.linhas }, (_, i) => (dados[s.chave] || [])[i] || {}) : [dados[s.chave] || {}];
       return [el('h2', { text: s.titulo }), ...lista.map((d, i) => el('div', { class: 'imp-grupo' },
@@ -3917,8 +3952,8 @@ function imprimirFicha(c, ficha, m, dados, imovel, valor, venc) {
     }),
     el('h2', { text: 'Documentos necessários' }),
     ...m.docs.map(([k, r]) => el('div', { text: ((ficha.documentos || {})[k] && ficha.documentos[k].recebido ? '☒ ' : '☐ ') + r })),
-    m.declaracao ? el('h2', { text: 'Declarações e autorização' }) : null,
-    m.declaracao ? el('p', { text: m.declaracao }) : null,
+    m.declaracao ? el('h2', { text: m.proprietario ? 'Autorização de intermediação e LGPD' : 'Declarações e autorização' }) : null,
+    ...(typeof m.declaracao === 'function' ? m.declaracao(dados) : (m.declaracao || '')).split('\n\n').filter(Boolean).map((t) => el('p', { text: t })),
     el('p', { class: 'imp-data', text: 'Aracaju/SE, ____ de ________________ de ' + new Date().getFullYear() + '.' }),
     el('div', { class: 'imp-assinaturas' }, m.assinaturas.map((a) => el('div', { class: 'imp-ass' }, el('div', { class: 'imp-traco' }), el('span', { text: 'Assinatura do(a) ' + a.toLowerCase() })))));
   document.getElementById('impressao')?.remove();
