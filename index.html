@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OTh9OY2ymYRq2ShNUHNoUkMb9hnkODhXrr7Seh2wUKg='; style-src 'sha256-TxvrCvZzoLHqjn6rIRUPy1v3XeXFMYLb9jIzJZXl5T4='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bQH9Qu7OcBJAvmOECfSx+rM3Cv3rhb8Mp9VCxcQ8oCg='; style-src 'sha256-op8CezCnYbZ5dImQVvNo91v/twnWuShVYmxuRGnHvic='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -381,6 +381,22 @@ label.check input { width: 18px; height: 18px; }
 .qr-2fa { display: block; margin: 8px auto; background: #fff; padding: 8px; border-radius: 8px; border: 1px solid var(--borda, #ddd); }
 .passos-2fa { text-align: left; padding-left: 1.2em; margin: 8px 0; line-height: 1.45; }
 #chave-2fa { word-break: break-all; user-select: all; }
+
+/* Privacidade (LGPD) */
+.lgpd-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 6px 0 10px; }
+.lgpd-resumo > div { display: flex; flex-direction: column; gap: 2px; }
+#tabela-autorizacoes .aut-linha { border-top: 1px solid var(--borda, #e3e6ea); padding: 8px 0; }
+#tabela-autorizacoes .aut-topo { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+#tabela-autorizacoes .aut-situacao.ok { color: #1e7b34; font-weight: 600; }
+#tabela-autorizacoes .aut-situacao.nao { color: var(--vermelho); font-weight: 600; }
+#tabela-autorizacoes .aut-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#tabela-autorizacoes .aut-form select { flex: 1 1 150px; width: auto; }
+#tabela-autorizacoes .aut-form input { flex: 1 1 130px; width: auto; }
+.lgpd-acoes { margin-top: 10px; gap: 8px; flex-wrap: wrap; }
+.kpi.alerta .valor { color: var(--vermelho); }
+#tabela-pedidos tr.atrasado td { color: var(--vermelho); }
+#tabela-finalidades td { vertical-align: top; }
+#tabela-finalidades select { max-width: 200px; }
 </style>
 </head>
 <body>
@@ -455,7 +471,7 @@ const TIPOS_HISTORICO = {
   criacao: 'Contato criado', etapa: 'Mudou de etapa', transferencia: 'Transferido',
   desistencia: 'Cliente desistiu', retorno: 'Cliente voltou', chaves_entregues: 'Chaves entregues',
   distribuicao: 'Distribuído', arquivado: 'Arquivado', restaurado: 'Restaurado',
-  saiu_da_conversa: 'Saiu da conversa', ficha: 'Ficha cadastral', dados: 'Ficha do cliente alterada', imovel: 'Imóvel', consentimento: 'Autorização de WhatsApp', captacao: 'Formulário de anúncio',
+  saiu_da_conversa: 'Saiu da conversa', ficha: 'Ficha cadastral', dados: 'Ficha do cliente alterada', imovel: 'Imóvel', consentimento: 'Autorização de WhatsApp', captacao: 'Formulário de anúncio', lgpd: 'Privacidade (LGPD)',
 };
 
 /* ------------------------------------------------------------------ */
@@ -589,6 +605,10 @@ async function sair(motivo, todos) {
 }
 
 async function api(metodo, caminho, corpo, extras = {}) {
+  // Gravar em contatos devolve só as colunas liberadas (o banco recusa "todas").
+  if ((metodo === 'PATCH' || metodo === 'POST') && /^contatos(\?|$)/.test(caminho) && !/[?&]select=/.test(caminho)) {
+    caminho += (caminho.includes('?') ? '&' : '?') + 'select=' + COLUNAS_CONTATO;
+  }
   if (sessao && Date.now() > sessao.expires_at - 60000) await renovar().catch(() => {});
   const fazer = () => fetch(CONFIG.SUPABASE_URL + '/rest/v1/' + caminho, {
     method: metodo,
@@ -610,6 +630,16 @@ async function api(metodo, caminho, corpo, extras = {}) {
   return dados;
 }
 const rpc = (fn, args) => api('POST', 'rpc/' + fn, args || {});
+// LGPD: a equipe não lê renda, orçamento, entrada, FGTS e forma de pagamento direto da
+// tabela. Quem pode ver (Gestão, responsável e Contrato) busca por ver_dados_financeiros.
+const CAMPOS_FINANCEIROS = ['renda_mensal', 'orcamento', 'valor_entrada', 'possui_fgts', 'forma_pagamento'];
+const COLUNAS_CONTATO = ['id', 'nome', 'tratamento', 'telefone', 'email', 'interesse', 'origem', 'etapa', 'situacao',
+  'responsavel_id', 'setor_id', 'arquivado_em', 'arquivado_por', 'data_em_contato', 'data_apresentacao_imovel', 'data_proposta',
+  'data_visita_agendada', 'data_ficha_cadastral', 'data_fechamento', 'data_perdido', 'data_chaves_entregues', 'criado_em',
+  'atualizado_em', 'cargo', 'proxima_acao', 'proxima_acao_em', 'valor_negocio', 'whatsapp', 'cidade', 'estado_civil',
+  'tipo_imovel', 'bairros', 'preco_min', 'preco_max', 'quartos', 'prazo', 'campanha', 'etiquetas', 'observacoes',
+  'ultimo_contato_em', 'whatsapp_consentimento_em', 'whatsapp_consentimento_origem', 'whatsapp_bloqueado_em',
+  'whatsapp_ultima_msg_cliente_em', 'finalidade_id', 'restrito_em', 'restrito_motivo', 'anonimizado_em'].join(',');
 const q = encodeURIComponent;
 
 /* ------------------------------------------------------------------ */
@@ -901,18 +931,19 @@ async function iniciarApp() {
   montarTopo();
   // Endereços diretos: #painel abre o Painel do mês; #card=<id> abre um card.
   const destino = location.hash.slice(1);
-  irPara(['painel', 'imoveis', 'modelos', 'conversas', 'tarefas', 'calendario', 'metas', 'equipe', 'arquivados'].includes(destino) ? destino : 'funil');
+  irPara(['painel', 'imoveis', 'modelos', 'conversas', 'tarefas', 'calendario', 'metas', 'equipe', 'arquivados', 'privacidade', 'anuncios'].includes(destino) ? destino : 'funil');
   const m = /^card=([0-9a-f-]{36})$/.exec(destino);
   if (m) abrirCard(m[1]);
   vigiarUso();
   atualizarBotaoDisponivel();
   vigiarAvisos();
+  if (ehGestao()) setTimeout(() => limparArquivosEsquecidos().catch(() => {}), 3000);
   if (!novidadesJaVistas()) setTimeout(abrirNovidades, 700);
 }
 
 function montarTopo() {
   const lista = [['funil', 'Funil'], ['imoveis', 'Imóveis'], ['conversas', 'Conversas'], ['tarefas', 'Tarefas'], ['calendario', 'Calendário'], ['metas', 'Metas']];
-  if (ehGestao()) lista.push(['painel', 'Painel do mês'], ['equipe', 'Equipe'], ['modelos', 'Modelos'], ['anuncios', 'Anúncios'], ['arquivados', 'Arquivados']);
+  if (ehGestao()) lista.push(['painel', 'Painel do mês'], ['equipe', 'Equipe'], ['modelos', 'Modelos'], ['anuncios', 'Anúncios'], ['privacidade', 'Privacidade'], ['arquivados', 'Arquivados']);
   const abas = lista.map(([id, nome]) => el('button', { class: 'aba', 'data-aba': id, text: nome, onclick: () => irPara(id) }));
   const busca = el('input', { type: 'search', placeholder: 'Buscar nome, e-mail, telefone ou cargo', 'aria-label': 'Buscar contatos' });
   const resultados = el('div', { class: 'resultados oculto' });
@@ -943,7 +974,7 @@ function irPara(aba) {
   estado.aba = aba;
   document.querySelectorAll('.aba').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === aba));
   const telas = { funil: mostrarFunil, imoveis: mostrarImoveis, conversas: mostrarConversas, tarefas: mostrarTarefas, calendario: mostrarCalendario, metas: mostrarMetas };
-  if (ehGestao()) Object.assign(telas, { painel: mostrarPainel, equipe: mostrarEquipe, modelos: mostrarModelos, anuncios: mostrarAnuncios, arquivados: mostrarArquivados });
+  if (ehGestao()) Object.assign(telas, { painel: mostrarPainel, equipe: mostrarEquipe, modelos: mostrarModelos, anuncios: mostrarAnuncios, privacidade: mostrarPrivacidade, arquivados: mostrarArquivados });
   (telas[aba] || mostrarFunil)();
 }
 
@@ -955,11 +986,17 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '1.8',
+  versao: '1.9',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
+    { desde: '1.9', titulo: 'Cliente com direitos (e o CRM sabe disso)', ir: null, destaque: '.card',
+      texto: 'No fim de cada card tem a seção Privacidade (LGPD): registre se o cliente autorizou receber ofertas por WhatsApp, e-mail ou ligação, e use "+ Pedido do titular" quando ele pedir para ver, corrigir ou apagar os dados. A Gestão é avisada e tem 15 dias para responder.' },
+    { desde: '1.9', titulo: 'Renda e orçamento a sete chaves', ir: null, destaque: '.card',
+      texto: 'O perfil financeiro agora aparece só para a Gestão, para quem é responsável pelo cliente e para o Contrato, e cada olhada fica registrada. Os outros veem um cadeado. Curiosidade não paga aluguel.' },
+    { desde: '1.9', titulo: 'Central de Privacidade', ir: 'privacidade', destaque: '#bloco-pedidos', gestao: true,
+      texto: 'Na aba Privacidade ficam os pedidos dos titulares com protocolo e prazo, a lista de cadastros com prazo de guarda vencido, a tabela de finalidades e bases legais e a limpeza dos arquivos esquecidos. Exportar, restringir e anonimizar ficam no card.' },
     { desde: '1.8', titulo: 'Cadeado novo na porta', ir: null, destaque: '#btn-seguranca',
       texto: 'Em "🔒 Segurança" você liga a verificação em 2 etapas (senha + código do celular), troca a senha e sai de todos os aparelhos de uma vez. Para a Gestão o código é obrigatório: quem descobrir a senha ainda fica do lado de fora, batendo palma no portão.' },
     { desde: '1.7', titulo: 'A Meta fica sabendo quem virou cliente', ir: 'anuncios', destaque: '#secao-conversoes', gestao: true,
@@ -1119,7 +1156,7 @@ function vigiarUso() {
 async function carregarContatos() {
   estado.contatos = await api('GET',
     'contatos?select=id,nome,interesse,origem,etapa,situacao,responsavel_id,proxima_acao,proxima_acao_em,valor_negocio,etiquetas,atualizado_em' +
-    '&arquivado_em=is.null&situacao=eq.ativo&order=atualizado_em.desc&limit=2000');
+    '&arquivado_em=is.null&anonimizado_em=is.null&restrito_em=is.null&situacao=eq.ativo&order=atualizado_em.desc&limit=2000');
 }
 
 async function mostrarFunil() {
@@ -1335,7 +1372,7 @@ async function abrirCard(id) {
   let c, visitas, propostas, historico, tarefas, atendimentos;
   try {
     [[c], tarefas, visitas, propostas, historico, atendimentos] = await Promise.all([
-      api('GET', 'contatos?select=*&id=eq.' + q(id)),
+      api('GET', 'contatos?select=' + COLUNAS_CONTATO + '&id=eq.' + q(id)),
       api('GET', 'tarefas?select=*&contato_id=eq.' + q(id) + '&order=criado_em.desc'),
       api('GET', 'visitas?select=*&contato_id=eq.' + q(id) + '&order=data_hora.desc'),
       api('GET', 'propostas?select=*&contato_id=eq.' + q(id) + '&order=criado_em.desc'),
@@ -1344,6 +1381,15 @@ async function abrirCard(id) {
     ]);
   } catch (e) { fecharModal(); aviso(mensagemErro(e), true); return; }
   if (!c) { fecharModal(); aviso('Contato não encontrado ou sem acesso.', true); return; }
+  // Perfil financeiro: só vem para quem pode ver (o banco decide e registra o acesso).
+  let financeiro = null, lgpd = null, autorizacoes = [];
+  try {
+    [financeiro, lgpd, autorizacoes] = await Promise.all([
+      rpc('ver_dados_financeiros', { p_contato: id }), rpc('lgpd_situacao', { p_contato: id }),
+      rpc('autorizacoes_contato', { p_contato: id })]);
+  } catch (_) { /* segue sem estas partes */ }
+  if (financeiro) Object.assign(c, financeiro);
+  const veFinanceiro = !!financeiro;
 
   const num = (id, valor, passo) => el('input', { id, type: 'number', min: 0, step: passo || '0.01', value: valor ?? '', inputmode: 'decimal' });
   const txt = (id, valor, extra) => el('input', Object.assign({ id, value: valor || '' }, extra || {}));
@@ -1390,9 +1436,10 @@ async function abrirCard(id) {
   const valores = () => ({
     nome: f.nome.value.trim(), tratamento: f.tratamento.value, telefone: texto(f.telefone), whatsapp: texto(f.whatsapp),
     email: texto(f.email), cargo: texto(f.cargo), cidade: texto(f.cidade), estado_civil: escolha(f.estado_civil),
-    renda_mensal: numero(f.renda_mensal), orcamento: numero(f.orcamento), valor_entrada: numero(f.valor_entrada),
-    possui_fgts: f.possui_fgts.value === 'sim' ? true : f.possui_fgts.value === 'nao' ? false : null,
-    forma_pagamento: escolha(f.forma_pagamento),
+    ...(veFinanceiro ? {
+      renda_mensal: numero(f.renda_mensal), orcamento: numero(f.orcamento), valor_entrada: numero(f.valor_entrada),
+      possui_fgts: f.possui_fgts.value === 'sim' ? true : f.possui_fgts.value === 'nao' ? false : null,
+      forma_pagamento: escolha(f.forma_pagamento) } : {}),
     interesse: f.interesse.value, tipo_imovel: escolha(f.tipo_imovel), bairros: texto(f.bairros),
     preco_min: numero(f.preco_min), preco_max: numero(f.preco_max), quartos: numero(f.quartos), prazo: escolha(f.prazo),
     campanha: texto(f.campanha),
@@ -1444,12 +1491,15 @@ async function abrirCard(id) {
       campo('E-mail', f.email), campo('Profissão', f.cargo), campo('Cidade', f.cidade), campo('Estado civil', f.estado_civil)),
     dica('Só o nome é obrigatório. Preencha o resto quando o cliente contar.'));
 
-  const secaoFinanceiro = el('div', { class: 'secao', id: 'secao-financeiro' },
+  const secaoFinanceiro = !veFinanceiro ? el('div', { class: 'secao', id: 'secao-financeiro' },
+    el('h4', { text: 'Perfil financeiro' }),
+    el('p', { class: 'quando', id: 'financeiro-restrito', text: '🔒 Restrito: só a Gestão, a pessoa responsável pelo cliente e o setor de Contrato veem renda e orçamento.' }))
+  : el('div', { class: 'secao', id: 'secao-financeiro' },
     el('h4', { text: 'Perfil financeiro' }),
     el('div', { class: 'grade' },
       campo('Renda mensal (R$)', f.renda_mensal), campo('Orçamento disponível (R$)', f.orcamento),
       campo('Valor para entrada (R$)', f.valor_entrada), campo('Possui FGTS?', f.possui_fgts), campo('Forma de pagamento pretendida', f.forma_pagamento)),
-    dica('Opcional. No histórico, mudanças aqui aparecem só como "alterado", sem o valor.'));
+    dica('Opcional: preencha só se o atendimento precisar (ex.: simulação de financiamento). Cada vez que alguém abre estes dados fica registrado.'));
 
   const secaoInteresse = el('div', { class: 'secao', id: 'secao-interesse' },
     el('h4', { text: 'Interesse imobiliário' }),
@@ -1522,7 +1572,8 @@ async function abrirCard(id) {
     formTarefa(c.id, () => abrirCard(c.id)));
 
   abrirModal(c.nome, [secaoDados, secaoFinanceiro, secaoInteresse, secaoComercial, el('div', { class: 'secao' }, el('h4', { text: 'Conversa' }), painelConversa(c)),
-    secaoImoveis, secaoAtendimentos, secaoTarefas, secaoVisitas, secaoPropostas, secaoFichaCad, secaoTransferir(c), secaoDatas, secaoHist, secaoArquivar(c)],
+    secaoImoveis, secaoAtendimentos, secaoTarefas, secaoVisitas, secaoPropostas, secaoFichaCad, secaoTransferir(c), secaoDatas,
+    secaoPrivacidade(c, lgpd, autorizacoes), secaoHist, secaoArquivar(c)],
     el('div', { class: 'rodape-modal' }, el('button', { class: 'btn claro', text: 'Fechar', onclick: fecharModal }), salvar));
 }
 
@@ -1535,6 +1586,10 @@ function textoHistorico(h) {
   if (h.tipo === 'ficha') return `${base}: ${(STATUS_FICHA[d.status] || d.status || '').toLowerCase()}${d.modelo && MODELOS_FICHA[d.modelo] ? ' (' + MODELOS_FICHA[d.modelo].nome + ')' : ''}`;
   if (h.tipo === 'criacao') return `${base} (${CANAIS[d.origem] || d.origem || ''})`;
   if (h.tipo === 'dados') return textoAlteracao(d.campos || {});
+  if (h.tipo === 'consentimento' && d.tipo) return (d.autorizou ? 'Autorizou ' : 'Não autoriza / revogou ') + (NOME_AUTORIZACAO[d.tipo] || d.tipo).toLowerCase() + (d.origem ? ' (' + (NOME_ORIGEM_AUT[d.origem] || d.origem) + ')' : '');
+  if (h.tipo === 'lgpd') return 'LGPD: ' + ({ solicitacao: 'pedido do titular ' + (d.protocolo || '') + ' (' + (NOME_PEDIDO[d.tipo] || d.tipo || '') + ')',
+    anonimizado: 'dados anonimizados', restringido: 'contato restrito (' + (d.motivo || '') + ')', liberado: 'restrição retirada',
+    finalidade: 'finalidade mudou para ' + (d.para || '') }[d.acao] || d.acao);
   if (h.tipo === 'consentimento') return d.bloqueado ? 'WhatsApp: cliente pediu para não receber mensagens comerciais' : d.autorizou ? 'WhatsApp: cliente autorizou receber mensagens' : 'WhatsApp: autorização retirada';
   if (h.tipo === 'captacao') return `${base} (${PLATAFORMAS_META[d.plataforma] || 'Meta'}${d.organico ? ', orgânico' : ''}): ${d.formulario || '?'}`
     + (d.campanha ? ` · Campanha: ${d.campanha}` : '') + (d.anuncio ? ` · Anúncio: ${d.anuncio}` : '')
@@ -1957,7 +2012,7 @@ async function mostrarConversas(selecionado) {
     painel.classList.add('aberta');
     painel.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
     try {
-      const [c] = await api('GET', 'contatos?select=*&id=eq.' + q(item.contato_id));
+      const [c] = await api('GET', 'contatos?select=' + COLUNAS_CONTATO + '&id=eq.' + q(item.contato_id));
       painel.replaceChildren(
         el('div', { class: 'conversa-topo' },
           el('button', { class: 'btn pequeno claro voltar', text: '‹ Voltar', onclick: () => painel.classList.remove('aberta') }),
@@ -2234,7 +2289,7 @@ async function mostrarCalendario() {
 /* ------------------------------------------------------------------ */
 async function exportar() {
   try {
-    const lista = await api('GET', 'contatos?select=nome,telefone,email,cargo,interesse,origem,etapa,situacao,responsavel_id,valor_negocio,criado_em&arquivado_em=is.null&order=nome.asc&limit=10000');
+    const lista = await api('GET', 'contatos?select=nome,telefone,email,cargo,interesse,origem,etapa,situacao,responsavel_id,valor_negocio,criado_em&arquivado_em=is.null&anonimizado_em=is.null&restrito_em=is.null&order=nome.asc&limit=10000');
     if (!lista.length) { aviso('Nada para exportar.'); return; }
     await rpc('registrar_exportacao', { p_quantidade: lista.length, p_filtro: estado.aba });
     // Evita que uma célula seja lida como fórmula no Excel (=, +, -, @).
@@ -2253,6 +2308,249 @@ async function exportar() {
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     aviso(lista.length + ' contatos exportados');
   } catch (e) { aviso(mensagemErro(e), true); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Privacidade (LGPD)                                                  */
+/* O banco decide quem pode o quê; aqui só mostramos e chamamos.       */
+/* ------------------------------------------------------------------ */
+const AUTORIZACOES = [['ofertas_whatsapp', 'Ofertas por WhatsApp'], ['ofertas_email', 'Ofertas por e-mail'],
+  ['ofertas_ligacao', 'Ofertas por ligação'], ['ofertas_sms', 'Ofertas por SMS']];
+const NOME_AUTORIZACAO = Object.fromEntries(AUTORIZACOES);
+const ORIGENS_AUT = [['verbal', 'Falou na conversa ou ligação'], ['whatsapp', 'Escreveu no WhatsApp'], ['formulario_site', 'Formulário do site'],
+  ['email', 'Por e-mail'], ['documento_assinado', 'Documento assinado'], ['anuncio_meta', 'Formulário de anúncio'], ['outro', 'Outro']];
+const NOME_ORIGEM_AUT = Object.fromEntries([...ORIGENS_AUT, ['solicitacao_titular', 'pedido LGPD']]);
+const PEDIDOS = [['acesso', 'Ver os dados que temos dele'], ['correcao', 'Corrigir dados'], ['exclusao', 'Apagar os dados'],
+  ['anonimizacao', 'Anonimizar'], ['portabilidade', 'Receber uma cópia (portabilidade)'], ['revogacao', 'Retirar autorização'],
+  ['confirmacao', 'Confirmar se temos dados dele'], ['compartilhamento', 'Saber com quem compartilhamos'], ['oposicao', 'Se opor a um uso'], ['outro', 'Outro']];
+const NOME_PEDIDO = Object.fromEntries(PEDIDOS);
+const CANAIS_PEDIDO = [['whatsapp', 'WhatsApp'], ['email', 'E-mail'], ['telefone', 'Telefone'], ['presencial', 'Presencial'], ['site', 'Site'], ['outro', 'Outro']];
+const STATUS_PEDIDO = { aberta: 'Aberto', em_andamento: 'Em andamento', aguardando_titular: 'Aguardando o titular', concluida: 'Concluído', negada: 'Negado' };
+const BASES_LEGAIS = { consentimento: 'Consentimento', obrigacao_legal: 'Obrigação legal', execucao_contrato: 'Contrato / pedido do cliente',
+  exercicio_direitos: 'Exercício de direitos', protecao_credito: 'Proteção do crédito', legitimo_interesse: 'Legítimo interesse' };
+
+function baixarArquivo(nome, conteudo, tipo) {
+  const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+  const a = el('a', { href: url, download: nome });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+async function exportarDadosTitular(contatoId, nome) {
+  try {
+    const dados = await rpc('dados_do_titular', { p_contato: contatoId });
+    const slug = (nome || 'cliente').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40);
+    const base = 'dados-titular-' + slug + '-' + new Date().toISOString().slice(0, 10);
+    baixarArquivo(base + '.json', JSON.stringify(dados, null, 2), 'application/json');
+    aviso('Arquivo gerado. Entregue ao titular por um canal seguro (e-mail dele ou em mãos).');
+  } catch (e) { aviso(mensagemErro(e), true); }
+}
+
+function abrirPedidoTitular(c, depois) {
+  const nome = el('input', { id: 'p-nome', maxlength: 160, value: c ? c.nome : '', required: true });
+  const contato = el('input', { id: 'p-contato', maxlength: 160, value: c ? (c.email || c.telefone || '') : '', placeholder: 'E-mail ou telefone para responder' });
+  const tipo = el('select', { id: 'p-tipo' }, opcoes(PEDIDOS, 'acesso'));
+  const canal = el('select', { id: 'p-canal' }, opcoes(CANAIS_PEDIDO, 'whatsapp'));
+  const desc = el('textarea', { id: 'p-desc', rows: 3, maxlength: 3000, placeholder: 'O que a pessoa pediu, com as palavras dela' });
+  const botao = el('button', { class: 'btn', type: 'submit', text: 'Registrar pedido' });
+  abrirModal('Pedido do titular (LGPD)', [el('form', {
+    class: 'secao',
+    onsubmit: async (ev) => {
+      ev.preventDefault(); botao.disabled = true;
+      try {
+        const prot = await rpc('abrir_solicitacao_titular', { p_contato: c ? c.id : null, p_nome: nome.value.trim(), p_contato_titular: contato.value.trim(),
+          p_tipo: tipo.value, p_canal: canal.value, p_descricao: desc.value.trim() });
+        fecharModal();
+        aviso('Pedido ' + prot + ' registrado. A Gestão foi avisada e tem até 15 dias para responder.');
+        if (depois) depois();
+      } catch (e) { aviso(mensagemErro(e), true); botao.disabled = false; }
+    },
+  },
+  el('p', { class: 'quando', text: 'Use quando o cliente pedir para ver, corrigir, apagar ou levar os dados dele, ou retirar uma autorização. Não peça documento a mais do que o necessário para confirmar que é a própria pessoa.' }),
+  el('div', { class: 'grade' }, campo('Nome de quem pediu', nome, 'inteiro'), campo('Como responder', contato, 'inteiro'),
+    campo('O que a pessoa quer', tipo), campo('Por onde pediu', canal), campo('Detalhes', desc, 'inteiro')),
+  el('div', { class: 'form-linha' }, botao))]);
+  nome.focus();
+}
+
+function secaoPrivacidade(c, lgpd, autorizacoes) {
+  const atual = Object.fromEntries((autorizacoes || []).map((a) => [a.tipo, a]));
+  const linhas = AUTORIZACOES.map(([tipo, nome]) => {
+    const a = atual[tipo];
+    const situacao = !a ? 'Não perguntado' : a.autorizado ? 'Autorizou' : 'Não autoriza';
+    const origem = el('select', { 'aria-label': 'Como o cliente informou' }, opcoes(ORIGENS_AUT, 'verbal'));
+    const prova = el('input', { maxlength: 500, placeholder: 'Prova (ex.: print de 14/12)', 'aria-label': 'Prova' });
+    const registrar = (autorizado) => async () => {
+      try {
+        await rpc('registrar_autorizacao', { p_contato: c.id, p_tipo: tipo, p_autorizado: autorizado, p_origem: origem.value, p_evidencia: prova.value.trim() || null });
+        aviso(autorizado ? 'Autorização registrada' : 'Revogação registrada'); abrirCard(c.id);
+      } catch (e) { aviso(mensagemErro(e), true); }
+    };
+    return el('div', { class: 'aut-linha', 'data-tipo': tipo },
+      el('div', { class: 'aut-topo' }, el('strong', { text: nome }),
+        el('span', { class: 'aut-situacao ' + (a ? (a.autorizado ? 'ok' : 'nao') : ''), text: situacao + (a ? ' · ' + fmtData(a.registrado_em) : '') })),
+      el('div', { class: 'aut-form' }, origem, prova,
+        el('button', { class: 'btn pequeno claro', type: 'button', text: 'Autorizou', onclick: registrar(true) }),
+        el('button', { class: 'btn pequeno perigo', type: 'button', text: 'Não autoriza', onclick: registrar(false) })));
+  });
+  const blocoFinalidade = lgpd ? el('div', { class: 'lgpd-resumo' },
+    el('div', {}, el('span', { class: 'quando', text: 'Finalidade' }), el('strong', { id: 'lgpd-finalidade', text: lgpd.finalidade })),
+    el('div', {}, el('span', { class: 'quando', text: 'Base legal' }), el('strong', { text: BASES_LEGAIS[lgpd.base_legal] || lgpd.base_legal })),
+    el('div', {}, el('span', { class: 'quando', text: 'Guardar até' }), el('strong', { id: 'lgpd-guardar-ate',
+      text: fmtData(lgpd.guardar_ate) + (lgpd.guarda_obrigatoria_ate ? ' (obrigatório por lei/contrato)' : ' (sem novo contato)') }))) : null;
+  const gestao = !ehGestao() ? null : el('div', { class: 'form-linha lgpd-acoes' },
+    el('button', { class: 'btn pequeno claro', type: 'button', id: 'btn-exportar-titular', text: 'Exportar dados do titular',
+      onclick: () => exportarDadosTitular(c.id, c.nome) }),
+    c.restrito_em
+      ? el('button', { class: 'btn pequeno claro', type: 'button', text: 'Retirar restrição', onclick: async () => {
+        try { await rpc('liberar_contato', { p_contato: c.id }); aviso('Restrição retirada'); abrirCard(c.id); } catch (e) { aviso(mensagemErro(e), true); } } })
+      : el('button', { class: 'btn pequeno claro', type: 'button', id: 'btn-restringir', text: 'Restringir', onclick: () => confirmarLgpd(c, 'restringir') }),
+    el('button', { class: 'btn pequeno perigo', type: 'button', id: 'btn-anonimizar', text: 'Anonimizar', onclick: () => confirmarLgpd(c, 'anonimizar') }));
+  return el('div', { class: 'secao', id: 'secao-privacidade' },
+    el('div', { class: 'titulo-secao' }, el('h4', { text: 'Privacidade (LGPD)' }),
+      el('button', { class: 'btn pequeno', type: 'button', id: 'btn-pedido-titular', text: '+ Pedido do titular', onclick: () => abrirPedidoTitular(c) })),
+    c.restrito_em ? el('p', { class: 'aviso erro', text: 'Contato restrito: ' + (c.restrito_motivo || '') + '. Só a Gestão vê; nada de ofertas.' }) : null,
+    blocoFinalidade,
+    el('p', { class: 'quando', text: 'Atender o pedido do cliente não precisa de autorização. Ofertas e novidades, sim: registre aqui o que ele disse.' }),
+    el('div', { id: 'tabela-autorizacoes' }, linhas),
+    gestao);
+}
+
+function confirmarLgpd(c, acao) {
+  const motivo = el('input', { id: 'lgpd-motivo', maxlength: 200, placeholder: 'Ex.: pedido LGPD-2026-0001', required: true });
+  const certeza = el('input', { type: 'checkbox', id: 'lgpd-certeza' });
+  const texto = acao === 'anonimizar'
+    ? 'Apaga nome, telefone, e-mail, conversas, documentos e o histórico com dados dele. Ficam só números do negócio (etapa, datas, valor), sem identificar ninguém. Não dá para desfazer.'
+    : 'Para pedidos de exclusão quando a lei ou o contrato obrigam a guardar: o contato some para a equipe, ofertas ficam bloqueadas e preferências e observações são apagadas. A Gestão pode retirar a restrição.';
+  abrirModal((acao === 'anonimizar' ? 'Anonimizar ' : 'Restringir ') + c.nome, [el('div', { class: 'secao' },
+    el('p', { text: texto }),
+    campo('Motivo', motivo, 'inteiro'),
+    el('label', { class: 'marcar' }, certeza, acao === 'anonimizar' ? ' Entendo que não dá para desfazer' : ' Confirmo'),
+    el('div', { class: 'form-linha' }, el('button', {
+      class: 'btn perigo', type: 'button', id: 'btn-confirmar-lgpd', text: acao === 'anonimizar' ? 'Anonimizar agora' : 'Restringir agora',
+      onclick: async (ev) => {
+        if (!motivo.value.trim()) { aviso('Informe o motivo.', true); return; }
+        if (!certeza.checked) { aviso('Marque a confirmação.', true); return; }
+        ev.target.disabled = true;
+        try {
+          if (acao === 'anonimizar') { await rpc('anonimizar_contato', { p_contato: c.id, p_motivo: motivo.value.trim() }); limparArquivosEsquecidos().catch(() => {}); }
+          else await rpc('restringir_contato', { p_contato: c.id, p_motivo: motivo.value.trim() });
+          aviso(acao === 'anonimizar' ? 'Dados anonimizados' : 'Contato restrito'); fecharModal();
+          if (estado.aba === 'funil') mostrarFunil(); else if (estado.aba === 'privacidade') mostrarPrivacidade();
+        } catch (e) { aviso(mensagemErro(e), true); ev.target.disabled = false; }
+      },
+    })))]);
+}
+
+// Documentos de contatos apagados ou anonimizados: a Gestão apaga da pasta.
+async function limparArquivosEsquecidos() {
+  const lista = await rpc('arquivos_orfaos');
+  let apagados = 0;
+  for (const caminho of lista || []) {
+    try { await storage('DELETE', 'object/arquivos/' + caminho.split('/').map(q).join('/')); apagados++; } catch (_) { /* tenta na próxima */ }
+  }
+  return apagados;
+}
+
+function abrirRespostaPedido(p, depois) {
+  const status = el('select', { id: 'r-status' }, opcoes(Object.entries(STATUS_PEDIDO), p.status));
+  const ident = el('input', { type: 'checkbox', id: 'r-ident' }); ident.checked = p.identidade_verificada;
+  const como = el('input', { id: 'r-como', maxlength: 300, value: p.verificacao_como || '', placeholder: 'Ex.: conferiu o telefone cadastrado e a data da visita' });
+  const resposta = el('textarea', { id: 'r-resposta', rows: 3, maxlength: 3000 }); resposta.value = p.resposta || '';
+  const negativa = el('textarea', { id: 'r-negativa', rows: 2, maxlength: 1000, placeholder: 'Só se negar ou atender em parte. Ex.: contrato de locação: guarda obrigatória até 12/2031.' });
+  negativa.value = p.motivo_negativa || '';
+  const atrasado = !['concluida', 'negada'].includes(p.status) && p.prazo_em < new Date().toISOString().slice(0, 10);
+  abrirModal('Pedido ' + p.protocolo, [el('div', { class: 'secao' },
+    el('p', {}, el('strong', { text: p.titular_nome }), ' · ' + (NOME_PEDIDO[p.tipo] || p.tipo) + ' · por ' + (p.canal || '') + (p.titular_contato ? ' · ' + p.titular_contato : '')),
+    p.descricao ? el('p', { class: 'quando', text: p.descricao }) : null,
+    el('p', { class: atrasado ? 'aviso erro' : 'quando', text: 'Recebido em ' + fmtData(p.recebida_em) + ' · responder até ' + fmtData(p.prazo_em + 'T12:00:00') + (atrasado ? ' (ATRASADO)' : '') }),
+    p.contato_id ? el('div', { class: 'form-linha' },
+      el('button', { class: 'btn pequeno claro', type: 'button', text: 'Abrir o card', onclick: () => abrirCard(p.contato_id) }),
+      el('button', { class: 'btn pequeno claro', type: 'button', text: 'Exportar dados do titular', onclick: () => exportarDadosTitular(p.contato_id, p.titular_nome) })) : el('p', { class: 'quando', text: 'Sem card ligado (contato não encontrado ou já apagado).' }),
+    el('div', { class: 'grade' }, campo('Situação', status),
+      el('label', { class: 'marcar' }, ident, ' Identidade do titular confirmada'), campo('Como confirmou', como, 'inteiro'),
+      campo('Resposta enviada ao titular', resposta, 'inteiro'), campo('Motivo de negar ou atender em parte', negativa, 'inteiro')),
+    el('div', { class: 'form-linha' }, el('button', {
+      class: 'btn', type: 'button', id: 'btn-salvar-pedido', text: 'Salvar',
+      onclick: async (ev) => {
+        ev.target.disabled = true;
+        try {
+          await rpc('atualizar_solicitacao_titular', { p_id: p.id, p_status: status.value, p_resposta: resposta.value, p_motivo_negativa: negativa.value,
+            p_identidade_verificada: ident.checked, p_verificacao_como: como.value, p_contato: null });
+          aviso('Pedido atualizado'); fecharModal(); if (depois) depois();
+        } catch (e) { aviso(mensagemErro(e), true); ev.target.disabled = false; }
+      },
+    })))]);
+}
+
+async function mostrarPrivacidade() {
+  const main = $('conteudo');
+  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  let pedidos, vencidos, finalidades, orfaos;
+  try {
+    [pedidos, vencidos, finalidades, orfaos] = await Promise.all([
+      api('GET', 'solicitacoes_titular?select=*&order=recebida_em.desc&limit=500'),
+      rpc('lgpd_vencidos'),
+      api('GET', 'lgpd_finalidades?select=*&order=ordem.asc'),
+      rpc('arquivos_orfaos')]);
+  } catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  const hoje = new Date().toISOString().slice(0, 10);
+  const abertos = pedidos.filter((p) => !['concluida', 'negada'].includes(p.status));
+  const atrasados = abertos.filter((p) => p.prazo_em < hoje);
+  const linhaPedido = (p) => el('tr', { class: !['concluida', 'negada'].includes(p.status) && p.prazo_em < hoje ? 'atrasado' : '' },
+    el('td', {}, el('a', { href: '#', text: p.protocolo, onclick: (e) => { e.preventDefault(); abrirRespostaPedido(p, mostrarPrivacidade); } })),
+    el('td', { text: p.titular_nome }), el('td', { text: NOME_PEDIDO[p.tipo] || p.tipo }),
+    el('td', { text: fmtData(p.recebida_em) }), el('td', { text: fmtData(p.prazo_em + 'T12:00:00') }),
+    el('td', { text: STATUS_PEDIDO[p.status] || p.status }), el('td', { text: nomeEquipe(p.aberta_por) }));
+  const linhaVencido = (v) => el('tr', {},
+    el('td', {}, el('a', { href: '#', text: v.nome, onclick: (e) => { e.preventDefault(); abrirCard(v.contato_id); } })),
+    el('td', { text: v.motivo }), el('td', { text: fmtData(v.venceu_em + 'T12:00:00') }),
+    el('td', {}, el('button', { class: 'btn pequeno perigo', type: 'button', text: 'Anonimizar', onclick: () => confirmarLgpd({ id: v.contato_id, nome: v.nome }, 'anonimizar') })));
+  const linhaFinalidade = (f) => {
+    const prazo = el('input', { type: 'number', min: 1, max: 240, value: f.prazo_meses, class: 'campo-curto', 'aria-label': 'Prazo em meses' });
+    const base = el('select', { 'aria-label': 'Base legal' }, opcoes(Object.entries(BASES_LEGAIS), f.base_legal));
+    const salvar = async () => {
+      try { await api('PATCH', 'lgpd_finalidades?id=eq.' + q(f.id), { prazo_meses: Number(prazo.value), base_legal: base.value }); aviso('Salvo'); }
+      catch (e) { aviso(mensagemErro(e), true); }
+    };
+    prazo.addEventListener('change', salvar); base.addEventListener('change', salvar);
+    return el('tr', { 'data-finalidade': f.id },
+      el('td', {}, el('strong', { text: f.nome }), el('div', { class: 'quando', text: f.descricao })),
+      el('td', {}, base, el('div', { class: 'quando', text: f.fundamento })),
+      el('td', { class: 'quando', text: f.dados_necessarios }),
+      el('td', {}, prazo, ' meses', el('div', { class: 'quando', text: { ultima_atividade: 'desde a última atividade', entrega_chaves: 'desde a entrega das chaves', decisao_ficha: 'desde a decisão da ficha', envio: 'desde o registro' }[f.conta_a_partir] + (f.guarda_obrigatoria ? ' · guarda obrigatória' : '') })),
+      el('td', { class: 'quando', text: f.revisao_juridica || '' }));
+  };
+  main.replaceChildren(
+    el('div', { class: 'barra' }, el('h2', { text: 'Privacidade (LGPD)' }),
+      el('div', { class: 'direita' }, el('button', { class: 'btn', id: 'btn-novo-pedido', type: 'button', text: '+ Pedido do titular', onclick: () => abrirPedidoTitular(null, mostrarPrivacidade) }))),
+    el('div', { class: 'kpis' },
+      el('div', { class: 'kpi' }, el('div', { class: 'rotulo', text: 'Pedidos em aberto' }), el('div', { class: 'valor', text: String(abertos.length) })),
+      el('div', { class: 'kpi' + (atrasados.length ? ' alerta' : '') }, el('div', { class: 'rotulo', text: 'Atrasados (mais de 15 dias)' }), el('div', { class: 'valor', text: String(atrasados.length) })),
+      el('div', { class: 'kpi' }, el('div', { class: 'rotulo', text: 'Cadastros com prazo vencido' }), el('div', { class: 'valor', text: String(vencidos.length) })),
+      el('div', { class: 'kpi' }, el('div', { class: 'rotulo', text: 'Arquivos esquecidos' }), el('div', { class: 'valor', id: 'qtd-orfaos', text: String((orfaos || []).length) }))),
+    el('div', { class: 'meta-bloco', id: 'bloco-pedidos' }, el('h3', { text: 'Pedidos dos titulares' }),
+      pedidos.length ? el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-pedidos' },
+        el('thead', {}, el('tr', {}, ['Protocolo', 'Titular', 'Pedido', 'Recebido', 'Prazo', 'Situação', 'Registrado por'].map((t) => el('th', { text: t })))),
+        el('tbody', {}, pedidos.map(linhaPedido))))
+        : el('div', { class: 'vazio', text: 'Nenhum pedido registrado.' })),
+    el('div', { class: 'meta-bloco', id: 'bloco-vencidos' }, el('h3', { text: 'Prazo de guarda vencido' }),
+      el('p', { class: 'quando', text: 'Cadastros que passaram do prazo da tabela abaixo. Nada some sozinho: confira e anonimize.' }),
+      vencidos.length ? el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-vencidos' },
+        el('thead', {}, el('tr', {}, ['Contato', 'Motivo', 'Venceu em', ''].map((t) => el('th', { text: t })))),
+        el('tbody', {}, vencidos.map(linhaVencido))))
+        : el('div', { class: 'vazio', text: 'Nenhum cadastro vencido.' })),
+    el('div', { class: 'meta-bloco', id: 'bloco-finalidades' }, el('h3', { text: 'Finalidades, bases legais e prazos' }),
+      el('p', { class: 'quando', text: 'Para que serve cada dado, com qual fundamento e por quanto tempo fica guardado. Mudanças ficam registradas. Revise com o advogado (última coluna).' }),
+      el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-finalidades' },
+        el('thead', {}, el('tr', {}, ['Finalidade', 'Base legal', 'Dados necessários', 'Prazo', 'Revisão jurídica'].map((t) => el('th', { text: t })))),
+        el('tbody', {}, finalidades.map(linhaFinalidade))))),
+    el('div', { class: 'meta-bloco' }, el('h3', { text: 'Arquivos esquecidos na pasta' }),
+      el('p', { class: 'quando', text: 'Documentos de contatos que já foram apagados ou anonimizados. O CRM limpa sozinho quando a Gestão entra; este botão faz na hora.' }),
+      el('button', { class: 'btn claro', type: 'button', id: 'btn-limpar-orfaos', text: 'Apagar agora', onclick: async (ev) => {
+        ev.target.disabled = true;
+        try { const n = await limparArquivosEsquecidos(); aviso(n + ' arquivo(s) apagado(s)'); mostrarPrivacidade(); } catch (e) { aviso(mensagemErro(e), true); ev.target.disabled = false; }
+      } })));
 }
 
 /* ------------------------------------------------------------------ */
@@ -2373,6 +2671,7 @@ async function enviarDocumento(contatoId, arquivo) {
 async function abrirDocumento(caminho, balde = 'arquivos') {
   const janela = window.open('', '_blank');
   try {
+    if (balde === 'arquivos') await rpc('registrar_acesso_documento', { p_caminho: caminho });  // LGPD: fica registrado quem abriu
     const r = await storage('POST', 'object/sign/' + balde + '/' + caminho.split('/').map(q).join('/'), JSON.stringify({ expiresIn: 300 }));
     const url = CONFIG.SUPABASE_URL + '/storage/v1' + (r.signedURL || r.signedUrl);
     if (janela) { janela.opener = null; janela.location = url; } else window.location.assign(url);
@@ -3178,7 +3477,7 @@ async function abrirWhatsApp(contatoId, depois) {
   let c, modelos, ligacoes, visitas, propostas, imoveis = [];
   try {
     [[c], modelos, ligacoes, visitas, propostas] = await Promise.all([
-      api('GET', 'contatos?select=*&id=eq.' + q(contatoId)),
+      api('GET', 'contatos?select=' + COLUNAS_CONTATO + '&id=eq.' + q(contatoId)),
       api('GET', 'modelos_mensagem?select=*&ativo=eq.true&order=categoria.asc,ordem.asc,nome.asc'),
       api('GET', 'contato_imoveis?select=imovel_id&contato_id=eq.' + q(contatoId)),
       api('GET', 'visitas?select=*&contato_id=eq.' + q(contatoId) + '&status=eq.agendada&order=data_hora.asc'),
