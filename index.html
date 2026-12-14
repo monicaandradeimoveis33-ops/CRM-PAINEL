@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QO0aLISrCGdY6xZBp7YXerAgyj27cdXFXXep6XsREoc='; style-src 'sha256-teVuwrSseMD//mQKBQHbd4wN0mo75d7NnlHGkSl0YTY='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fzB+6Ulg11LNe855+c5ZNZtiaIag4OOy457rYtjdj/Y='; style-src 'sha256-9rfHngvKqypnyqyK7vSa0D2IGPC01lmYEJLbTOuNj5Y='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -623,6 +623,9 @@ label.check input { width: 18px; height: 18px; }
   .bloco .tabela-rolagem { margin: 0 -16px -16px; }
   .barra .direita .entrada { flex: 1; }
 }
+
+/* Auditoria: o tour de novidades não cobre o card aberto (o botão Salvar fica livre). */
+body.com-modal .tour { display: none; }
 </style>
 </head>
 <body>
@@ -864,6 +867,23 @@ async function api(metodo, caminho, corpo, extras = {}) {
   return dados;
 }
 const rpc = (fn, args) => api('POST', 'rpc/' + fn, args || {});
+
+// O Supabase devolve no máximo 1.000 linhas por pedido (mesmo pedindo mais), sem avisar.
+// Listas e contas que podem passar disso buscam em páginas de 1.000 até o fim.
+// A ordem ganha a chave da tabela no fim para nenhuma linha pular ou repetir entre as páginas.
+const PAGINA = 1000;
+async function apiTodos(caminho, { maximo = 50000, chave = 'id' } = {}) {
+  let base = caminho.replace(/&limit=\d+/g, '');
+  base = /[?&]order=/.test(base) ? base.replace(/([?&]order=[^&]*)/, '$1,' + chave + '.asc') : base + '&order=' + chave + '.asc';
+  const todos = [];
+  for (let desde = 0; desde < maximo; desde += PAGINA) {
+    const pagina = await api('GET', base + '&limit=' + Math.min(PAGINA, maximo - desde) + '&offset=' + desde);
+    todos.push(...pagina);
+    if (pagina.length < PAGINA) return todos;
+  }
+  todos.cortado = true;
+  return todos;
+}
 
 // Monitoramento: quando o painel fica sem conexão com o Supabase (ou ele responde com erro 5xx),
 // a conta fica guardada neste navegador e vai para a aba Monitoramento assim que a conexão volta.
@@ -1266,7 +1286,7 @@ function vazioGrande(nomeIcone, texto, acao) {
 }
 function carregandoTela() { return el('div', { class: 'carregando', role: 'status', text: 'Carregando…' }); }
 /* Confirmação bonita (no lugar do "clique de novo"): devolve true/false. */
-function confirmar({ titulo, texto, botao = 'Confirmar', perigo = false }) {
+function confirmar({ titulo, texto, botao = 'Confirmar', perigo = false, extra = null }) {
   return new Promise((resolver) => {
     const fechar = (v) => { fundo.remove(); document.removeEventListener('keydown', tecla, true); resolver(v); };
     const tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); fechar(false); } };
@@ -1275,7 +1295,8 @@ function confirmar({ titulo, texto, botao = 'Confirmar', perigo = false }) {
       el('div', { class: 'dialogo' + (perigo ? ' perigo' : ''), role: 'alertdialog', 'aria-modal': 'true', 'aria-label': titulo },
         el('div', { class: 'ico-dialogo' }, icone(perigo ? 'alerta' : 'check')),
         el('h3', { text: titulo }), texto ? el('p', { text: texto }) : null,
-        el('div', { class: 'botoes' }, el('button', { class: 'btn claro', type: 'button', text: 'Cancelar', onclick: () => fechar(false) }), ok)));
+        el('div', { class: 'botoes' }, el('button', { class: 'btn claro', type: 'button', text: 'Cancelar', onclick: () => fechar(false) }),
+          extra ? el('button', { class: 'btn claro', type: 'button', id: 'btn-extra', text: extra, onclick: () => fechar('extra') }) : null, ok)));
     document.addEventListener('keydown', tecla, true);
     document.body.append(fundo);
     ok.focus();
@@ -1368,13 +1389,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '3.0',
+  versao: '3.1',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
     { desde: '3.0', titulo: 'Casa nova, mesmo endereço', ir: 'dashboard', destaque: '#lateral',
       texto: 'O CRM ganhou roupa nova: tudo agora fica no menu da esquerda (no celular, no botão ☰ lá em cima). Nada sumiu, só ficou mais arrumado. Pode explorar sem medo, nenhum botão aqui morde.' },
+    { desde: '3.1', titulo: 'Cliente repetido? Não aqui', ir: 'clientes', destaque: '#filtros-clientes',
+      texto: 'Ao criar um contato à mão, o CRM confere se o telefone ou o e-mail já existem e oferece abrir o cadastro que já está lá. Também deixou de gravar duas vezes quando alguém clica duas vezes com a internet lenta, e venda com chaves entregues sem valor agora avisa antes de contar R$ 0.' },
     { desde: '3.0', titulo: 'Seu dia num olhar', ir: 'dashboard', destaque: '#dash-kpis',
       texto: 'O Dashboard é a nova página inicial: tarefas de hoje, próximas ações dos seus clientes e a agenda da semana. Clique num número para ir direto ao assunto.' },
     { desde: '3.0', titulo: 'Clientes em lista', ir: 'clientes', destaque: '#filtros-clientes',
@@ -1392,7 +1415,7 @@ const NOVIDADES = {
     { desde: '2.1', titulo: 'Tentou, falhou, tentou de novo', ir: 'monitoramento', destaque: '#tabela-monitor', gestao: true,
       texto: 'Erro passageiro o CRM tenta resolver sozinho (5 minutos, 10, 20...), sem criar lead repetido. Se mesmo assim não der, use "Reprocessar" na linha. "Ignorar" é para alarme falso; ele só volta se acontecer de novo. Senha, token, telefone e e-mail nunca aparecem aqui: o CRM tapa tudo com asteriscos.' },
     { desde: '2.0', titulo: 'Seguro morreu de velho (e backup também)', ir: 'configuracoes', destaque: '#secao-backups', gestao: true,
-      texto: 'No fim da tela Equipe está a seção Backups: o banco é copiado todo dia, os documentos e fotos todo domingo, e toda segunda o CRM testa se a cópia volta de verdade, num ambiente separado. Se algo falhar, o sino avisa. É o tipo de coisa que a gente torce para nunca precisar.' },
+      texto: 'Em Configurações está a seção Backups: o banco é copiado todo dia, os documentos e fotos todo domingo, e toda segunda o CRM testa se a cópia volta de verdade, num ambiente separado. Se algo falhar, o sino avisa. É o tipo de coisa que a gente torce para nunca precisar.' },
     { desde: '1.9', titulo: 'Cliente com direitos (e o CRM sabe disso)', ir: null, destaque: '.card',
       texto: 'No fim de cada card tem a seção Privacidade (LGPD): registre se o cliente autorizou receber ofertas por WhatsApp, e-mail ou ligação, e use "+ Pedido do titular" quando ele pedir para ver, corrigir ou apagar os dados. A Gestão é avisada e tem 15 dias para responder.' },
     { desde: '1.9', titulo: 'Renda e orçamento a sete chaves', ir: null, destaque: '.card',
@@ -1556,9 +1579,10 @@ function vigiarUso() {
 /* Funil                                                               */
 /* ------------------------------------------------------------------ */
 async function carregarContatos() {
-  estado.contatos = await api('GET',
+  // Até 3.000 cards (os mexidos mais recentemente); passando disso, a tela avisa e a busca/Clientes acham o resto.
+  estado.contatos = await apiTodos(
     'contatos?select=id,nome,interesse,origem,etapa,situacao,responsavel_id,proxima_acao,proxima_acao_em,valor_negocio,etiquetas,atualizado_em' +
-    '&arquivado_em=is.null&anonimizado_em=is.null&restrito_em=is.null&situacao=eq.ativo&order=atualizado_em.desc&limit=2000');
+    '&arquivado_em=is.null&anonimizado_em=is.null&restrito_em=is.null&situacao=eq.ativo&order=atualizado_em.desc', { maximo: 3000 });
 }
 
 async function mostrarFunil() {
@@ -1576,6 +1600,7 @@ async function mostrarFunil() {
   main.replaceChildren(
     el('div', { class: 'barra' },
       el('h2', { text: ehGestao() ? 'Funil da imobiliária' : 'Meu funil' }),
+      estado.contatos.cortado ? el('span', { class: 'etiqueta atencao', id: 'funil-cortado', text: 'mostrando os 3.000 cards mexidos mais recentemente; use a busca ou Clientes para os outros' }) : null,
       el('div', { class: 'direita' },
         el('button', { class: 'btn claro', type: 'button', onclick: mostrarFunil }, icone('atualizar'), el('span', { class: 'so-largo', text: 'Atualizar' })),
         el('button', { class: 'btn claro', type: 'button', onclick: exportar }, icone('baixar'), 'Exportar'),
@@ -1742,8 +1767,23 @@ function novoContato() {
     class: 'secao',
     onsubmit: async (ev) => {
       ev.preventDefault();
+      if (botao.disabled) return;
       botao.disabled = true;
       try {
+        // Evita cadastro repetido: telefone ou e-mail que já estão no CRM.
+        const tel = f.telefone.value.trim(), email = f.email.value.trim();
+        if (tel || email) {
+          const iguais = await rpc('contato_existente', { p_telefone: tel || null, p_email: email || null }).catch(() => []);
+          if (iguais.length) {
+            const meu = iguais.find((x) => x.visivel);
+            const quem = (x) => (x.responsavel ? ' (com ' + x.responsavel + ')' : ' (ainda sem responsável)');
+            const r = await confirmar(meu
+              ? { titulo: 'Este cliente já está no CRM', texto: meu.nome + quem(meu) + ' tem o mesmo telefone ou e-mail. Abra o cadastro dele em vez de criar outro.', botao: 'Abrir o cadastro existente', extra: 'Criar mesmo assim' }
+              : { titulo: 'Este telefone ou e-mail já está no CRM', texto: 'Já existe um cliente com estes dados' + quem(iguais[0]) + '. Para não duplicar, fale com a Gestão (ela pode transferir o contato para você).', botao: 'Criar mesmo assim' });
+            if (meu && r === true) { fecharModal(); abrirCard(meu.contato_id); return; }
+            if (r === false) { botao.disabled = false; return; }
+          }
+        }
         const [novo] = await api('POST', 'contatos', {
           nome: f.nome.value.trim(), telefone: f.telefone.value.trim() || null, email: f.email.value.trim() || null,
           cargo: f.cargo.value.trim() || null, interesse: f.interesse.value, tratamento: f.tratamento.value,
@@ -1782,11 +1822,13 @@ function abrirModal(titulo, secoes, rodape) {
       el('button', { class: 'fechar', 'aria-label': 'Fechar', text: '×', onclick: fecharModal })),
     secoes, rodape || null));
   document.body.append(fundo);
+  document.body.classList.add('com-modal');
   document.addEventListener('keydown', escFecha);
 }
 function escFecha(e) { if (e.key === 'Escape') fecharModal(); }
 function fecharModal() {
   $('modal')?.remove();
+  document.body.classList.remove('com-modal');
   document.removeEventListener('keydown', escFecha);
 }
 
@@ -1887,6 +1929,11 @@ async function abrirCard(id) {
       if (!igual) mudou[k] = val;
     }
     if (!Object.keys(mudou).length) { aviso('Nada mudou.'); return; }
+    // Venda sem valor entraria no faturamento como R$ 0 (o banco usa a proposta aceita, se houver).
+    if (mudou.situacao === 'chaves_entregues' && v.valor_negocio === null && !propostas.some((p) => p.status === 'aceita')) {
+      const seguir = await confirmar({ titulo: 'Venda sem valor', texto: 'Este cliente não tem "Valor do negócio" nem proposta aceita. A venda vai contar R$ 0 no faturamento e nas metas. Salvar mesmo assim?', botao: 'Salvar mesmo assim' });
+      if (!seguir) { f.valor_negocio.focus(); return; }
+    }
     salvar.disabled = true;
     try {
       const r = await salvarContato(c, mudou);
@@ -2060,34 +2107,43 @@ function formVisita(contatoId) {
   const tipo = el('select', { id: 'v-tipo' }, opcoes(TIPOS_VISITA, 'visita'));
   const quando = el('input', { type: 'datetime-local', id: 'v-quando', required: true });
   const onde = el('input', { id: 'v-onde', placeholder: 'Endereço ou local' });
+  const botao = el('button', { class: 'btn pequeno', type: 'submit', text: 'Agendar' });
   return el('form', {
     class: 'form-linha',
     onsubmit: async (ev) => {
       ev.preventDefault();
+      if (botao.disabled) return;
+      const dataHora = doCampoDataHora(quando.value);
+      if (!dataHora) { aviso('Escolha a data e a hora.', true); return; }
+      botao.disabled = true;
       try {
-        await api('POST', 'visitas', { contato_id: contatoId, tipo: tipo.value, data_hora: doCampoDataHora(quando.value), endereco: onde.value.trim() || null, acompanhante_id: estado.eu.id });
+        await api('POST', 'visitas', { contato_id: contatoId, tipo: tipo.value, data_hora: dataHora, endereco: onde.value.trim() || null, acompanhante_id: estado.eu.id });
         aviso(tipo.value === 'reuniao' ? 'Reunião agendada' : 'Visita agendada'); abrirCard(contatoId);
-      } catch (e) { aviso(mensagemErro(e), true); }
+      } catch (e) { aviso(mensagemErro(e), true); botao.disabled = false; }
     },
-  }, campo('Tipo', tipo), campo('Data e hora', quando), campo('Endereço', onde), el('button', { class: 'btn pequeno', type: 'submit', text: 'Agendar' }));
+  }, campo('Tipo', tipo), campo('Data e hora', quando), campo('Endereço', onde), botao);
 }
 async function mudarVisita(id, status, contatoId) {
   try { await api('PATCH', 'visitas?id=eq.' + q(id), { status }); aviso('Visita atualizada'); abrirCard(contatoId); }
   catch (e) { aviso(mensagemErro(e), true); }
 }
 function formProposta(contatoId) {
-  const valor = el('input', { type: 'number', min: 0, step: '0.01', id: 'p-valor', required: true });
+  const valor = el('input', { type: 'number', min: '0.01', step: '0.01', id: 'p-valor', required: true, inputmode: 'decimal' });
   const cond = el('input', { id: 'p-cond', placeholder: 'Ex.: entrada de 20%, financiamento' });
+  const botao = el('button', { class: 'btn pequeno', type: 'submit', text: 'Registrar' });
   return el('form', {
     class: 'form-linha',
     onsubmit: async (ev) => {
       ev.preventDefault();
+      if (botao.disabled) return;
+      if (!(Number(valor.value) > 0)) { aviso('Informe o valor da proposta.', true); return; }
+      botao.disabled = true;
       try {
         await api('POST', 'propostas', { contato_id: contatoId, valor: Number(valor.value), condicoes: cond.value.trim() || null, criado_por: estado.eu.id });
         aviso('Proposta registrada'); abrirCard(contatoId);
-      } catch (e) { aviso(mensagemErro(e), true); }
+      } catch (e) { aviso(mensagemErro(e), true); botao.disabled = false; }
     },
-  }, campo('Valor (R$)', valor), campo('Condições', cond), el('button', { class: 'btn pequeno', type: 'submit', text: 'Registrar' }));
+  }, campo('Valor (R$)', valor), campo('Condições', cond), botao);
 }
 async function mudarProposta(id, status, contatoId) {
   try { await api('PATCH', 'propostas?id=eq.' + q(id), { status }); aviso('Proposta atualizada'); abrirCard(contatoId); }
@@ -2633,7 +2689,7 @@ async function mostrarDashboard() {
   let contatos, tarefas, visitas, monitor = null;
   try {
     [contatos, tarefas, visitas] = await Promise.all([
-      api('GET', 'contatos?select=id,nome,etapa,interesse,origem,responsavel_id,proxima_acao,proxima_acao_em,criado_em' +
+      apiTodos('contatos?select=id,nome,etapa,interesse,origem,responsavel_id,proxima_acao,proxima_acao_em,criado_em' +
         '&arquivado_em=is.null&anonimizado_em=is.null&situacao=eq.ativo&order=atualizado_em.desc&limit=3000'),
       api('GET', 'tarefas?select=id,titulo,prazo,contato_id&feita_em=is.null&responsavel_id=eq.' + q(estado.eu.id) + '&order=prazo.asc.nullslast&limit=300'),
       api('GET', 'visitas?select=id,contato_id,data_hora,tipo,status&status=eq.agendada&data_hora=gte.' + q(agora.toISOString()) + '&data_hora=lt.' + q(em7.toISOString()) + '&order=data_hora.asc&limit=200'),
@@ -2703,7 +2759,7 @@ async function mostrarClientes() {
   main.replaceChildren(carregandoTela());
   let lista;
   try {
-    lista = await api('GET', 'contatos?select=id,nome,telefone,email,etapa,interesse,origem,situacao,responsavel_id,proxima_acao,proxima_acao_em,criado_em,etiquetas,restrito_em' +
+    lista = await apiTodos('contatos?select=id,nome,telefone,email,etapa,interesse,origem,situacao,responsavel_id,proxima_acao,proxima_acao_em,criado_em,etiquetas,restrito_em' +
       '&arquivado_em=is.null&anonimizado_em=is.null&order=criado_em.desc&limit=5000');
   } catch (e) { main.replaceChildren(erroTela(e)); return; }
   const f = estado.filtroClientes || (estado.filtroClientes = { texto: '', etapa: '', interesse: '', situacao: 'ativo', resp: '', pagina: 0 });
@@ -2763,7 +2819,7 @@ async function mostrarPropostas(filtro) {
   let props, nomes;
   try {
     [props, nomes] = await Promise.all([
-      api('GET', 'propostas?select=id,contato_id,valor,condicoes,status,criado_por,criado_em&order=criado_em.desc&limit=1000'),
+      apiTodos('propostas?select=id,contato_id,valor,condicoes,status,criado_por,criado_em&order=criado_em.desc&limit=1000'),
       nomesDosContatos()]);
   } catch (e) { main.replaceChildren(erroTela(e)); return; }
   const soma = (st) => props.filter((p) => p.status === st).reduce((a, p) => a + Number(p.valor || 0), 0);
@@ -2844,16 +2900,23 @@ async function mostrarRelatorios(mes) {
   let leads, vendas;
   try {
     [leads, vendas] = await Promise.all([
-      api('GET', 'contatos?select=id,origem,interesse,etapa,situacao,responsavel_id,criado_em,data_em_contato,data_apresentacao_imovel,data_proposta,data_visita_agendada,data_ficha_cadastral,data_fechamento,data_perdido' +
+      apiTodos('contatos?select=id,origem,interesse,etapa,situacao,responsavel_id,criado_em,data_em_contato,data_apresentacao_imovel,data_proposta,data_visita_agendada,data_ficha_cadastral,data_fechamento,data_perdido' +
         '&criado_em=gte.' + q(ini.toISOString()) + '&criado_em=lt.' + q(fim.toISOString()) + '&limit=20000'),
-      api('GET', 'contatos?select=id,responsavel_id,valor_negocio,data_chaves_entregues&situacao=eq.chaves_entregues' +
-        '&data_chaves_entregues=gte.' + q(ini.toISOString()) + '&data_chaves_entregues=lt.' + q(fim.toISOString()) + '&limit=5000'),
+      apiTodos('contatos?select=id,responsavel_id,valor_negocio,data_chaves_entregues&situacao=eq.chaves_entregues' +
+        '&data_chaves_entregues=gte.' + q(ini.toISOString()) + '&data_chaves_entregues=lt.' + q(fim.toISOString())),
     ]);
   } catch (e) { main.replaceChildren(erroTela(e)); return; }
   const n = leads.length;
   const pct = (x) => (n ? Math.round((x / n) * 100) + '%' : '0%');
-  const chegou = (campo) => leads.filter((c) => c[campo]).length;
-  const funil = [['Novo lead', n], ...ETAPAS.slice(1).map(([id, nome]) => [nome, chegou(DATA_ETAPA[id])])]
+  // Até onde o lead chegou: a etapa mais avançada com data marcada (ou a etapa atual).
+  // Assim quem pulou etapas (ex.: de Novo lead direto para Visita) conta nas anteriores
+  // e o funil nunca cresce de uma etapa para a seguinte.
+  const posicao = Object.fromEntries(ETAPAS.map(([id], i) => [id, i]));
+  const alcance = (c) => ETAPAS.reduce((m, [id], i) => (i > 0 && c[DATA_ETAPA[id]] ? Math.max(m, i) : m), posicao[c.etapa] || 0);
+  leads.forEach((c) => { c.alcance = alcance(c); });
+  const chegouAte = (etapa) => leads.filter((c) => c.alcance >= posicao[etapa]).length;
+  const chegou = (campo) => chegouAte(Object.keys(DATA_ETAPA).find((e) => DATA_ETAPA[e] === campo));
+  const funil = [['Novo lead', n], ...ETAPAS.slice(1).map(([id, nome]) => [nome, chegouAte(id)])]
     .map(([rotulo, valor]) => ({ rotulo, valor, extra: pct(valor) }));
   const origens = contarPor(leads, 'origem', CANAIS).map((o) => Object.assign(o, { extra: pct(o.valor) }));
   const dias = new Date(a, m, 0).getDate();
@@ -2863,7 +2926,7 @@ async function mostrarRelatorios(mes) {
   const faturamento = vendas.reduce((s, c) => s + Number(c.valor_negocio || 0), 0);
   const porPessoa = new Map();
   const linhaDe = (id) => porPessoa.get(id) || porPessoa.set(id, { leads: 0, contato: 0, propostas: 0, visitas: 0, perdidos: 0, vendas: 0, fat: 0 }).get(id);
-  leads.forEach((c) => { const l = linhaDe(c.responsavel_id || '-'); l.leads++; if (c.data_em_contato) l.contato++; if (c.data_proposta) l.propostas++; if (c.data_visita_agendada) l.visitas++; if (c.situacao === 'perdido') l.perdidos++; });
+  leads.forEach((c) => { const l = linhaDe(c.responsavel_id || '-'); l.leads++; if (c.alcance >= posicao.em_contato) l.contato++; if (c.alcance >= posicao.proposta) l.propostas++; if (c.alcance >= posicao.visita_agendada) l.visitas++; if (c.situacao === 'perdido') l.perdidos++; });
   vendas.forEach((c) => { const l = linhaDe(c.responsavel_id || '-'); l.vendas++; l.fat += Number(c.valor_negocio || 0); });
   const pessoas = [...porPessoa.entries()].sort((x, y) => y[1].leads - x[1].leads);
   const nomeP = (id) => (id === '-' ? 'Sem responsável' : nomeEquipe(id) || 'Ex-funcionário');
@@ -2899,13 +2962,16 @@ async function mostrarMarketing() {
   let leads, anuncios;
   try {
     [leads, anuncios] = await Promise.all([
-      api('GET', 'contatos?select=id,origem,campanha,etapa,data_apresentacao_imovel,situacao&criado_em=gte.' + q(desde) + '&limit=20000'),
-      api('GET', 'leads_anuncios?select=campanha_nome,plataforma,recebido_em&recebido_em=gte.' + q(desde) + '&limit=5000').catch(() => []),
+      apiTodos('contatos?select=id,origem,campanha,etapa,data_apresentacao_imovel,data_proposta,data_visita_agendada,data_ficha_cadastral,data_fechamento,situacao&criado_em=gte.' + q(desde)),
+      apiTodos('leads_anuncios?select=campanha_nome,plataforma,recebido_em&recebido_em=gte.' + q(desde) + '', { chave: 'leadgen_id' }).catch(() => []),
     ]);
   } catch (e) { main.replaceChildren(erroTela(e)); return; }
+  // Qualificado = chegou à Apresentação do imóvel ou a qualquer etapa depois dela (mesmo pulando etapas).
+  const ETAPAS_QUALIFICADAS = ['apresentacao_imovel', 'proposta', 'visita_agendada', 'ficha_cadastral', 'fechamento'];
+  leads.forEach((c) => { c.qualificado = ETAPAS_QUALIFICADAS.includes(c.etapa) || ETAPAS_QUALIFICADAS.some((e) => c[DATA_ETAPA[e]]); });
   const origens = contarPor(leads, 'origem', CANAIS).map((o) => {
     const doCanal = leads.filter((c) => c.origem === o.chave);
-    const qual = doCanal.filter((c) => c.data_apresentacao_imovel).length;
+    const qual = doCanal.filter((c) => c.qualificado).length;
     return Object.assign(o, { extra: (doCanal.length ? Math.round(qual / doCanal.length * 100) : 0) + '% qualificados' });
   });
   const campanhas = contarPor(anuncios, (x) => x.campanha_nome || 'Sem nome').slice(0, 8);
@@ -2916,7 +2982,7 @@ async function mostrarMarketing() {
     el('div', { class: 'kpis' },
       kpiCard('Leads em 30 dias', fmtNum(leads.length)),
       kpiCard('Vindos de anúncios', fmtNum(anuncios.length), 'formulários do Facebook e Instagram'),
-      kpiCard('Qualificados', fmtNum(leads.filter((c) => c.data_apresentacao_imovel).length), 'chegaram à apresentação')),
+      kpiCard('Qualificados', fmtNum(leads.filter((c) => c.qualificado).length), 'chegaram à apresentação')),
     el('div', { class: 'grade-2 mt' },
       bloco('Leads por canal', graficoBarras(origens, fmtNum, 'Leads por canal'), null, 'mkt-canais'),
       bloco('Campanhas de anúncio', campanhas.length ? graficoBarras(campanhas, fmtNum, 'Leads por campanha') : el('div', { class: 'vazio', text: 'Nenhum lead de anúncio nos últimos 30 dias.' }))),
@@ -2937,7 +3003,7 @@ async function mostrarEquipe() {
     [pessoas, desempenho, ativos] = await Promise.all([
       api('GET', 'equipe?select=id,nome,nivel,setor_id,ativo,recebe_leads,indisponivel_ate&ativo=eq.true&order=nome.asc'),
       rpc('desempenho_mes', { p_mes: mesAtual() + '-01' }),
-      api('GET', 'contatos?select=responsavel_id&situacao=eq.ativo&arquivado_em=is.null&limit=20000'),
+      apiTodos('contatos?select=responsavel_id&situacao=eq.ativo&arquivado_em=is.null&limit=20000'),
     ]);
   } catch (e) { main.replaceChildren(erroTela(e)); return; }
   const carga = new Map(); ativos.forEach((c) => carga.set(c.responsavel_id, (carga.get(c.responsavel_id) || 0) + 1));
@@ -3215,20 +3281,24 @@ function linhaTarefa(t, depois, nomesContato) {
 function formTarefa(contatoId, depois) {
   const titulo = el('input', { id: 'tf-titulo-' + (contatoId || 'geral'), required: true, placeholder: 'Ex.: Ligar para confirmar documentos' });
   const prazo = el('input', { id: 'tf-prazo-' + (contatoId || 'geral'), type: 'datetime-local' });
+  const botao = el('button', { class: 'btn pequeno', type: 'submit', text: 'Criar' });
   return el('form', {
     class: 'form-linha',
     onsubmit: async (ev) => {
       ev.preventDefault();
+      if (botao.disabled) return;
+      if (!titulo.value.trim()) { aviso('Escreva o que precisa ser feito.', true); return; }
+      botao.disabled = true;
       try {
         await api('POST', 'tarefas', { titulo: titulo.value.trim(), prazo: doCampoDataHora(prazo.value), contato_id: contatoId || null, responsavel_id: estado.eu.id, criado_por: estado.eu.id });
         aviso('Tarefa criada'); depois();
-      } catch (e) { aviso(mensagemErro(e), true); }
+      } catch (e) { aviso(mensagemErro(e), true); botao.disabled = false; }
     },
-  }, campo('Nova tarefa', titulo), campo('Prazo', prazo), el('button', { class: 'btn pequeno', type: 'submit', text: 'Criar' }));
+  }, campo('Nova tarefa', titulo), campo('Prazo', prazo), botao);
 }
 
 async function nomesDosContatos() {
-  const lista = await api('GET', 'contatos?select=id,nome&limit=5000');
+  const lista = await apiTodos('contatos?select=id,nome&limit=5000');
   return Object.fromEntries(lista.map((c) => [c.id, c.nome]));
 }
 
@@ -3239,7 +3309,7 @@ async function mostrarTarefas(verTodas) {
   const filtro = verTodas && ehGestao() ? '' : '&responsavel_id=eq.' + q(estado.eu.id);
   try {
     [tarefas, nomes] = await Promise.all([
-      api('GET', 'tarefas?select=*&feita_em=is.null' + filtro + '&order=prazo.asc&limit=1000'),
+      apiTodos('tarefas?select=*&feita_em=is.null' + filtro + '&order=prazo.asc&limit=1000'),
       nomesDosContatos(),
     ]);
   } catch (e) { main.replaceChildren(erroTela(e)); return; }
@@ -3269,9 +3339,9 @@ async function mostrarCalendario() {
   let visitas, tarefas, contatos;
   try {
     [visitas, tarefas, contatos] = await Promise.all([
-      api('GET', 'visitas?select=*&data_hora=gte.' + q(desde) + '&order=data_hora.asc&limit=1000'),
-      api('GET', 'tarefas?select=*&feita_em=is.null&responsavel_id=eq.' + q(estado.eu.id) + '&prazo=gte.' + q(desde) + '&order=prazo.asc&limit=1000'),
-      api('GET', 'contatos?select=id,nome,proxima_acao,proxima_acao_em&arquivado_em=is.null&proxima_acao_em=gte.' + q(desde) + '&order=proxima_acao_em.asc&limit=1000'),
+      apiTodos('visitas?select=*&data_hora=gte.' + q(desde) + '&order=data_hora.asc&limit=1000'),
+      apiTodos('tarefas?select=*&feita_em=is.null&responsavel_id=eq.' + q(estado.eu.id) + '&prazo=gte.' + q(desde) + '&order=prazo.asc&limit=1000'),
+      apiTodos('contatos?select=id,nome,proxima_acao,proxima_acao_em&arquivado_em=is.null&proxima_acao_em=gte.' + q(desde) + '&order=proxima_acao_em.asc&limit=1000'),
     ]);
   } catch (e) { main.replaceChildren(erroTela(e)); return; }
   const nomes = await nomesDosContatos().catch(() => ({}));
@@ -3307,7 +3377,7 @@ async function mostrarCalendario() {
 /* ------------------------------------------------------------------ */
 async function exportar() {
   try {
-    const lista = await api('GET', 'contatos?select=nome,telefone,email,cargo,interesse,origem,etapa,situacao,responsavel_id,valor_negocio,criado_em&arquivado_em=is.null&anonimizado_em=is.null&restrito_em=is.null&order=nome.asc&limit=10000');
+    const lista = await apiTodos('contatos?select=nome,telefone,email,cargo,interesse,origem,etapa,situacao,responsavel_id,valor_negocio,criado_em&arquivado_em=is.null&anonimizado_em=is.null&restrito_em=is.null&order=nome.asc&limit=10000');
     if (!lista.length) { aviso('Nada para exportar.'); return; }
     await rpc('registrar_exportacao', { p_quantidade: lista.length, p_filtro: estado.aba });
     // Evita que uma célula seja lida como fórmula no Excel (=, +, -, @).
@@ -4551,6 +4621,7 @@ async function abrirWhatsApp(contatoId, depois) {
 
   const abrir = el('button', { class: 'btn', type: 'button', id: 'w-abrir', text: '💬 Abrir no WhatsApp' });
   abrir.addEventListener('click', async () => {
+    if (abrir.disabled) return;
     const num = numeroWhatsApp(numero.value);
     if (!num) { aviso('Número inválido. Use DDD + número (ex.: 79 99999-1111).', true); numero.focus(); return; }
     const msg = texto.value.trim();
@@ -4558,14 +4629,16 @@ async function abrirWhatsApp(contatoId, depois) {
     const m = modelos.find((x) => x.id === modelo.value);
     if (bloqueado && m && m.tipo_meta === 'marketing') { aviso('Este cliente pediu para não receber ofertas.', true); return; }
     // Link oficial do WhatsApp: abre a conversa com o número e o texto preenchidos.
-    const janela = window.open('https://wa.me/' + num + (msg ? '?text=' + encodeURIComponent(msg) : ''), '_blank', 'noopener');
-    if (!janela) aviso('O navegador bloqueou a nova aba. Libere pop-ups para o CRM.', true);
+    const janela = window.open('https://wa.me/' + num + (msg ? '?text=' + encodeURIComponent(msg) : ''), '_blank');
+    if (janela) janela.opener = null;  // a aba do WhatsApp não mexe no CRM
+    else aviso('O navegador bloqueou a nova aba. Libere pop-ups para o CRM.', true);
     if (registrar.checked) {
+      abrir.disabled = true;
       try {
         await api('POST', 'atendimentos', { contato_id: c.id, tipo: 'whatsapp',
           resumo: ('WhatsApp' + (m ? ' (modelo "' + m.nome + '")' : '') + ': ' + (msg || 'abriu a conversa')).slice(0, 2000) });
         aviso('Conversa aberta e atendimento registrado');
-      } catch (e) { aviso(mensagemErro(e), true); return; }
+      } catch (e) { aviso(mensagemErro(e), true); abrir.disabled = false; return; }
     }
     voltar();
   });
