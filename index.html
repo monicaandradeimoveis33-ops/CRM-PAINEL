@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Je96OuY5dBe4BahkkTXtPGxMq5ZQEtx0AO7vX70cad4='; style-src 'sha256-9rfHngvKqypnyqyK7vSa0D2IGPC01lmYEJLbTOuNj5Y='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BedjbJDy65MPMzE+jHzYKEWjqkQNI6K67146rn9gbcs='; style-src 'sha256-9rfHngvKqypnyqyK7vSa0D2IGPC01lmYEJLbTOuNj5Y='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -2041,7 +2041,7 @@ async function abrirCard(id) {
     formTarefa(c.id, () => abrirCard(c.id)));
 
   abrirModal(c.nome, [secaoDados, secaoFinanceiro, secaoInteresse, secaoComercial, el('div', { class: 'secao' }, el('h4', { text: 'Conversa' }), painelConversa(c)),
-    secaoImoveis, secaoAtendimentos, secaoTarefas, secaoVisitas, secaoPropostas, secaoFichaCad, secaoTransferir(c), secaoDatas,
+    secaoImoveis, secaoAtendimentos, secaoTarefas, secaoVisitas, MOSTRAR_PROPOSTAS ? secaoPropostas : null, secaoFichaCad, secaoTransferir(c), secaoDatas,
     secaoPrivacidade(c, lgpd, autorizacoes), secaoHist, secaoArquivar(c)],
     el('div', { class: 'rodape-modal' }, el('button', { class: 'btn claro', text: 'Fechar', onclick: fecharModal }), salvar));
 }
@@ -3698,6 +3698,11 @@ const D_PESSOA = (quem, chave) => [
   [chave + 'ir', `Imposto de Renda do ${quem} do último exercício, com recibo de entrega`],
 ];
 
+// 2026-12-14 (pedido da Gabriela): propostas e documentos escondidos do menu e do card.
+// Os dados continuam no banco; para voltar, troque para true.
+const MOSTRAR_PROPOSTAS = false;
+const MOSTRAR_DOCUMENTOS = false;
+
 const MODELOS_FICHA = {
   pf_loft: { nome: 'Locatário PF · Loft CredPago', titulo: 'Ficha cadastral – Locatário PF | Loft CredPago',
     secoes: [S_LOCATARIO_REF, S_CONJUGE, S_REFS(1), S_MORADORES], docs: [D_RG_LOC], assinaturas: ['Locatário(a)', 'Cônjuge do(a) locatário(a)'] },
@@ -3912,7 +3917,7 @@ function formFicha(c, ficha) {
   const recebidos = m.docs.filter(([k]) => docs[k] && docs[k].recebido).length;
   const botoes = el('div', { class: 'acoes-ficha' },
     el('span', { class: 'etiqueta', text: STATUS_FICHA[ficha.status] }),
-    el('span', { class: 'quando', text: `Documentos: ${recebidos} de ${m.docs.length}` }),
+    MOSTRAR_DOCUMENTOS ? el('span', { class: 'quando', text: `Documentos: ${recebidos} de ${m.docs.length}` }) : null,
     el('button', { class: 'btn pequeno claro', type: 'button', text: 'Imprimir', onclick: () => imprimirFicha(c, Object.assign({}, ficha, { documentos: docs }), m, dados, imovel.value, valor.value, venc.value) }),
     fechada ? null : salvar,
     ficha.status === 'enviada' ? el('button', { class: 'btn pequeno claro', type: 'button', text: 'Cliente devolveu', onclick: () => mudarStatus('devolvida') }) : null,
@@ -3930,7 +3935,7 @@ function formFicha(c, ficha) {
       : el('fieldset', { class: 'ficha-bloco' }, el('legend', { text: 'Dados do imóvel e da locação' }),
         el('div', { class: 'grade' }, campo('Imóvel', imovel, 'inteiro'), campo('Valor do aluguel (R$)', valor), campo('Vencimento', venc))),
     ...blocos,
-    el('fieldset', { class: 'ficha-bloco' }, el('legend', { text: 'Documentos necessários' }), listaDocs));
+    MOSTRAR_DOCUMENTOS ? el('fieldset', { class: 'ficha-bloco' }, el('legend', { text: 'Documentos necessários' }), listaDocs) : null);
 }
 
 function imprimirFicha(c, ficha, m, dados, imovel, valor, venc) {
