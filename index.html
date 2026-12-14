@@ -3,175 +3,349 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oJqZsY0a4vBVDl0+62olMAtmKhrYEYVgQwE83d3Ylg0='; style-src 'sha256-MjR9hyaEoXHj138MJOV07rdby/ZXOwjCNOG9PKgPedk='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QO0aLISrCGdY6xZBp7YXerAgyj27cdXFXXep6XsREoc='; style-src 'sha256-teVuwrSseMD//mQKBQHbd4wN0mo75d7NnlHGkSl0YTY='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
-<style>:root {
+<style>/* =====================================================================
+   CRM Monica Andrade Imóveis — sistema visual 3.0
+   Azul-marinho da marca + neutros. Um só lugar para cores, raios e sombras.
+   ===================================================================== */
+:root {
   --marinho: #0b1f3a;
-  --marinho-2: #13305a;
-  --marinho-claro: #e8eef7;
-  --texto: #1b2533;
-  --suave: #5d6b7e;
-  --borda: #d9e0ea;
-  --fundo: #f4f6fa;
+  --marinho-2: #17345f;
+  --marinho-3: #2b4c7e;
+  --marinho-claro: #eaf0f8;
+  --marinho-50: #f4f7fb;
+  --texto: #101b2d;
+  --suave: #5a6a7f;
+  --fraco: #8a97a8;
+  --borda: #e2e7ee;
+  --borda-forte: #cdd5e0;
+  --fundo: #f5f7fa;
   --branco: #ffffff;
-  --verde: #1f7a4d;
+  --verde: #18794e;
+  --verde-claro: #e6f4ec;
   --vermelho: #b42318;
-  --amarelo: #b26b00;
-  --raio: 10px;
+  --vermelho-claro: #fdecea;
+  --amarelo: #8a5a00;
+  --amarelo-claro: #fff4dc;
+  --raio: 12px;
+  --raio-p: 8px;
+  --sombra-1: 0 1px 2px rgba(16, 27, 45, .06);
+  --sombra-2: 0 6px 20px rgba(16, 27, 45, .08);
+  --sombra-3: 0 18px 48px rgba(11, 31, 58, .22);
+  --lateral: 248px;
+  --topo: 64px;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: var(--texto); background: var(--fundo); font-size: 15px;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--texto); background: var(--fundo); font-size: 14.5px; line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 .oculto { display: none !important; }
+:focus-visible { outline: 2px solid var(--marinho-3); outline-offset: 2px; }
+.ico { width: 18px; height: 18px; flex: 0 0 auto; display: inline-block; vertical-align: middle; }
+.ico svg { width: 100%; height: 100%; display: block; }
 
 /* ---------- Login ---------- */
 .tela-login {
   min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: linear-gradient(160deg, var(--marinho) 0%, var(--marinho-2) 100%); padding: 20px;
+  background: radial-gradient(1200px 600px at 20% 0%, #1d3e6e 0%, var(--marinho) 55%) var(--marinho); padding: 20px;
 }
-.caixa-login {
-  background: var(--branco); border-radius: 14px; padding: 32px 28px; width: 100%; max-width: 380px;
-  box-shadow: 0 20px 50px rgba(0,0,0,.25);
-}
-.logo-login { width: 260px; max-width: 70vw; height: auto; margin-bottom: 28px; }
-.caixa-login h1 { margin: 0 0 4px; font-size: 22px; color: var(--marinho); }
+.caixa-login { background: var(--branco); border-radius: 16px; padding: 32px 28px; width: 100%; max-width: 390px; box-shadow: var(--sombra-3); }
+.logo-login { width: 240px; max-width: 70vw; height: auto; margin-bottom: 28px; }
+.caixa-login h1 { margin: 0 0 4px; font-size: 21px; color: var(--marinho); letter-spacing: -.2px; }
 .caixa-login p.sub { margin: 0 0 22px; color: var(--suave); font-size: 14px; }
+
+/* ---------- Campos ---------- */
 .campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-.campo label { font-size: 13px; color: var(--suave); font-weight: 600; }
-.campo input, .campo select, .campo textarea {
-  border: 1px solid var(--borda); border-radius: 8px; padding: 10px 12px; background: var(--branco); width: 100%;
+.campo label { font-size: 12.5px; color: var(--suave); font-weight: 600; }
+.campo input, .campo select, .campo textarea, .entrada, .filtros input, .filtros select, .filtros-imoveis input, .filtros-imoveis select {
+  border: 1px solid var(--borda-forte); border-radius: var(--raio-p); padding: 9px 12px; background: var(--branco); width: 100%;
+  min-height: 40px; transition: border-color .15s, box-shadow .15s;
 }
-.campo input:focus, .campo select:focus, .campo textarea:focus, .busca input:focus {
-  outline: 2px solid var(--marinho-2); outline-offset: 0; border-color: transparent;
+.campo textarea { min-height: 84px; }
+.campo input:focus, .campo select:focus, .campo textarea:focus, .entrada:focus, .filtros input:focus, .filtros select:focus,
+.filtros-imoveis input:focus, .filtros-imoveis select:focus, .responder textarea:focus {
+  outline: none; border-color: var(--marinho-3); box-shadow: 0 0 0 3px rgba(43, 76, 126, .15);
 }
+input[type=checkbox], input[type=radio] { accent-color: var(--marinho); }
+
+/* ---------- Botões ---------- */
 .btn {
-  border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 600;
-  background: var(--marinho); color: var(--branco);
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1px solid transparent; border-radius: var(--raio-p); padding: 9px 16px; min-height: 40px; font-weight: 600; font-size: 14px;
+  background: var(--marinho); color: var(--branco); transition: background .15s, border-color .15s, box-shadow .15s; white-space: nowrap;
 }
 .btn:hover { background: var(--marinho-2); }
-.btn:disabled { opacity: .55; cursor: default; }
-.btn.claro { background: var(--marinho-claro); color: var(--marinho); }
-.btn.pequeno { padding: 6px 10px; font-size: 13px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.claro { background: var(--branco); color: var(--marinho); border-color: var(--borda-forte); }
+.btn.claro:hover { background: var(--marinho-50); border-color: var(--marinho-3); }
+.btn.fantasma-btn { background: transparent; color: var(--marinho); }
+.btn.fantasma-btn:hover { background: var(--marinho-claro); }
+.btn.pequeno { padding: 5px 11px; min-height: 32px; font-size: 13px; }
 .btn.largo { width: 100%; }
-.link { background: none; border: 0; color: var(--marinho-2); padding: 0; text-decoration: underline; font-size: 14px; }
-.aviso { border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
-.aviso.erro { background: #fdecea; color: var(--vermelho); }
-.aviso.ok { background: #e7f5ee; color: var(--verde); }
+.btn.perigo { background: var(--branco); color: var(--vermelho); border-color: #f1c4bf; }
+.btn.perigo:hover { background: var(--vermelho-claro); }
+.btn.perigo-forte { background: var(--vermelho); color: #fff; }
+.btn.perigo-forte:hover { background: #912018; }
+.btn.icone-so { padding: 0; width: 40px; }
+.btn.pequeno.icone-so { width: 32px; }
+.btn.carregando-btn { position: relative; color: transparent !important; pointer-events: none; }
+.btn.carregando-btn::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; animation: gira .7s linear infinite; }
+.btn.claro.carregando-btn::after { border-color: var(--borda-forte); border-top-color: var(--marinho); }
+.link { background: none; border: 0; color: var(--marinho-3); padding: 0; text-decoration: underline; text-underline-offset: 2px; font-size: 14px; text-align: left; }
 
-/* ---------- Topo ---------- */
+/* ---------- Mensagens ---------- */
+.aviso { display: flex; gap: 10px; align-items: flex-start; border-radius: var(--raio-p); padding: 11px 14px; font-size: 14px; margin-bottom: 14px; border: 1px solid transparent; }
+.aviso.erro { background: var(--vermelho-claro); color: var(--vermelho); border-color: #f6cfca; }
+.aviso.ok { background: var(--verde-claro); color: var(--verde); border-color: #c4e6d3; }
+.aviso.info { background: var(--marinho-claro); color: var(--marinho); }
+.tela-erro { max-width: 520px; margin: 48px auto; text-align: center; background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); padding: 28px; box-shadow: var(--sombra-1); }
+.tela-erro .ico { width: 36px; height: 36px; color: var(--vermelho); margin-bottom: 8px; }
+.tela-erro h3 { margin: 0 0 6px; color: var(--texto); font-size: 17px; }
+.tela-erro p { margin: 0 0 16px; color: var(--suave); }
+.carregando { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--suave); padding: 48px 20px; font-size: 14px; }
+.carregando::before { content: ''; width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid var(--borda-forte); border-top-color: var(--marinho); animation: gira .7s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.esqueleto { display: grid; gap: 12px; }
+.esqueleto div { height: 64px; border-radius: var(--raio); background: linear-gradient(90deg, #eceff4 0%, #f6f8fb 50%, #eceff4 100%); background-size: 200% 100%; animation: brilho 1.2s ease-in-out infinite; }
+@keyframes brilho { to { background-position: -200% 0; } }
+
+/* ---------- Estrutura: menu lateral + topo ---------- */
+#app { display: grid; grid-template-columns: var(--lateral) 1fr; min-height: 100vh; }
+.lateral {
+  position: sticky; top: 0; height: 100vh; background: var(--marinho); color: #c8d3e4; display: flex; flex-direction: column;
+  padding: 18px 12px 12px; overflow-y: auto; z-index: 40; scrollbar-width: thin; scrollbar-color: #2b4c7e transparent;
+}
+.lateral .marca { display: flex; align-items: center; gap: 10px; padding: 2px 8px 18px; color: #fff; font-weight: 700; letter-spacing: .1px; }
+.lateral .marca .selo { width: 34px; height: 34px; border-radius: 9px; background: rgba(255,255,255,.12); display: grid; place-items: center; font-size: 13px; font-weight: 800; letter-spacing: .5px; }
+.lateral .marca small { display: block; font-weight: 500; opacity: .65; font-size: 11.5px; }
+.grupo-menu { margin-bottom: 10px; }
+.grupo-menu > span { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; color: #7f93b2; padding: 0 10px 6px; }
+.item-menu {
+  display: flex; align-items: center; gap: 11px; width: 100%; border: 0; background: transparent; color: #c8d3e4;
+  padding: 7px 10px; border-radius: 8px; font-size: 14px; font-weight: 500; text-align: left; transition: background .12s, color .12s;
+}
+.item-menu:hover { background: rgba(255,255,255,.07); color: #fff; }
+.item-menu.ativa { background: rgba(255,255,255,.13); color: #fff; font-weight: 600; box-shadow: inset 3px 0 0 #9fb9e0; }
+.item-menu .ico { opacity: .9; }
+.lateral .rodape-menu { margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
+.principal { min-width: 0; display: flex; flex-direction: column; }
 .topo {
-  position: sticky; top: 0; z-index: 20; background: var(--marinho); color: var(--branco);
-  display: flex; align-items: center; gap: 14px; padding: 10px 18px; flex-wrap: wrap;
+  position: sticky; top: 0; z-index: 30; height: var(--topo); background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--borda); display: flex; align-items: center; gap: 12px; padding: 0 22px;
 }
-.marca { font-weight: 700; letter-spacing: .2px; white-space: nowrap; }
-.marca small { display: block; font-weight: 400; opacity: .75; font-size: 12px; }
-.abas { display: flex; gap: 4px; }
-.aba { background: transparent; border: 0; color: #c9d5e8; padding: 8px 12px; border-radius: 8px; font-weight: 600; }
-.aba.ativa, .aba:hover { background: rgba(255,255,255,.12); color: var(--branco); }
-.busca { position: relative; flex: 1; min-width: 180px; max-width: 420px; }
-.busca input {
-  width: 100%; border: 0; border-radius: 8px; padding: 9px 12px; background: rgba(255,255,255,.14); color: var(--branco);
-}
-.busca input::placeholder { color: #b9c6db; }
-.resultados {
-  position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--branco); color: var(--texto);
-  border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.2); max-height: 60vh; overflow: auto; z-index: 30;
-}
+.topo .abrir-menu { display: none; }
+.topo .titulo-tela { font-weight: 700; color: var(--marinho); font-size: 15.5px; white-space: nowrap; }
+.busca { position: relative; flex: 1; max-width: 440px; margin-left: 8px; }
+.busca .ico { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--fraco); width: 16px; height: 16px; }
+.busca input { width: 100%; border: 1px solid var(--borda); border-radius: 10px; padding: 9px 12px 9px 34px; background: var(--fundo); min-height: 40px; }
+.busca input:focus { outline: none; background: #fff; border-color: var(--marinho-3); box-shadow: 0 0 0 3px rgba(43,76,126,.12); }
+.resultados { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--branco); color: var(--texto); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra-2); max-height: 60vh; overflow: auto; z-index: 35; }
 .resultado { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 10px 14px; border-bottom: 1px solid var(--borda); }
-.resultado:hover { background: var(--marinho-claro); }
+.resultado:hover { background: var(--marinho-50); }
 .resultado small { color: var(--suave); display: block; }
-.usuario { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
-.usuario .btn { background: rgba(255,255,255,.14); }
+.usuario { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.usuario .btn.claro { border-color: var(--borda); }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--marinho); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 700; flex: 0 0 auto; }
+.quem-sou { display: flex; align-items: center; gap: 9px; padding-left: 8px; margin-left: 4px; border-left: 1px solid var(--borda); }
+.quem-sou .nome-usuario { display: flex; flex-direction: column; line-height: 1.2; font-weight: 600; font-size: 13.5px; }
+.quem-sou .nome-usuario small { color: var(--suave); font-weight: 500; font-size: 12px; }
+.cortina { display: none; }
 
-main { padding: 18px; }
-.barra { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-.barra h2 { margin: 0; font-size: 19px; color: var(--marinho); }
-.barra .direita { margin-left: auto; display: flex; gap: 8px; }
+main { padding: 24px 26px 40px; max-width: 1600px; width: 100%; }
+.barra { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+.barra h2 { margin: 0; font-size: 22px; color: var(--texto); letter-spacing: -.3px; font-weight: 700; }
+.barra .sub { flex-basis: 100%; color: var(--suave); font-size: 14px; margin-top: -4px; }
+.barra .direita { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.subabas { display: flex; gap: 4px; border-bottom: 1px solid var(--borda); margin: -4px 0 18px; overflow-x: auto; }
+.subaba { border: 0; background: none; padding: 10px 14px; font-weight: 600; color: var(--suave); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.subaba.ativa { color: var(--marinho); border-bottom-color: var(--marinho); }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
+.filtros > * { flex: 1 1 160px; width: auto; }
+.filtros .marcar { flex: 0 0 auto; }
+
+/* ---------- Painéis e blocos ---------- */
+.bloco, .meta-bloco { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); padding: 20px; margin-top: 14px; box-shadow: var(--sombra-1); }
+.bloco h3, .meta-bloco h3 { margin: 0 0 14px; font-size: 15.5px; color: var(--texto); font-weight: 700; }
+.bloco .cabeca { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.bloco .cabeca h3 { margin: 0; }
+.grade-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grade-2 > .bloco { margin-top: 0; }
+.grade-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.vazio { color: var(--suave); font-size: 13.5px; padding: 8px 4px; }
+.vazio-grande { text-align: center; padding: 40px 20px; color: var(--suave); background: var(--branco); border: 1px dashed var(--borda-forte); border-radius: var(--raio); }
+.vazio-grande .ico { width: 34px; height: 34px; color: var(--fraco); margin-bottom: 8px; }
+.atalhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.atalho { display: flex; gap: 12px; align-items: flex-start; text-align: left; background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px; box-shadow: var(--sombra-1); transition: border-color .15s, box-shadow .15s; }
+.atalho:hover { border-color: var(--marinho-3); box-shadow: var(--sombra-2); }
+.atalho .ico { width: 22px; height: 22px; color: var(--marinho); background: var(--marinho-claro); padding: 7px; box-sizing: content-box; border-radius: 9px; }
+.atalho strong { display: block; color: var(--texto); }
+.atalho span { color: var(--suave); font-size: 13px; }
+
+/* ---------- Indicadores ---------- */
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.kpi { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px 18px; box-shadow: var(--sombra-1); }
+.kpi .rotulo { font-size: 12.5px; color: var(--suave); font-weight: 600; }
+.kpi .valor { font-size: clamp(22px, 1.8vw, 28px); font-weight: 700; color: var(--texto); margin-top: 4px; white-space: nowrap; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.kpi .detalhe { font-size: 12.5px; color: var(--suave); margin-top: 2px; }
+.kpi.alerta .valor { color: var(--vermelho); }
+button.kpi { text-align: left; font: inherit; color: inherit; }
+button.kpi:hover { border-color: var(--marinho-3); }
+.barra-meta { height: 10px; background: #e8ecf2; border-radius: 10px; overflow: hidden; }
+.barra-meta > div { height: 100%; background: var(--marinho); border-radius: 10px; width: 0; transition: width .5s; }
+.barra-meta > div.batida { background: var(--verde); }
+.meta-numeros { display: flex; justify-content: space-between; font-size: 13.5px; margin-top: 8px; color: var(--suave); }
+.meta-numeros strong { color: var(--texto); }
+
+/* ---------- Gráfico de barras (uma série, marinho; rótulo direto no fim) ---------- */
+.grafico { display: grid; gap: 9px; }
+.grafico .gb-linha { display: grid; grid-template-columns: minmax(110px, 34%) 1fr; gap: 12px; align-items: center; font-size: 13px; }
+.grafico .gb-rotulo { color: var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grafico .gb-trilho { display: flex; align-items: center; gap: 8px; min-width: 0; position: relative; }
+.grafico .gb-barra { height: 14px; background: var(--marinho); border-radius: 0 4px 4px 0; min-width: 2px; transition: width .5s; }
+.grafico .gb-linha:hover .gb-barra { background: var(--marinho-3); }
+.grafico .gb-valor { color: var(--suave); font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.grafico .gb-linha:hover .gb-valor { color: var(--texto); }
+.colunas-graf { display: flex; align-items: flex-end; gap: 3px; height: 140px; padding-top: 8px; border-bottom: 1px solid var(--borda-forte); }
+.colunas-graf .cg { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; min-width: 4px; }
+.colunas-graf .cg > div { background: var(--marinho); border-radius: 4px 4px 0 0; min-height: 1px; }
+.colunas-graf .cg:hover > div { background: var(--marinho-3); }
+.colunas-graf .cg[data-dica]:hover::after { content: attr(data-dica); position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); background: var(--marinho); color: #fff; font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; z-index: 5; }
+.eixo-x { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--fraco); margin-top: 4px; }
 
 /* ---------- Funil ---------- */
-.funil { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 12px; }
-.coluna { background: #e9edf4; border-radius: var(--raio); display: flex; flex-direction: column; min-height: 60vh; }
-.coluna.alvo { outline: 2px dashed var(--marinho-2); background: var(--marinho-claro); }
-.coluna-topo { padding: 12px 12px 8px; display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--marinho); font-size: 14px; }
-.contador { background: var(--marinho); color: var(--branco); border-radius: 20px; font-size: 12px; padding: 1px 8px; }
+.funil { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(236px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 12px; }
+.coluna { background: #edf0f5; border-radius: var(--raio); display: flex; flex-direction: column; min-height: 62vh; border: 1px solid transparent; }
+.coluna.alvo { border: 2px dashed var(--marinho-3); background: var(--marinho-claro); }
+.coluna-topo { padding: 12px 12px 10px; display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--texto); font-size: 13.5px; }
+.contador { background: var(--branco); color: var(--marinho); border: 1px solid var(--borda-forte); border-radius: 20px; font-size: 12px; padding: 0 8px; font-weight: 700; }
 .cards { padding: 0 8px 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .card {
-  background: var(--branco); border-radius: 8px; padding: 10px 12px; border: 1px solid var(--borda);
-  box-shadow: 0 1px 2px rgba(11,31,58,.06); cursor: grab; user-select: none; -webkit-user-select: none;
-  -webkit-touch-callout: none;
+  position: relative; background: var(--branco); border-radius: 10px; padding: 11px 12px; border: 1px solid var(--borda);
+  box-shadow: var(--sombra-1); cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: border-color .12s, box-shadow .12s;
 }
-.card:hover { border-color: #b8c4d6; }
-.card .nome { font-weight: 600; margin-bottom: 4px; }
+.card:hover { border-color: var(--borda-forte); box-shadow: var(--sombra-2); }
+.card .nome { font-weight: 600; margin-bottom: 5px; padding-right: 30px; }
 .card .linha { font-size: 12.5px; color: var(--suave); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.etiqueta { font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 6px; background: var(--marinho-claro); color: var(--marinho); }
-.etiqueta.compra { background: #e3effd; color: #164a8a; }
-.etiqueta.aluguel { background: #ede7fb; color: #4b2f91; }
-.etiqueta.perdido { background: #fdecea; color: var(--vermelho); }
-.prox { margin-top: 6px; font-size: 12.5px; }
+.card .mover { position: absolute; top: 7px; right: 7px; width: 28px; height: 28px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: var(--fraco); display: grid; place-items: center; padding: 0; }
+.card .mover:hover, .card .mover:focus-visible { background: var(--marinho-claro); color: var(--marinho); border-color: var(--borda); }
+.prox { margin-top: 7px; font-size: 12.5px; color: var(--suave); }
 .prox.atrasada { color: var(--vermelho); font-weight: 600; }
-.fantasma { position: fixed; pointer-events: none; z-index: 100; opacity: .9; transform: rotate(2deg); box-shadow: 0 12px 28px rgba(0,0,0,.25); }
+.fantasma { position: fixed; pointer-events: none; z-index: 100; opacity: .95; transform: rotate(2deg); box-shadow: var(--sombra-3); }
 .card.arrastando { opacity: .35; }
-.vazio { color: var(--suave); font-size: 13px; padding: 6px 4px; }
+.lista-etapas { display: grid; gap: 6px; }
+.lista-etapas button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; padding: 13px 14px; border-radius: 10px; border: 1px solid var(--borda); background: var(--branco); font-weight: 600; }
+.lista-etapas button:hover { border-color: var(--marinho-3); background: var(--marinho-50); }
+.lista-etapas button.atual { background: var(--marinho-claro); border-color: var(--marinho-3); color: var(--marinho); }
+.lista-etapas button:disabled { cursor: default; }
 
-/* ---------- Card aberto ---------- */
-.fundo-modal { position: fixed; inset: 0; background: rgba(11,31,58,.45); z-index: 50; display: flex; justify-content: flex-end; }
-.modal { background: var(--fundo); width: 100%; max-width: 720px; height: 100%; overflow-y: auto; display: flex; flex-direction: column; }
+/* ---------- Etiquetas (todas no mesmo formato) ---------- */
+.etiqueta { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 2px 9px; background: var(--marinho-claro); color: var(--marinho); line-height: 1.5; white-space: nowrap; }
+.etiqueta.compra { background: #e4eefc; color: #1a4b8c; }
+.etiqueta.aluguel { background: #eee8fb; color: #4b2f91; }
+.etiqueta.locador { background: var(--amarelo-claro); color: var(--amarelo); }
+.etiqueta.perdido, .etiqueta.ruim { background: var(--vermelho-claro); color: var(--vermelho); }
+.etiqueta.bom { background: var(--verde-claro); color: var(--verde); }
+.etiqueta.atencao { background: var(--amarelo-claro); color: var(--amarelo); }
+.etiqueta.neutra { background: #eef1f5; color: var(--suave); }
+
+/* ---------- Painel lateral (card aberto) e diálogos ---------- */
+.fundo-modal { position: fixed; inset: 0; background: rgba(11,31,58,.42); z-index: 50; display: flex; justify-content: flex-end; animation: aparece .15s ease-out; }
+@keyframes aparece { from { opacity: 0; } }
+.modal { background: var(--fundo); width: 100%; max-width: 760px; height: 100%; overflow-y: auto; display: flex; flex-direction: column; box-shadow: var(--sombra-3); animation: entra-dir .2s ease-out; }
+@keyframes entra-dir { from { transform: translateX(24px); opacity: .6; } }
 .modal-topo { background: var(--branco); padding: 16px 20px; border-bottom: 1px solid var(--borda); display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 2; }
-.modal-topo h3 { margin: 0; font-size: 18px; color: var(--marinho); flex: 1; }
-.fechar { background: none; border: 0; font-size: 26px; line-height: 1; color: var(--suave); }
-.secao { background: var(--branco); margin: 14px 16px 0; border-radius: var(--raio); padding: 16px; border: 1px solid var(--borda); }
-.secao h4 { margin: 0 0 12px; color: var(--marinho); font-size: 15px; }
+.modal-topo h3 { margin: 0; font-size: 18px; color: var(--texto); flex: 1; letter-spacing: -.2px; }
+.fechar { background: none; border: 0; width: 36px; height: 36px; border-radius: 8px; font-size: 24px; line-height: 1; color: var(--suave); display: grid; place-items: center; }
+.fechar:hover { background: var(--marinho-50); color: var(--texto); }
+.secao { background: var(--branco); margin: 14px 16px 0; border-radius: var(--raio); padding: 18px; border: 1px solid var(--borda); box-shadow: var(--sombra-1); }
+.secao h4 { margin: 0 0 12px; color: var(--texto); font-size: 15px; }
 .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 .grade .inteiro { grid-column: 1 / -1; }
 .lista { list-style: none; margin: 0; padding: 0; }
-.lista li { padding: 9px 0; border-bottom: 1px solid var(--borda); font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lista li { padding: 10px 0; border-bottom: 1px solid var(--borda); font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .lista li:last-child { border-bottom: 0; }
 .lista .quando { color: var(--suave); font-size: 12.5px; }
 .lista .acoes { margin-left: auto; display: flex; gap: 6px; }
 .form-linha { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-top: 10px; }
 .form-linha .campo { margin: 0; flex: 1; min-width: 140px; }
 .rodape-modal { padding: 12px 16px; display: flex; gap: 10px; justify-content: flex-end; position: sticky; bottom: 0; background: var(--branco); border-top: 1px solid var(--borda); margin-top: 14px; }
+.fundo-dialogo { position: fixed; inset: 0; background: rgba(11,31,58,.45); z-index: 120; display: grid; place-items: center; padding: 16px; animation: aparece .15s ease-out; }
+.dialogo { background: var(--branco); border-radius: 14px; width: 100%; max-width: 440px; padding: 22px; box-shadow: var(--sombra-3); animation: sobe .18s ease-out; }
+@keyframes sobe { from { transform: translateY(10px); opacity: 0; } }
+.dialogo .ico-dialogo { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--marinho-claro); color: var(--marinho); margin-bottom: 12px; }
+.dialogo.perigo .ico-dialogo { background: var(--vermelho-claro); color: var(--vermelho); }
+.dialogo h3 { margin: 0 0 6px; font-size: 17px; }
+.dialogo p { margin: 0 0 18px; color: var(--suave); }
+.dialogo .botoes { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 
-/* ---------- Painel do mês ---------- */
-.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
-.kpi { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px; }
-.kpi .rotulo { font-size: 13px; color: var(--suave); font-weight: 600; }
-.kpi .valor { font-size: clamp(20px, 1.7vw, 26px); font-weight: 700; color: var(--marinho); margin-top: 6px; white-space: nowrap; }
-.kpi .detalhe { font-size: 13px; color: var(--suave); margin-top: 4px; }
-.meta-bloco { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); padding: 18px; margin-top: 12px; }
-.meta-bloco h3 { margin: 0 0 12px; font-size: 16px; color: var(--marinho); }
-.barra-meta { height: 14px; background: #e6ebf2; border-radius: 10px; overflow: hidden; }
-.barra-meta > div { height: 100%; background: var(--marinho); border-radius: 10px; width: 0; transition: width .4s; }
-.barra-meta > div.batida { background: var(--verde); }
-.meta-numeros { display: flex; justify-content: space-between; font-size: 14px; margin-top: 8px; color: var(--suave); }
-.meta-numeros strong { color: var(--texto); }
-
-.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--marinho); color: var(--branco); padding: 10px 16px; border-radius: 8px; z-index: 200; font-size: 14px; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+/* ---------- Avisos rápidos ---------- */
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--marinho); color: var(--branco); padding: 11px 16px; border-radius: 10px; z-index: 200; font-size: 14px; box-shadow: var(--sombra-3); display: flex; align-items: center; gap: 9px; max-width: calc(100vw - 24px); animation: sobe .18s ease-out; }
+.toast .ico { width: 18px; height: 18px; }
+.toast.ok .ico { color: #8fe0b4; }
 .toast.erro { background: var(--vermelho); }
-.carregando { color: var(--suave); padding: 30px; text-align: center; }
 
-/* ---------- Celular ---------- */
+/* ---------- Tabelas ---------- */
+.tabela-rolagem { overflow-x: auto; border-radius: var(--raio); }
+.tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabela th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--suave); font-weight: 700; padding: 10px 12px; border-bottom: 1px solid var(--borda); white-space: nowrap; background: var(--marinho-50); }
+.tabela td { padding: 12px; border-bottom: 1px solid var(--borda); vertical-align: middle; }
+.tabela tbody tr:hover td { background: #fafbfd; }
+.tabela tbody tr:last-child td { border-bottom: 0; }
+.tabela tr.clicavel { cursor: pointer; }
+.tabela td.num, .tabela th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabela tr.inativo td { color: var(--suave); background: #fafbfc; }
+.bloco > .tabela-rolagem { margin: 0 -20px -20px; border-radius: 0 0 var(--raio) var(--raio); }
+.bloco > .tabela-rolagem .tabela th:first-child, .bloco > .tabela-rolagem .tabela td:first-child { padding-left: 20px; }
+.paginacao { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; color: var(--suave); font-size: 13px; }
+
+/* ---------- Celular e tablet ---------- */
+@media (max-width: 1100px) {
+  .grade-3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 900px) {
+  #app { grid-template-columns: 1fr; }
+  .lateral { position: fixed; left: 0; top: 0; bottom: 0; width: 280px; transform: translateX(-100%); transition: transform .2s ease-out; box-shadow: var(--sombra-3); }
+  body.menu-aberto .lateral { transform: none; }
+  body.menu-aberto .cortina { display: block; position: fixed; inset: 0; background: rgba(11,31,58,.45); z-index: 39; }
+  .topo { padding: 0 12px; gap: 8px; }
+  .topo .abrir-menu { display: inline-flex; }
+  .topo .titulo-tela { display: none; }
+  .quem-sou .nome-usuario, .so-largo { display: none !important; }
+  .quem-sou { border: 0; padding: 0; margin: 0; }
+  .grade-2, .grade-3 { grid-template-columns: 1fr; }
+}
 @media (max-width: 720px) {
-  .topo { padding: 10px 12px; gap: 8px; }
-  .marca small { display: none; }
-  .busca { order: 5; flex-basis: 100%; max-width: none; }
-  .usuario .nome-usuario { display: none; }
-  main { padding: 12px; }
-  .funil { grid-auto-columns: 82vw; scroll-snap-type: x mandatory; }
-  .coluna { scroll-snap-align: start; min-height: 65vh; }
+  :root { --topo: 58px; }
+  .busca { margin-left: 0; }
+  .busca input { font-size: 16px; }
+  main { padding: 16px 12px 32px; }
+  .barra h2 { font-size: 19px; }
+  .barra .direita { margin-left: 0; width: 100%; }
+  .funil { grid-auto-columns: 84vw; scroll-snap-type: x mandatory; }
+  .coluna { scroll-snap-align: start; min-height: 64vh; }
+  .card .mover { width: 34px; height: 34px; background: var(--marinho-50); border-color: var(--borda); color: var(--marinho); }
   .grade { grid-template-columns: 1fr; }
   .secao { margin: 10px 10px 0; padding: 14px; }
   .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .kpi { padding: 12px; }
-  .kpi .valor { font-size: 20px; }
+  .kpi { padding: 12px 14px; }
+  .kpi .valor { font-size: 21px; }
+  .bloco, .meta-bloco { padding: 16px; }
+  .bloco > .tabela-rolagem { margin: 0 -16px -16px; }
+  .grafico .gb-linha { grid-template-columns: minmax(90px, 40%) 1fr; }
+  .campo input, .campo select, .campo textarea { font-size: 16px; }
+  .fundo-dialogo { align-items: end; padding: 0; }
+  .dialogo { border-radius: 16px 16px 0 0; max-width: none; padding: 20px 18px 24px; }
+  .dialogo .botoes .btn { flex: 1; }
 }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; } }
 
 /* ---------- Conversas ---------- */
 .conversas { display: grid; grid-template-columns: 340px 1fr; gap: 12px; height: calc(100vh - 150px); min-height: 420px; }
@@ -202,8 +376,6 @@ main { padding: 18px; }
 .secao.sem-margem { margin: 0 0 12px; }
 .opcoes-radio { display: flex; gap: 18px; flex-wrap: wrap; margin: 4px 0 6px; font-size: 14px; }
 .opcoes-radio label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
-.btn.perigo { background: #fdecea; color: var(--vermelho); }
-.btn.perigo:hover { background: #f9d6d2; }
 .lista li.feita .tarefa-titulo { text-decoration: line-through; color: var(--suave); }
 .lista .hora { font-weight: 700; min-width: 48px; }
 .etiqueta.visita { background: #e7f5ee; color: var(--verde); }
@@ -212,8 +384,6 @@ main { padding: 18px; }
 .link { text-align: left; }
 
 @media (max-width: 720px) {
-  .abas { overflow-x: auto; max-width: 100%; order: 4; flex-basis: 100%; }
-  .aba { white-space: nowrap; }
   .conversas { grid-template-columns: 1fr; height: auto; }
   .conversa-aberta { display: none; min-height: 70vh; }
   .conversa-aberta.aberta { display: flex; position: fixed; inset: 0; z-index: 40; border-radius: 0; }
@@ -351,7 +521,7 @@ details.ficha-bloco[open] summary { margin-bottom: 8px; }
 .campo-curto { width: 80px !important; display: inline-block; }
 #regras-distribuicao { margin-top: 18px; }
 #regras-distribuicao select, #regras-distribuicao input { border: 1px solid var(--borda); border-radius: 8px; padding: 7px 9px; background: var(--branco); font: inherit; font-size: 14px; }
-@media (max-width: 700px) { .lista-avisos { position: fixed; left: 8px; right: 8px; top: 110px; width: auto; } }
+@media (max-width: 700px) { .lista-avisos { position: fixed; left: 8px; right: 8px; top: 64px; width: auto; } }
 
 /* WhatsApp */
 .btn.whats { background: #1f8f4e; color: #fff; }
@@ -426,13 +596,44 @@ label.check input { width: 18px; height: 18px; }
   .monitor-integracoes { grid-template-columns: 1fr 1fr; gap: 6px; }
   .monitor-int { padding: 8px; font-size: 12px; }
 }
+.dialogo .botoes.mt { margin-top: 14px; }
+
+/* ---------- Telas 3.0 ---------- */
+.mt { margin-top: 14px; }
+.bloco.sem-pad { padding: 0; overflow: hidden; }
+.bloco.sem-pad > .tabela-rolagem { border-radius: var(--raio); }
+.bloco.sem-pad .tabela th:first-child, .bloco.sem-pad .tabela td:first-child { padding-left: 18px; }
+.bloco.sem-pad .tabela th:last-child, .bloco.sem-pad .tabela td:last-child { padding-right: 18px; }
+.bloco .tabela-rolagem { margin: 0 -20px -20px; }
+.bloco.sem-pad .tabela-rolagem { margin: 0; }
+.bloco .tabela th:first-child, .bloco .tabela td:first-child { padding-left: 20px; }
+.bloco .tabela th:last-child, .bloco .tabela td:last-child { padding-right: 20px; }
+.link-linha { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; background: none; border: 0; padding: 0; color: inherit; }
+.link-linha:hover strong { color: var(--marinho-3); text-decoration: underline; text-underline-offset: 2px; }
+.bloco .lista li { padding: 9px 0; }
+.titulo-grupo { margin: 26px 0 12px; font-size: 15px; color: var(--texto); }
+.info-linha small { display: block; }
+.entrada { width: auto; }
+.barra .direita .entrada { min-width: 160px; }
+#sub-conteudo > .barra h2 { font-size: 17px; }
+#regras-distribuicao { margin-top: 0; }
+.lateral .grupo-menu nav, nav.grupo-menu { display: flex; flex-direction: column; gap: 2px; }
+.selo-grav { border-radius: 999px; padding: 1px 8px; }
+@media (max-width: 720px) {
+  .bloco .tabela-rolagem { margin: 0 -16px -16px; }
+  .barra .direita .entrada { flex: 1; }
+}
 </style>
 </head>
 <body>
 <div id="login" class="tela-login"></div>
 <div id="app" class="oculto">
-  <header id="topo" class="topo"></header>
-  <main id="conteudo"></main>
+  <aside id="lateral" class="lateral" aria-label="Menu"></aside>
+  <div class="cortina" id="cortina"></div>
+  <div class="principal">
+    <header id="topo" class="topo"></header>
+    <main id="conteudo"></main>
+  </div>
 </div>
 <script>'use strict';
 /* CRM Monica Andrade Imóveis — painel de uma página só.
@@ -543,7 +744,7 @@ function opcoes(lista, atual) {
 let toastTimer;
 function aviso(msg, erro) {
   document.querySelectorAll('.toast').forEach((t) => t.remove());
-  const t = el('div', { class: 'toast' + (erro ? ' erro' : ''), role: 'status', text: msg });
+  const t = el('div', { class: 'toast ' + (erro ? 'erro' : 'ok'), role: erro ? 'alert' : 'status' }, icone(erro ? 'alerta' : 'check'), el('span', { text: msg }));
   document.body.append(t);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.remove(), erro ? 6000 : 2500);
@@ -951,6 +1152,8 @@ async function abrirMinhaSeguranca() {
     el('button', {
       class: 'btn perigo', type: 'button', id: 'btn-sair-todos', text: 'Sair de todos os aparelhos',
       onclick: async () => {
+        if (!await confirmar({ titulo: 'Sair de todos os aparelhos?', perigo: true, botao: 'Sair de todos',
+          texto: 'Todos os computadores e celulares, inclusive este, vão precisar entrar de novo.' })) return;
         await rpc('registrar_evento_2fa', { p_evento: 'sair_todos_aparelhos' }).catch(() => {});
         fecharModal(); sair('Você saiu de todos os aparelhos.', true);
       },
@@ -990,7 +1193,7 @@ async function iniciarApp() {
   montarTopo();
   // Endereços diretos: #painel abre o Painel do mês; #card=<id> abre um card.
   const destino = location.hash.slice(1);
-  irPara(['painel', 'imoveis', 'modelos', 'conversas', 'tarefas', 'calendario', 'metas', 'equipe', 'arquivados', 'privacidade', 'anuncios', 'monitoramento'].includes(destino) ? destino : 'funil');
+  irPara(/^card=/.test(destino) ? 'funil' : (destino || 'dashboard'));
   const m = /^card=([0-9a-f-]{36})$/.exec(destino);
   if (m) abrirCard(m[1]);
   vigiarUso();
@@ -1000,11 +1203,123 @@ async function iniciarApp() {
   if (!novidadesJaVistas()) setTimeout(abrirNovidades, 700);
 }
 
+/* ------------------------------------------------------------------ */
+/* Ícones (desenhados aqui; nada vem de fora)                          */
+/* ------------------------------------------------------------------ */
+const ICONES = {
+  dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  funil: '<rect x="3" y="4" width="5" height="15" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="16" rx="1.5"/>',
+  clientes: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.8 2.6 3 5.2"/>',
+  conversas: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>',
+  imoveis: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/>',
+  calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  tarefas: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
+  metas: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/>',
+  painel: '<path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/>',
+  equipe: '<circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.2"/><circle cx="19" cy="10" r="2.2"/><path d="M6.5 20c.5-3.2 2.8-5 5.5-5s5 1.8 5.5 5M1.5 19c.3-2 1.5-3.4 3.2-3.8M22.5 19c-.3-2-1.5-3.4-3.2-3.8"/>',
+  modelos: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  anuncios: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
+  privacidade: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
+  arquivados: '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',
+  propostas: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 11v8M14.3 12.8c-.4-.6-1.2-.9-2.3-.9-1.3 0-2.2.6-2.2 1.5 0 2 4.6 1 4.6 3.1 0 .9-1 1.5-2.4 1.5-1 0-1.9-.4-2.3-1"/>',
+  documentos: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  marketing: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  relatorios: '<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15.5 3.7A9 9 0 0 1 20.3 8.5H15.5z"/>',
+  automacoes: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  usuarios: '<circle cx="10" cy="8" r="4"/><path d="M3 21c.7-3.9 3.6-6 7-6 1.4 0 2.6.3 3.6.9"/><rect x="15" y="15" width="7" height="6" rx="1.2"/><path d="M16.5 15v-1.5a2 2 0 0 1 4 0V15"/>',
+  configuracoes: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  monitoramento: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  sino: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  sair: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  mover: '<path d="M5 9l-3 3 3 3M19 9l3 3-3 3M2 12h20"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  alerta: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.3"/>',
+  novidades: '<path d="M12 3l2.2 5.6L20 9.3l-4.5 3.9L17 19l-5-3-5 3 1.5-5.8L4 9.3l5.8-.7z"/>',
+  cadeado: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  mais: '<path d="M12 5v14M5 12h14"/>',
+  atualizar: '<path d="M20 11a8 8 0 0 0-14.9-3.5M4 4v4h4M4 13a8 8 0 0 0 14.9 3.5M20 20v-4h-4"/>',
+  baixar: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+  lixeira: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/>',
+  seta: '<path d="m9 6 6 6-6 6"/>',
+};
+function icone(nome) {
+  const s = el('span', { class: 'ico', 'aria-hidden': 'true' });
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.8'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
+  svg.innerHTML = ICONES[nome] || ''; // desenho fixo deste arquivo, nunca dado do banco
+  s.append(svg);
+  return s;
+}
+
+/* Estados de tela: erro com "tentar de novo", vazio, diálogo de confirmação e botão "salvando". */
+function erroTela(e, tentar) {
+  return el('div', { class: 'tela-erro', role: 'alert' }, icone('alerta'),
+    el('h3', { text: 'Não deu para carregar' }),
+    el('p', { text: mensagemErro(e) }),
+    el('button', { class: 'btn', type: 'button', onclick: tentar || (() => irPara(estado.aba)) }, icone('atualizar'), 'Tentar de novo'));
+}
+function vazioGrande(nomeIcone, texto, acao) {
+  return el('div', { class: 'vazio-grande' }, icone(nomeIcone), el('p', { text: texto }), acao || null);
+}
+function carregandoTela() { return el('div', { class: 'carregando', role: 'status', text: 'Carregando…' }); }
+/* Confirmação bonita (no lugar do "clique de novo"): devolve true/false. */
+function confirmar({ titulo, texto, botao = 'Confirmar', perigo = false }) {
+  return new Promise((resolver) => {
+    const fechar = (v) => { fundo.remove(); document.removeEventListener('keydown', tecla, true); resolver(v); };
+    const tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); fechar(false); } };
+    const ok = el('button', { class: 'btn ' + (perigo ? 'perigo-forte' : ''), type: 'button', id: 'btn-confirmar', text: botao, onclick: () => fechar(true) });
+    const fundo = el('div', { class: 'fundo-dialogo', onclick: (e) => { if (e.target === fundo) fechar(false); } },
+      el('div', { class: 'dialogo' + (perigo ? ' perigo' : ''), role: 'alertdialog', 'aria-modal': 'true', 'aria-label': titulo },
+        el('div', { class: 'ico-dialogo' }, icone(perigo ? 'alerta' : 'check')),
+        el('h3', { text: titulo }), texto ? el('p', { text: texto }) : null,
+        el('div', { class: 'botoes' }, el('button', { class: 'btn claro', type: 'button', text: 'Cancelar', onclick: () => fechar(false) }), ok)));
+    document.addEventListener('keydown', tecla, true);
+    document.body.append(fundo);
+    ok.focus();
+  });
+}
+/* Mostra o "girando" no botão enquanto a ação roda. */
+async function comCarregando(botao, fazer) {
+  botao.disabled = true; botao.classList.add('carregando-btn');
+  try { return await fazer(); } finally { botao.disabled = false; botao.classList.remove('carregando-btn'); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Menu lateral e topo                                                 */
+/* ------------------------------------------------------------------ */
+const MENU = [
+  { grupo: 'Principal', itens: [['dashboard', 'Dashboard'], ['funil', 'Funis'], ['clientes', 'Clientes'], ['conversas', 'Conversas'],
+    ['imoveis', 'Imóveis'], ['calendario', 'Agenda'], ['tarefas', 'Tarefas'], ['metas', 'Metas']] },
+  { grupo: 'Negócios', itens: [['propostas', 'Propostas'], ['documentos', 'Documentos']] },
+  { grupo: 'Gestão', gestao: true, itens: [['painel', 'Painel do mês'], ['relatorios', 'Relatórios'], ['marketing', 'Marketing'],
+    ['anuncios', 'Anúncios'], ['modelos', 'Modelos'], ['equipe', 'Equipe'], ['usuarios', 'Usuários'], ['automacoes', 'Automações'],
+    ['privacidade', 'Privacidade'], ['arquivados', 'Arquivados']] },
+];
+const TITULO_TELA = Object.fromEntries([...MENU.flatMap((g) => g.itens), ['configuracoes', 'Configurações'], ['monitoramento', 'Automações']]);
+const TELAS_GESTAO = ['painel', 'relatorios', 'marketing', 'anuncios', 'modelos', 'equipe', 'usuarios', 'automacoes', 'monitoramento', 'privacidade', 'arquivados'];
+function telas() {
+  const t = { dashboard: mostrarDashboard, funil: mostrarFunil, clientes: mostrarClientes, conversas: mostrarConversas, imoveis: mostrarImoveis,
+    calendario: mostrarCalendario, tarefas: mostrarTarefas, metas: mostrarMetas, propostas: mostrarPropostas, documentos: mostrarDocumentos,
+    configuracoes: mostrarConfiguracoes };
+  if (ehGestao()) Object.assign(t, { painel: mostrarPainel, relatorios: mostrarRelatorios, marketing: mostrarMarketing, anuncios: mostrarAnuncios,
+    modelos: mostrarModelos, equipe: mostrarEquipe, usuarios: mostrarUsuarios, automacoes: () => mostrarAutomacoes(),
+    monitoramento: () => mostrarAutomacoes('monitoramento'), privacidade: mostrarPrivacidade, arquivados: mostrarArquivados });
+  return t;
+}
+function montarLateral() {
+  const item = ([id, nome]) => el('button', { class: 'aba item-menu', type: 'button', 'data-aba': id, onclick: () => irPara(id) }, icone(id), el('span', { text: nome }));
+  $('lateral').replaceChildren(
+    el('div', { class: 'marca' }, el('span', { class: 'selo', text: 'MA' }), el('div', {}, 'Monica Andrade', el('small', { text: 'CRM Imobiliário' }))),
+    ...MENU.filter((g) => !g.gestao || ehGestao()).map((g) => el('nav', { class: 'grupo-menu', 'aria-label': g.grupo }, el('span', { text: g.grupo }), g.itens.map(item))),
+    el('div', { class: 'rodape-menu' }, item(['configuracoes', 'Configurações'])));
+  $('cortina').onclick = () => document.body.classList.remove('menu-aberto');
+}
 function montarTopo() {
-  const lista = [['funil', 'Funil'], ['imoveis', 'Imóveis'], ['conversas', 'Conversas'], ['tarefas', 'Tarefas'], ['calendario', 'Calendário'], ['metas', 'Metas']];
-  if (ehGestao()) lista.push(['painel', 'Painel do mês'], ['equipe', 'Equipe'], ['modelos', 'Modelos'], ['anuncios', 'Anúncios'], ['privacidade', 'Privacidade'], ['monitoramento', 'Monitoramento'], ['arquivados', 'Arquivados']);
-  const abas = lista.map(([id, nome]) => el('button', { class: 'aba', 'data-aba': id, text: nome, onclick: () => irPara(id) }));
-  const busca = el('input', { type: 'search', placeholder: 'Buscar nome, e-mail, telefone ou cargo', 'aria-label': 'Buscar contatos' });
+  montarLateral();
+  const busca = el('input', { type: 'search', placeholder: 'Buscar cliente por nome, e-mail, telefone ou cargo', 'aria-label': 'Buscar contatos' });
   const resultados = el('div', { class: 'resultados oculto' });
   let t;
   busca.addEventListener('input', () => {
@@ -1013,28 +1328,36 @@ function montarTopo() {
   });
   busca.addEventListener('keydown', (e) => { if (e.key === 'Escape') { busca.value = ''; resultados.classList.add('oculto'); } });
   document.addEventListener('click', (e) => { if (!e.target.closest('.busca')) resultados.classList.add('oculto'); });
+  const iniciais = (estado.eu.nome || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
   $('topo').replaceChildren(
-    el('div', { class: 'marca' }, 'Monica Andrade Imóveis', el('small', { text: 'CRM' })),
-    el('nav', { class: 'abas' }, abas),
-    el('div', { class: 'busca' }, busca, resultados),
+    el('button', { class: 'btn claro icone-so abrir-menu', type: 'button', 'aria-label': 'Abrir menu', onclick: () => document.body.classList.add('menu-aberto') }, icone('menu')),
+    el('span', { class: 'titulo-tela', id: 'titulo-tela' }),
+    el('div', { class: 'busca' }, icone('busca'), busca, resultados),
     el('div', { class: 'usuario' },
+      el('button', { class: 'btn claro pequeno so-largo', id: 'btn-disponivel', type: 'button', onclick: () => abrirDisponibilidade(estado.eu) }),
       el('div', { class: 'sino-caixa' },
-        el('button', { class: 'btn pequeno sino', id: 'sino', type: 'button', 'aria-label': 'Avisos', title: 'Avisos', onclick: alternarAvisos },
-          '🔔', el('span', { class: 'contador-avisos oculto', id: 'contador-avisos' })),
+        el('button', { class: 'btn claro icone-so sino', id: 'sino', type: 'button', 'aria-label': 'Avisos', title: 'Avisos', onclick: alternarAvisos },
+          icone('sino'), el('span', { class: 'contador-avisos oculto', id: 'contador-avisos' })),
         el('div', { class: 'lista-avisos oculto', id: 'lista-avisos' })),
-      el('button', { class: 'btn pequeno', id: 'btn-disponivel', type: 'button', onclick: () => abrirDisponibilidade(estado.eu) }),
-      el('button', { class: 'btn pequeno', type: 'button', text: '✨ Novidades', title: 'Ver de novo as novidades', onclick: () => abrirNovidades(true) }),
-      el('span', { class: 'nome-usuario', text: estado.eu.nome + ' · ' + (NOME_NIVEL[estado.eu.nivel] || '') }),
-      el('button', { class: 'btn pequeno', id: 'btn-seguranca', type: 'button', text: '🔒 Segurança', title: 'Senha, 2 etapas e aparelhos', onclick: abrirMinhaSeguranca }),
-      el('button', { class: 'btn pequeno', text: 'Sair', onclick: () => sair('Você saiu.') })));
+      el('button', { class: 'btn claro icone-so so-largo', type: 'button', title: 'Ver de novo as novidades', 'aria-label': 'Novidades', onclick: () => abrirNovidades(true) }, icone('novidades')),
+      el('button', { class: 'btn claro icone-so', id: 'btn-seguranca', type: 'button', title: 'Minha segurança: senha, 2 etapas e aparelhos', 'aria-label': 'Minha segurança', onclick: abrirMinhaSeguranca }, icone('cadeado')),
+      el('div', { class: 'quem-sou' }, el('span', { class: 'avatar', text: iniciais, title: estado.eu.nome }),
+        el('span', { class: 'nome-usuario' }, estado.eu.nome, el('small', { text: NOME_NIVEL[estado.eu.nivel] || '' }))),
+      el('button', { class: 'btn claro icone-so', type: 'button', title: 'Sair', 'aria-label': 'Sair', onclick: () => sair('Você saiu.') }, icone('sair'))));
 }
 
 function irPara(aba) {
+  const t = telas();
+  if (!t[aba]) aba = 'dashboard';
   estado.aba = aba;
-  document.querySelectorAll('.aba').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === aba));
-  const telas = { funil: mostrarFunil, imoveis: mostrarImoveis, conversas: mostrarConversas, tarefas: mostrarTarefas, calendario: mostrarCalendario, metas: mostrarMetas };
-  if (ehGestao()) Object.assign(telas, { painel: mostrarPainel, equipe: mostrarEquipe, modelos: mostrarModelos, anuncios: mostrarAnuncios, privacidade: mostrarPrivacidade, monitoramento: mostrarMonitoramento, arquivados: mostrarArquivados });
-  (telas[aba] || mostrarFunil)();
+  const marcada = aba === 'monitoramento' ? 'automacoes' : aba;
+  document.querySelectorAll('.aba').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === marcada));
+  if ($('titulo-tela')) $('titulo-tela').textContent = TITULO_TELA[aba] || '';
+  document.title = (TITULO_TELA[aba] ? TITULO_TELA[aba] + ' · ' : '') + 'CRM Monica Andrade Imóveis';
+  document.body.classList.remove('menu-aberto');
+  if (location.hash !== '#' + aba && !/^#card=/.test(location.hash)) history.replaceState(null, '', '#' + aba);
+  window.scrollTo(0, 0);
+  t[aba]();
 }
 
 /* ------------------------------------------------------------------ */
@@ -1045,16 +1368,30 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '2.1',
+  versao: '3.0',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
+    { desde: '3.0', titulo: 'Casa nova, mesmo endereço', ir: 'dashboard', destaque: '#lateral',
+      texto: 'O CRM ganhou roupa nova: tudo agora fica no menu da esquerda (no celular, no botão ☰ lá em cima). Nada sumiu, só ficou mais arrumado. Pode explorar sem medo, nenhum botão aqui morde.' },
+    { desde: '3.0', titulo: 'Seu dia num olhar', ir: 'dashboard', destaque: '#dash-kpis',
+      texto: 'O Dashboard é a nova página inicial: tarefas de hoje, próximas ações dos seus clientes e a agenda da semana. Clique num número para ir direto ao assunto.' },
+    { desde: '3.0', titulo: 'Clientes em lista', ir: 'clientes', destaque: '#filtros-clientes',
+      texto: 'Em Clientes você vê todos os seus contatos numa tabela, com filtros por etapa, interesse e situação. Clicou, abriu o card.' },
+    { desde: '3.0', titulo: 'Mover card sem arrastar', ir: 'funil', destaque: '.card .mover',
+      texto: 'No funil, cada card tem o botão ⇆: toque nele e escolha a nova etapa. Ótimo no celular, onde arrastar com o dedo é quase um esporte radical. Arrastar continua funcionando no computador.' },
+    { desde: '3.0', titulo: 'Propostas e documentos à mão', ir: 'propostas', destaque: '#conteudo',
+      texto: 'Propostas e Documentos reúnem o que está espalhado pelos cards: valores oferecidos, fichas cadastrais e arquivos. Cada um vê só o que já podia ver.' },
+    { desde: '3.0', titulo: 'Relatórios e marketing', ir: 'relatorios', destaque: '#rel-funil', gestao: true,
+      texto: 'Relatórios mostra o funil de conversão do mês, leads por origem e por dia e o desempenho de cada pessoa (dá para exportar). Marketing mostra quais canais e campanhas trazem cliente qualificado.' },
+    { desde: '3.0', titulo: 'Arrumamos as gavetas', ir: 'automacoes', destaque: '.subabas', gestao: true,
+      texto: 'Cadastro e acessos ficaram em Usuários; Equipe mostra setores, disponibilidade e resultado do mês; Automações reúne distribuição de leads, rotinas e monitoramento de erros; os backups estão em Configurações.' },
     { desde: '2.1', titulo: 'Plantão de erros 24 horas', ir: 'monitoramento', destaque: '#monitor-resumo', gestao: true,
       texto: 'A aba Monitoramento mostra tudo que deu errado nas integrações: formulário do site, Webhook da Meta, Gmail, IA, rotinas, backups e conexão com o Supabase. Cada linha tem data, hora, o que falhou, a situação e quantas tentativas o CRM já fez sozinho. Erro crítico também toca o sino.' },
     { desde: '2.1', titulo: 'Tentou, falhou, tentou de novo', ir: 'monitoramento', destaque: '#tabela-monitor', gestao: true,
       texto: 'Erro passageiro o CRM tenta resolver sozinho (5 minutos, 10, 20...), sem criar lead repetido. Se mesmo assim não der, use "Reprocessar" na linha. "Ignorar" é para alarme falso; ele só volta se acontecer de novo. Senha, token, telefone e e-mail nunca aparecem aqui: o CRM tapa tudo com asteriscos.' },
-    { desde: '2.0', titulo: 'Seguro morreu de velho (e backup também)', ir: 'equipe', destaque: '#secao-backups', gestao: true,
+    { desde: '2.0', titulo: 'Seguro morreu de velho (e backup também)', ir: 'configuracoes', destaque: '#secao-backups', gestao: true,
       texto: 'No fim da tela Equipe está a seção Backups: o banco é copiado todo dia, os documentos e fotos todo domingo, e toda segunda o CRM testa se a cópia volta de verdade, num ambiente separado. Se algo falhar, o sino avisa. É o tipo de coisa que a gente torce para nunca precisar.' },
     { desde: '1.9', titulo: 'Cliente com direitos (e o CRM sabe disso)', ir: null, destaque: '.card',
       texto: 'No fim de cada card tem a seção Privacidade (LGPD): registre se o cliente autorizou receber ofertas por WhatsApp, e-mail ou ligação, e use "+ Pedido do titular" quando ele pedir para ver, corrigir ou apagar os dados. A Gestão é avisada e tem 15 dias para responder.' },
@@ -1078,7 +1415,7 @@ const NOVIDADES = {
       texto: 'Quando um cliente cair com você, o sino 🔔 acende. Clique nele para abrir o card. Os leads agora se distribuem sozinhos, até com o CRM fechado: ninguém fica sem atendimento enquanto você almoça.' },
     { desde: '1.4', titulo: 'Folga sem culpa', ir: null, destaque: '#btn-disponivel',
       texto: 'Vai sair, tirar férias ou está de atestado? Clique em "🟢 Disponível" e pause. Os leads novos vão para os colegas do setor e os seus clientes continuam com você.' },
-    { desde: '1.4', titulo: 'Quem recebe o quê', ir: 'equipe', destaque: '#regras-distribuicao', gestao: true,
+    { desde: '1.4', titulo: 'Quem recebe o quê', ir: 'automacoes', destaque: '#regras-distribuicao', gestao: true,
       texto: 'No fim da tela Equipe ficam as regras: qual setor recebe cada tipo de lead, quanto tempo esperar a IA e se o setor divide por rodízio ou para quem tem menos clientes.' },
     { desde: '1.3', titulo: 'Chegou a vitrine de imóveis', ir: 'imoveis', destaque: '#btn-imovel',
       texto: 'Nova aba Imóveis: cadastre cada imóvel com valores, características, fotos e vídeos. Os documentos (escritura, matrícula…) ficam num cofre que só a Gestão, o Contrato e quem cadastrou abrem. Corretor sem foto do imóvel é como garçom sem cardápio.' },
@@ -1088,7 +1425,7 @@ const NOVIDADES = {
       texto: 'Abra um card e role até "Imóveis": ligue os imóveis que o cliente curtiu ou clique em "Sugerir imóveis compatíveis". O CRM cruza tipo, bairro, orçamento e quartos e dá uma nota de 0 a 100. Cupido imobiliário, só que sem flecha.' },
     { desde: '1.2', titulo: 'Ficha do cliente caprichada', ir: 'funil', destaque: '.card',
       texto: 'Abra um card: agora ele tem Dados pessoais, Perfil financeiro, Interesse imobiliário e Informações comerciais, com etiquetas e observações. Só o nome é obrigatório; o resto você preenche conforme o cliente se abre. Tudo que muda fica no histórico, igual fofoca de condomínio, só que organizada.' },
-    { desde: '1.1', titulo: 'Cada um no seu quadrado', ir: 'equipe', destaque: '#btn-cadastrar', gestao: true,
+    { desde: '1.1', titulo: 'Cada um no seu quadrado', ir: 'usuarios', destaque: '#btn-cadastrar', gestao: true,
       texto: 'Agora a Gestão cadastra a equipe aqui mesmo: nome, e-mail, nível (Gestão, Atendente ou Vendedor) e setor. O CRM gera uma senha provisória. Ninguém se promove sozinho, nem a chefia.' },
     { desde: '1.1', titulo: 'Metas com barrinha', ir: 'metas', destaque: '#metas-minhas, #metas-equipe',
       texto: 'Suas metas do mês, com atendimentos, visitas, vendas e faturamento. A barrinha enche conforme você trabalha. Ela não aceita suborno, só resultado.' },
@@ -1226,8 +1563,8 @@ async function carregarContatos() {
 
 async function mostrarFunil() {
   const main = $('conteudo');
-  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
-  try { await carregarContatos(); } catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  main.replaceChildren(carregandoTela());
+  try { await carregarContatos(); } catch (e) { main.replaceChildren(erroTela(e)); return; }
   const colunas = ETAPAS.map(([id, nome]) => {
     const doEtapa = estado.contatos.filter((c) => c.etapa === id);
     const cards = el('div', { class: 'cards' },
@@ -1240,9 +1577,9 @@ async function mostrarFunil() {
     el('div', { class: 'barra' },
       el('h2', { text: ehGestao() ? 'Funil da imobiliária' : 'Meu funil' }),
       el('div', { class: 'direita' },
-        el('button', { class: 'btn claro', text: 'Atualizar', onclick: mostrarFunil }),
-        el('button', { class: 'btn claro', text: 'Exportar', onclick: exportar }),
-        el('button', { class: 'btn', text: '+ Novo contato', onclick: novoContato }))),
+        el('button', { class: 'btn claro', type: 'button', onclick: mostrarFunil }, icone('atualizar'), el('span', { class: 'so-largo', text: 'Atualizar' })),
+        el('button', { class: 'btn claro', type: 'button', onclick: exportar }, icone('baixar'), 'Exportar'),
+        el('button', { class: 'btn', type: 'button', onclick: novoContato }, icone('mais'), 'Novo contato'))),
     el('div', { class: 'funil', id: 'funil' }, colunas));
 }
 
@@ -1258,7 +1595,12 @@ function cartao(c) {
       ehGestao() && !c.responsavel_id ? el('span', { class: 'etiqueta perdido', text: 'Sem responsável' }) : null),
     c.proxima_acao ? el('div', { class: 'prox' + (atrasada ? ' atrasada' : '') },
       '▸ ' + c.proxima_acao + (c.proxima_acao_em ? ' · ' + fmtDataHora(c.proxima_acao_em) : '')) : null);
-  card.addEventListener('keydown', (e) => { if (e.key === 'Enter') abrirCard(c.id); });
+  // Alternativa ao arrastar (celular, teclado ou quem prefere tocar): botão "Mover para…".
+  const mover = el('button', { class: 'mover', type: 'button', title: 'Mover para outra etapa', 'aria-label': 'Mover ' + c.nome + ' para outra etapa' }, icone('mover'));
+  mover.addEventListener('pointerdown', (e) => e.stopPropagation());
+  mover.addEventListener('click', (e) => { e.stopPropagation(); escolherEtapa(c, card); });
+  card.append(mover);
+  card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === card) abrirCard(c.id); });
   ativarArrastar(card, c);
   return card;
 }
@@ -1334,12 +1676,28 @@ function ativarArrastar(card, c) {
   card.addEventListener('click', () => { if (!card.dataset.arrastou) abrirCard(c.id); });
 }
 
+/* Lista das etapas para escolher com um toque. */
+function escolherEtapa(c, card) {
+  const fundo = el('div', { class: 'fundo-dialogo', onclick: (e) => { if (e.target === fundo) fechar(); } });
+  const fechar = () => { fundo.remove(); document.removeEventListener('keydown', tecla, true); card.focus(); };
+  const tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); fechar(); } };
+  const botoes = ETAPAS.map(([id, nome]) => el('button', { type: 'button', class: id === c.etapa ? 'atual' : '', disabled: id === c.etapa, 'data-etapa': id,
+    onclick: async () => { fechar(); const col = document.querySelector('.coluna[data-etapa="' + id + '"]'); await mudarEtapa(c, id, card, col); } },
+  el('span', { text: nome }), id === c.etapa ? el('span', { class: 'etiqueta', text: 'Etapa atual' }) : icone('seta')));
+  fundo.append(el('div', { class: 'dialogo', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Mover card', id: 'escolher-etapa' },
+    el('h3', { text: 'Mover ' + c.nome }), el('p', { text: 'Escolha a nova etapa do funil.' }),
+    el('div', { class: 'lista-etapas' }, botoes),
+    el('div', { class: 'botoes mt' }, el('button', { class: 'btn claro', type: 'button', text: 'Cancelar', onclick: fechar }))));
+  document.addEventListener('keydown', tecla, true);
+  document.body.append(fundo);
+  (botoes.find((b) => !b.disabled) || botoes[0]).focus();
+}
+
 async function mudarEtapa(c, nova, card, col) {
   const antiga = c.etapa;
   c.etapa = nova;
-  const lista = col.querySelector('.cards');
-  lista.querySelector('.vazio')?.remove();
-  lista.prepend(card);
+  const lista = col && col.querySelector('.cards');
+  if (lista) { lista.querySelector('.vazio')?.remove(); lista.prepend(card); }
   try {
     const r = await salvarContato(c, { etapa: nova });
     if (r.ok) aviso('Movido para ' + NOME_ETAPA[nova]);
@@ -1393,7 +1751,7 @@ function novoContato() {
         });
         fecharModal();
         aviso('Contato criado');
-        await mostrarFunil();
+        irPara(estado.aba === 'clientes' ? 'clientes' : 'funil');
         abrirCard(novo.id);
       } catch (e) { aviso(mensagemErro(e), true); botao.disabled = false; }
     },
@@ -1433,7 +1791,7 @@ function fecharModal() {
 }
 
 async function abrirCard(id) {
-  abrirModal('Carregando…', [el('div', { class: 'carregando', text: 'Carregando…' })]);
+  abrirModal('Carregando…', [carregandoTela()]);
   let c, visitas, propostas, historico, tarefas, atendimentos;
   try {
     [[c], tarefas, visitas, propostas, historico, atendimentos] = await Promise.all([
@@ -1761,10 +2119,10 @@ async function mostrarPainel(mesEscolhido) {
   const hoje = new Date();
   const mes = mesEscolhido || `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
   const seletor = el('input', { type: 'month', value: mes, 'aria-label': 'Mês', onchange: (e) => e.target.value && mostrarPainel(e.target.value) });
-  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  main.replaceChildren(carregandoTela());
   let d;
   try { d = await rpc('painel_mes', { p_mes: mes + '-01' }); }
-  catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  catch (e) { main.replaceChildren(erroTela(e)); return; }
 
   const kpi = (rotulo, valor, detalhe) => el('div', { class: 'kpi' },
     el('div', { class: 'rotulo', text: rotulo }), el('div', { class: 'valor', text: valor }), detalhe ? el('div', { class: 'detalhe', text: detalhe }) : null);
@@ -1838,10 +2196,10 @@ async function mostrarMetas(mesEscolhido) {
   const hoje = new Date();
   const mes = mesEscolhido || `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
   const seletor = el('input', { type: 'month', value: mes, 'aria-label': 'Mês', onchange: (e) => e.target.value && mostrarMetas(e.target.value) });
-  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  main.replaceChildren(carregandoTela());
   let linhas;
   try { linhas = await rpc('desempenho_mes', { p_mes: mes + '-01' }); }
-  catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  catch (e) { main.replaceChildren(erroTela(e)); return; }
 
   const minha = linhas.find((l) => l.equipe_id === estado.eu.id);
   const blocoMeu = minha ? el('div', { class: 'metas-minhas', id: 'metas-minhas' },
@@ -1925,7 +2283,7 @@ function mostrarSenhaProvisoria(titulo, nome, email, senha) {
       el('div', {}, el('span', { class: 'quando', text: 'E-mail' }), el('strong', { text: email })),
       el('div', {}, el('span', { class: 'quando', text: 'Senha provisória' }), el('strong', { class: 'senha', text: senha }))),
     el('p', { class: 'quando', text: 'Mande por um canal privado (WhatsApp direto para a pessoa), nunca em grupo.' }))],
-  el('div', { class: 'rodape-modal' }, copiar, el('button', { class: 'btn claro', text: 'Fechar', onclick: () => { fecharModal(); mostrarEquipe(); } })));
+  el('div', { class: 'rodape-modal' }, copiar, el('button', { class: 'btn claro', text: 'Fechar', onclick: () => { fecharModal(); irPara(estado.aba); } })));
 }
 
 function abrirCadastroFuncionario() {
@@ -1978,7 +2336,7 @@ function abrirEdicaoFuncionario(p) {
       salvar.disabled = true;
       try {
         await rpc('salvar_membro', { p_membro: p.id, p_nome: nome.value.trim(), p_nivel: nivel.value, p_setor: setor.value, p_ativo: ativo.checked, p_recebe_leads: recebe.checked });
-        aviso('Salvo'); fecharModal(); await recarregarEquipe(); mostrarEquipe();
+        aviso('Salvo'); fecharModal(); await recarregarEquipe(); irPara(estado.aba);
       } catch (e) { aviso(mensagemErro(e), true); salvar.disabled = false; }
     },
   },
@@ -2033,32 +2391,31 @@ async function recarregarEquipe() {
   estado.equipe = Object.fromEntries(equipe.map((p) => [p.id, p]));
 }
 
-async function mostrarEquipe() {
+async function mostrarUsuarios() {
   const main = $('conteudo');
-  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  main.replaceChildren(carregandoTela());
   let pessoas;
   try { pessoas = await api('GET', 'equipe?select=id,nome,email,nivel,setor_id,ativo,recebe_leads,indisponivel_ate,trocar_senha,exige_2fa,criado_em&order=ativo.desc,nome.asc'); }
-  catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  catch (e) { main.replaceChildren(erroTela(e)); return; }
   const linha = (p) => el('tr', { class: p.ativo ? '' : 'inativo' },
     el('td', {}, el('strong', { text: p.nome }), p.id === estado.eu.id ? el('span', { class: 'quando', text: ' (você)' }) : null,
       el('div', { class: 'quando', text: p.email })),
     el('td', {}, el('span', { class: 'etiqueta nivel-' + p.nivel, text: NOME_NIVEL[p.nivel] || p.nivel })),
     el('td', { text: NOME_SETOR[p.setor_id] || p.setor_id }),
     el('td', { text: p.recebe_leads ? 'Sim' : 'Não' }),
-    el('td', {}, p.ativo ? el('button', { class: 'link', type: 'button', text: textoDisponivel(p), onclick: () => abrirDisponibilidade(p, mostrarEquipe) }) : '—'),
+    el('td', {}, p.ativo ? el('button', { class: 'link', type: 'button', text: textoDisponivel(p), onclick: () => abrirDisponibilidade(p, () => irPara(estado.aba)) }) : '—'),
     el('td', { text: !p.ativo ? 'Desativada' : p.trocar_senha ? 'Aguardando 1º acesso' : 'Ativa' }),
     el('td', { class: 'col-2fa', text: p.nivel === 'gestao' ? 'Obrigatória' : p.exige_2fa ? 'Exigida' : 'Opcional' }),
     el('td', {}, el('button', { class: 'btn pequeno claro', type: 'button', text: 'Editar', onclick: () => abrirEdicaoFuncionario(p) })));
   main.replaceChildren(
-    el('div', { class: 'barra' }, el('h2', { text: 'Equipe' }),
-      el('div', { class: 'direita' }, el('button', { class: 'btn', id: 'btn-cadastrar', type: 'button', text: '+ Cadastrar funcionário', onclick: abrirCadastroFuncionario }))),
-    el('div', { class: 'meta-bloco' },
+    el('div', { class: 'barra' }, el('h2', { text: 'Usuários e acessos' }),
+      el('div', { class: 'direita' }, el('button', { class: 'btn', id: 'btn-cadastrar', type: 'button', onclick: abrirCadastroFuncionario }, icone('mais'), 'Cadastrar funcionário')),
+      el('p', { class: 'sub', text: 'Quem entra no CRM, com qual nível, e a verificação em 2 etapas de cada pessoa.' })),
+    el('div', { class: 'bloco' },
       el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-equipe' },
         el('thead', {}, el('tr', {}, ['Pessoa', 'Nível', 'Setor', 'Recebe leads', 'Disponível', 'Situação', '2 etapas', ''].map((t) => el('th', { text: t })))),
         el('tbody', {}, pessoas.map(linha))))),
-    el('p', { class: 'quando', text: 'Gestão: acesso total. Atendente e Vendedor: só os próprios clientes, cards, atendimentos, visitas, reuniões e metas. Ninguém muda o próprio nível.' }),
-    await secaoRegrasDistribuicao(),
-    await secaoBackups());
+    el('p', { class: 'quando', text: 'Gestão: acesso total. Atendente e Vendedor: só os próprios clientes, cards, atendimentos, visitas, reuniões e metas. Ninguém muda o próprio nível.' }));
 }
 
 /* Backups (Gestão, na tela Equipe): só mostra o que o GitHub registrou. */
@@ -2110,8 +2467,8 @@ const CARTOES_MONITOR = ['formulario_site', 'gmail', 'webhook_meta', 'leads_meta
 async function mostrarMonitoramento(filtro) {
   filtro = filtro || estado.filtroMonitor || 'abertos';
   estado.filtroMonitor = filtro;
-  const main = $('conteudo');
-  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  const main = $('sub-conteudo') || $('conteudo');
+  main.replaceChildren(carregandoTela());
   let d;
   try { d = await rpc('monitor_painel', { p_status: filtro }); }
   catch (e) {
@@ -2189,6 +2546,477 @@ async function mostrarMonitoramento(filtro) {
       : el('div', { class: 'vazio', id: 'tabela-monitor', text: filtro === 'abertos' ? 'Nenhum problema aberto. Tudo funcionando. 🎉' : 'Nada por aqui.' }));
 }
 
+/* ================================================================== */
+/* Telas do menu novo (3.0)                                           */
+/* Tudo o que aparece aqui vem do banco já filtrado pelas regras de   */
+/* acesso: cada pessoa só recebe o que pode ver.                      */
+/* ================================================================== */
+const hojeISO = () => new Date().toISOString();
+const inicioDoDia = (d = new Date()) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const fimDoDia = (d = new Date()) => { const x = new Date(d); x.setHours(23, 59, 59, 999); return x; };
+const mesAtual = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}`; };
+const fmtNum = (n) => Number(n || 0).toLocaleString('pt-BR');
+const NOME_INTERESSE = { compra: 'Compra', aluguel: 'Locação', locador: 'Locador', indefinido: 'Ainda não sabe' };
+const NOME_SITUACAO = { ativo: 'Ativo', perdido: 'Perdido', chaves_entregues: 'Chaves entregues' };
+
+function cabecalho(titulo, sub, ...acoes) {
+  return el('div', { class: 'barra' }, el('h2', { text: titulo }),
+    acoes.length ? el('div', { class: 'direita' }, acoes) : null,
+    sub ? el('p', { class: 'sub', text: sub }) : null);
+}
+function kpiCard(rotulo, valor, detalhe, opcoes = {}) {
+  const tag = opcoes.ir ? 'button' : 'div';
+  return el(tag, { class: 'kpi' + (opcoes.alerta ? ' alerta' : ''), type: opcoes.ir ? 'button' : null, onclick: opcoes.ir ? () => irPara(opcoes.ir) : null },
+    el('div', { class: 'rotulo', text: rotulo }), el('div', { class: 'valor', text: String(valor) }), detalhe ? el('div', { class: 'detalhe', text: detalhe }) : null);
+}
+function bloco(titulo, conteudo, acao, id) {
+  return el('section', { class: 'bloco', id: id || null }, el('div', { class: 'cabeca' }, el('h3', { text: titulo }), acao || null), conteudo);
+}
+function etiquetaEtapa(etapa, situacao) {
+  if (situacao === 'perdido') return el('span', { class: 'etiqueta perdido', text: 'Perdido' });
+  if (situacao === 'chaves_entregues') return el('span', { class: 'etiqueta bom', text: 'Chaves entregues' });
+  return el('span', { class: 'etiqueta', text: NOME_ETAPA[etapa] || etapa });
+}
+function etiquetaInteresse(i) {
+  return i && i !== 'indefinido' ? el('span', { class: 'etiqueta ' + i, text: NOME_INTERESSE[i] || i }) : el('span', { class: 'etiqueta neutra', text: 'Ainda não sabe' });
+}
+
+/* Gráfico de barras horizontais: uma série só (marinho), valor escrito no fim de cada barra. */
+function graficoBarras(itens, formato = fmtNum, rotuloAria = 'Gráfico') {
+  const max = Math.max(1, ...itens.map((i) => Number(i.valor) || 0));
+  if (!itens.length) return el('div', { class: 'vazio', text: 'Sem dados no período.' });
+  return el('div', { class: 'grafico', role: 'img', 'aria-label': rotuloAria + ': ' + itens.map((i) => i.rotulo + ' ' + formato(i.valor)).join(', ') },
+    itens.map((i) => {
+      const barra = el('div', { class: 'gb-barra' });
+      requestAnimationFrame(() => { barra.style.width = ((Number(i.valor) || 0) / max * 100) + '%'; });
+      return el('div', { class: 'gb-linha', title: i.rotulo + ': ' + formato(i.valor) + (i.dica ? ' · ' + i.dica : '') },
+        el('span', { class: 'gb-rotulo', text: i.rotulo }),
+        el('span', { class: 'gb-trilho' }, barra, el('span', { class: 'gb-valor', text: formato(i.valor) + (i.extra ? ' · ' + i.extra : '') })));
+    }));
+}
+/* Colunas por dia (uma série), com o valor ao passar o mouse. */
+function graficoColunas(serie, rotuloAria) {
+  const max = Math.max(1, ...serie.map((s) => s.valor));
+  const total = serie.reduce((a, s) => a + s.valor, 0);
+  return el('div', { role: 'img', 'aria-label': rotuloAria + ': total ' + total },
+    el('div', { class: 'colunas-graf' }, serie.map((s) => {
+      const b = el('div');
+      requestAnimationFrame(() => { b.style.height = (s.valor / max * 100) + '%'; });
+      return el('div', { class: 'cg', 'data-dica': s.rotulo + ': ' + s.valor }, b);
+    })),
+    el('div', { class: 'eixo-x' }, el('span', { text: serie[0] ? serie[0].rotulo : '' }), el('span', { text: serie.length ? serie[serie.length - 1].rotulo : '' })));
+}
+function contarPor(lista, chave, nomes) {
+  const m = new Map();
+  for (const x of lista) { const k = typeof chave === 'function' ? chave(x) : x[chave]; if (k === null || k === undefined || k === '') continue; m.set(k, (m.get(k) || 0) + 1); }
+  return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ rotulo: nomes ? (nomes[k] || k) : k, valor: v, chave: k }));
+}
+function baixarCsv(nome, cab, linhas) {
+  const celula = (v) => { let t = v === null || v === undefined ? '' : String(v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+  const csv = '﻿' + [cab.map(celula).join(';'), ...linhas.map((l) => l.map(celula).join(';'))].join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = el('a', { href: url, download: nome + '-' + new Date().toISOString().slice(0, 10) + '.csv' });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function tabela(cabecalhos, linhas, id) {
+  return el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: id || null },
+    el('thead', {}, el('tr', {}, cabecalhos.map((h) => (Array.isArray(h) ? el('th', { class: h[1], text: h[0] }) : el('th', { text: h }))))),
+    el('tbody', {}, linhas)));
+}
+
+/* ---------------------------- Dashboard ---------------------------- */
+async function mostrarDashboard() {
+  const main = $('conteudo');
+  main.replaceChildren(el('div', { class: 'esqueleto' }, el('div'), el('div'), el('div')));
+  const agora = new Date(), em7 = new Date(Date.now() + 7 * 864e5);
+  let contatos, tarefas, visitas, monitor = null;
+  try {
+    [contatos, tarefas, visitas] = await Promise.all([
+      api('GET', 'contatos?select=id,nome,etapa,interesse,origem,responsavel_id,proxima_acao,proxima_acao_em,criado_em' +
+        '&arquivado_em=is.null&anonimizado_em=is.null&situacao=eq.ativo&order=atualizado_em.desc&limit=3000'),
+      api('GET', 'tarefas?select=id,titulo,prazo,contato_id&feita_em=is.null&responsavel_id=eq.' + q(estado.eu.id) + '&order=prazo.asc.nullslast&limit=300'),
+      api('GET', 'visitas?select=id,contato_id,data_hora,tipo,status&status=eq.agendada&data_hora=gte.' + q(agora.toISOString()) + '&data_hora=lt.' + q(em7.toISOString()) + '&order=data_hora.asc&limit=200'),
+    ]);
+    if (ehGestao()) monitor = await rpc('monitor_painel', { p_status: 'abertos' }).catch(() => null);
+  } catch (e) { main.replaceChildren(erroTela(e)); return; }
+  const nomes = Object.fromEntries(contatos.map((c) => [c.id, c.nome]));
+  const ateHoje = tarefas.filter((t) => t.prazo && new Date(t.prazo) <= fimDoDia());
+  const atrasadas = tarefas.filter((t) => t.prazo && new Date(t.prazo) < agora);
+  const hora = agora.getHours();
+  const saudacao = (hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite') + ', ' + (estado.eu.nome || '').split(' ')[0];
+
+  const kpis = [
+    kpiCard('Tarefas até hoje', ateHoje.length, atrasadas.length ? atrasadas.length + ' atrasada(s)' : 'Nada atrasado', { ir: 'tarefas', alerta: atrasadas.length > 0 }),
+    kpiCard('Visitas e reuniões', visitas.length, 'nos próximos 7 dias', { ir: 'calendario' }),
+  ];
+  if (ehGestao()) {
+    const novosHoje = contatos.filter((c) => new Date(c.criado_em) >= inicioDoDia()).length;
+    const semResp = contatos.filter((c) => !c.responsavel_id).length;
+    kpis.unshift(kpiCard('Leads novos hoje', novosHoje, 'entraram no CRM hoje', { ir: 'clientes' }));
+    kpis.push(kpiCard('Sem responsável', semResp, semResp ? 'esperando distribuição' : 'Todos com alguém', { ir: 'funil', alerta: semResp > 0 }));
+    if (monitor) kpis.push(kpiCard('Problemas nas integrações', monitor.contagem.abertos, monitor.contagem.criticos ? monitor.contagem.criticos + ' crítico(s)' : 'Tudo funcionando', { ir: 'automacoes', alerta: monitor.contagem.criticos > 0 }));
+  }
+
+  const comAcao = contatos.filter((c) => c.proxima_acao).sort((a, b) => new Date(a.proxima_acao_em || '2999-01-01') - new Date(b.proxima_acao_em || '2999-01-01')).slice(0, 7);
+  const listaAcoes = comAcao.length ? el('ul', { class: 'lista' }, comAcao.map((c) => {
+    const atrasada = c.proxima_acao_em && new Date(c.proxima_acao_em) < agora;
+    return el('li', { class: 'clicavel' },
+      el('button', { class: 'link-linha', type: 'button', onclick: () => abrirCard(c.id) },
+        el('strong', { text: c.nome }), el('span', { class: 'quando' + (atrasada ? ' atrasada' : ''), text: c.proxima_acao + (c.proxima_acao_em ? ' · ' + fmtDataHora(c.proxima_acao_em) : '') })));
+  })) : el('div', { class: 'vazio', text: 'Nenhuma próxima ação marcada nos cards.' });
+  const listaAgenda = visitas.length ? el('ul', { class: 'lista' }, visitas.slice(0, 7).map((v) => el('li', {},
+    el('button', { class: 'link-linha', type: 'button', onclick: () => abrirCard(v.contato_id) },
+      el('strong', { text: nomes[v.contato_id] || 'Cliente' }),
+      el('span', { class: 'quando', text: (NOME_TIPO_VISITA[v.tipo] || 'Visita') + ' · ' + fmtDataHora(v.data_hora) })))))
+    : el('div', { class: 'vazio', text: 'Nenhuma visita ou reunião nos próximos 7 dias.' });
+  const listaTarefas = ateHoje.length ? el('ul', { class: 'lista' }, ateHoje.slice(0, 7).map((t) => el('li', {},
+    el('button', { class: 'link-linha', type: 'button', onclick: () => (t.contato_id ? abrirCard(t.contato_id) : irPara('tarefas')) },
+      el('strong', { text: t.titulo }),
+      el('span', { class: 'quando' + (new Date(t.prazo) < agora ? ' atrasada' : ''), text: fmtDataHora(t.prazo) + (t.contato_id && nomes[t.contato_id] ? ' · ' + nomes[t.contato_id] : '') })))))
+    : el('div', { class: 'vazio', text: 'Nenhuma tarefa para hoje. 👏' });
+
+  const partes = [
+    cabecalho(saudacao, 'Resumo do seu dia no CRM.',
+      el('button', { class: 'btn claro', type: 'button', onclick: mostrarDashboard }, icone('atualizar'), el('span', { class: 'so-largo', text: 'Atualizar' })),
+      el('button', { class: 'btn', type: 'button', onclick: novoContato }, icone('mais'), 'Novo contato')),
+    el('div', { class: 'kpis', id: 'dash-kpis' }, kpis),
+    el('div', { class: 'grade-3 mt' },
+      bloco('Tarefas de hoje', listaTarefas, el('button', { class: 'btn fantasma-btn pequeno', type: 'button', text: 'Ver todas', onclick: () => irPara('tarefas') })),
+      bloco('Próximas ações', listaAcoes, el('button', { class: 'btn fantasma-btn pequeno', type: 'button', text: 'Funil', onclick: () => irPara('funil') })),
+      bloco('Agenda da semana', listaAgenda, el('button', { class: 'btn fantasma-btn pequeno', type: 'button', text: 'Agenda', onclick: () => irPara('calendario') }))),
+  ];
+  if (ehGestao()) {
+    const porEtapa = ETAPAS.map(([id, nome]) => ({ rotulo: nome, valor: contatos.filter((c) => c.etapa === id).length }));
+    const desde = new Date(Date.now() - 30 * 864e5);
+    const origens = contarPor(contatos.filter((c) => new Date(c.criado_em) >= desde), 'origem', CANAIS);
+    partes.push(el('div', { class: 'grade-2 mt' },
+      bloco('Funil agora', graficoBarras(porEtapa, fmtNum, 'Clientes ativos por etapa'), null, 'dash-funil'),
+      bloco('De onde vieram os leads (30 dias)', graficoBarras(origens, fmtNum, 'Leads por origem'), el('button', { class: 'btn fantasma-btn pequeno', type: 'button', text: 'Relatórios', onclick: () => irPara('relatorios') }))));
+  }
+  main.replaceChildren(...partes);
+}
+
+/* ---------------------------- Clientes ----------------------------- */
+async function mostrarClientes() {
+  const main = $('conteudo');
+  main.replaceChildren(carregandoTela());
+  let lista;
+  try {
+    lista = await api('GET', 'contatos?select=id,nome,telefone,email,etapa,interesse,origem,situacao,responsavel_id,proxima_acao,proxima_acao_em,criado_em,etiquetas,restrito_em' +
+      '&arquivado_em=is.null&anonimizado_em=is.null&order=criado_em.desc&limit=5000');
+  } catch (e) { main.replaceChildren(erroTela(e)); return; }
+  const f = estado.filtroClientes || (estado.filtroClientes = { texto: '', etapa: '', interesse: '', situacao: 'ativo', resp: '', pagina: 0 });
+  const semAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const corpo = el('div');
+  const desenhar = () => {
+    const t = semAcento(f.texto), dig = f.texto.replace(/\D/g, '');
+    const vis = lista.filter((c) => (!f.etapa || c.etapa === f.etapa) && (!f.interesse || c.interesse === f.interesse)
+      && (!f.situacao || c.situacao === f.situacao) && (!f.resp || (f.resp === '-' ? !c.responsavel_id : c.responsavel_id === f.resp))
+      && (!t || semAcento(c.nome).includes(t) || semAcento(c.email).includes(t) || (dig.length >= 3 && String(c.telefone || '').includes(dig))));
+    const porPagina = 50, paginas = Math.max(1, Math.ceil(vis.length / porPagina));
+    f.pagina = Math.min(f.pagina, paginas - 1);
+    const fatia = vis.slice(f.pagina * porPagina, (f.pagina + 1) * porPagina);
+    const linhas = fatia.map((c) => el('tr', { class: 'clicavel', tabindex: 0, onclick: () => abrirCard(c.id), onkeydown: (e) => { if (e.key === 'Enter') abrirCard(c.id); } },
+      el('td', {}, el('strong', { text: c.nome }), c.restrito_em ? el('span', { class: 'etiqueta ruim', text: 'Restrito' }) : null,
+        el('div', { class: 'quando', text: [c.telefone, c.email].filter(Boolean).join(' · ') })),
+      el('td', {}, etiquetaEtapa(c.etapa, c.situacao)),
+      el('td', {}, etiquetaInteresse(c.interesse)),
+      el('td', { text: CANAIS[c.origem] || c.origem }),
+      ehGestao() ? el('td', {}, c.responsavel_id ? nomeEquipe(c.responsavel_id) : el('span', { class: 'etiqueta atencao', text: 'Sem responsável' })) : null,
+      el('td', {}, c.proxima_acao ? el('span', { class: 'quando' + (c.proxima_acao_em && new Date(c.proxima_acao_em) < new Date() ? ' atrasada' : ''), text: c.proxima_acao + (c.proxima_acao_em ? ' · ' + fmtDataHora(c.proxima_acao_em) : '') }) : el('span', { class: 'quando', text: '—' })),
+      el('td', { class: 'quando', text: fmtData(c.criado_em) })));
+    corpo.replaceChildren(
+      vis.length ? el('div', { class: 'bloco sem-pad' }, tabela(['Cliente', 'Etapa', 'Interesse', 'Origem', ...(ehGestao() ? ['Responsável'] : []), 'Próxima ação', 'Entrou em'], linhas, 'tabela-clientes'))
+        : vazioGrande('clientes', f.texto || f.etapa || f.interesse || f.resp ? 'Nenhum cliente com esses filtros.' : 'Nenhum cliente ainda.'),
+      vis.length > porPagina ? el('div', { class: 'paginacao' },
+        el('span', { text: `${f.pagina * porPagina + 1}–${Math.min(vis.length, (f.pagina + 1) * porPagina)} de ${fmtNum(vis.length)}` }),
+        el('div', { class: 'direita' },
+          el('button', { class: 'btn claro pequeno', type: 'button', text: 'Anterior', disabled: f.pagina === 0, onclick: () => { f.pagina--; desenhar(); } }),
+          el('button', { class: 'btn claro pequeno', type: 'button', text: 'Próxima', disabled: f.pagina >= paginas - 1, onclick: () => { f.pagina++; desenhar(); } })))
+        : el('div', { class: 'paginacao' }, el('span', { text: fmtNum(vis.length) + ' cliente(s)' })));
+  };
+  const muda = (k) => (e) => { f[k] = e.target.value; f.pagina = 0; desenhar(); };
+  let tBusca;
+  const busca = el('input', { type: 'search', placeholder: 'Nome, e-mail ou telefone', value: f.texto, 'aria-label': 'Filtrar clientes',
+    oninput: (e) => { clearTimeout(tBusca); tBusca = setTimeout(() => { f.texto = e.target.value; f.pagina = 0; desenhar(); }, 200); } });
+  main.replaceChildren(
+    cabecalho('Clientes', ehGestao() ? 'Todos os contatos da imobiliária.' : 'Os clientes que estão com você.',
+      el('button', { class: 'btn claro', type: 'button', onclick: exportar }, icone('baixar'), 'Exportar'),
+      el('button', { class: 'btn', type: 'button', onclick: novoContato }, icone('mais'), 'Novo contato')),
+    el('div', { class: 'filtros', id: 'filtros-clientes' }, busca,
+      el('select', { 'aria-label': 'Etapa', onchange: muda('etapa') }, opcoes([['', 'Todas as etapas'], ...ETAPAS], f.etapa)),
+      el('select', { 'aria-label': 'Interesse', onchange: muda('interesse') }, opcoes([['', 'Todo interesse'], ...Object.entries(NOME_INTERESSE)], f.interesse)),
+      el('select', { 'aria-label': 'Situação', onchange: muda('situacao') }, opcoes([['', 'Toda situação'], ...Object.entries(NOME_SITUACAO)], f.situacao)),
+      ehGestao() ? el('select', { 'aria-label': 'Responsável', onchange: muda('resp') }, opcoes([['', 'Todos os responsáveis'], ['-', 'Sem responsável'],
+        ...Object.values(estado.equipe).filter((p) => p.ativo).map((p) => [p.id, p.nome])], f.resp)) : null),
+    corpo);
+  desenhar();
+}
+
+/* ---------------------------- Propostas ---------------------------- */
+async function mostrarPropostas(filtro) {
+  filtro = filtro ?? estado.filtroPropostas ?? '';
+  estado.filtroPropostas = filtro;
+  const main = $('conteudo');
+  main.replaceChildren(carregandoTela());
+  let props, nomes;
+  try {
+    [props, nomes] = await Promise.all([
+      api('GET', 'propostas?select=id,contato_id,valor,condicoes,status,criado_por,criado_em&order=criado_em.desc&limit=1000'),
+      nomesDosContatos()]);
+  } catch (e) { main.replaceChildren(erroTela(e)); return; }
+  const soma = (st) => props.filter((p) => p.status === st).reduce((a, p) => a + Number(p.valor || 0), 0);
+  const conta = (st) => props.filter((p) => p.status === st).length;
+  const vis = props.filter((p) => !filtro || p.status === filtro);
+  const cor = { em_aberto: 'atencao', aceita: 'bom', recusada: 'ruim' };
+  main.replaceChildren(
+    cabecalho('Propostas', 'Valores oferecidos aos clientes. Para registrar uma proposta, abra o card do cliente.'),
+    el('div', { class: 'kpis' },
+      kpiCard('Em aberto', conta('em_aberto'), fmtReais(soma('em_aberto'))),
+      kpiCard('Aceitas', conta('aceita'), fmtReais(soma('aceita'))),
+      kpiCard('Recusadas', conta('recusada'), fmtReais(soma('recusada')))),
+    el('div', { class: 'subabas mt' }, [['', 'Todas'], ['em_aberto', 'Em aberto'], ['aceita', 'Aceitas'], ['recusada', 'Recusadas']].map(([v, t]) =>
+      el('button', { class: 'subaba' + (v === filtro ? ' ativa' : ''), type: 'button', text: t, onclick: () => mostrarPropostas(v) }))),
+    vis.length ? el('div', { class: 'bloco sem-pad' }, tabela(['Cliente', ['Valor', 'num'], 'Condições', 'Situação', 'Feita por', 'Data'],
+      vis.map((p) => el('tr', { class: 'clicavel', tabindex: 0, onclick: () => abrirCard(p.contato_id), onkeydown: (e) => { if (e.key === 'Enter') abrirCard(p.contato_id); } },
+        el('td', {}, el('strong', { text: nomes[p.contato_id] || 'Cliente' })),
+        el('td', { class: 'num', text: fmtReais(p.valor) }),
+        el('td', { class: 'quando', text: p.condicoes || '—' }),
+        el('td', {}, el('span', { class: 'etiqueta ' + (cor[p.status] || ''), text: STATUS_PROPOSTA[p.status] || p.status })),
+        el('td', { text: nomeEquipe(p.criado_por) || '—' }),
+        el('td', { class: 'quando', text: fmtData(p.criado_em) }))), 'tabela-propostas'))
+      : vazioGrande('propostas', 'Nenhuma proposta ' + (filtro ? 'nesta situação.' : 'registrada ainda.')));
+}
+
+/* ---------------------------- Documentos --------------------------- */
+async function mostrarDocumentos(aba) {
+  aba = aba || estado.abaDocumentos || 'fichas';
+  estado.abaDocumentos = aba;
+  const main = $('conteudo');
+  main.replaceChildren(carregandoTela());
+  let itens, nomes;
+  try {
+    [itens, nomes] = await Promise.all([
+      aba === 'fichas'
+        ? api('GET', 'fichas_cadastrais?select=id,contato_id,modelo,status,enviada_em,devolvida_em,decidida_em,documentos&order=enviada_em.desc&limit=500')
+        : api('GET', 'arquivos?select=id,contato_id,tipo,nome_original,caminho,enviado_por,criado_em&tipo=neq.foto&tipo=neq.video&order=criado_em.desc&limit=500'),
+      nomesDosContatos()]);
+  } catch (e) { main.replaceChildren(erroTela(e)); return; }
+  const cor = { enviada: 'neutra', devolvida: 'atencao', aprovada: 'bom', recusada: 'ruim' };
+  const conteudo = aba === 'fichas'
+    ? (itens.length ? el('div', { class: 'bloco sem-pad' }, tabela(['Cliente', 'Modelo', 'Situação', 'Documentos', 'Criada em', 'Decidida em'],
+      itens.map((f) => {
+        const m = MODELOS_FICHA[f.modelo] || { nome: f.modelo, docs: [] };
+        const docs = f.documentos || {};
+        const rec = (m.docs || []).filter(([k]) => docs[k] && docs[k].recebido).length;
+        return el('tr', { class: 'clicavel', tabindex: 0, onclick: () => abrirCard(f.contato_id), onkeydown: (e) => { if (e.key === 'Enter') abrirCard(f.contato_id); } },
+          el('td', {}, el('strong', { text: nomes[f.contato_id] || 'Cliente' })),
+          el('td', { text: m.nome }),
+          el('td', {}, el('span', { class: 'etiqueta ' + (cor[f.status] || ''), text: STATUS_FICHA[f.status] || f.status })),
+          el('td', { text: `${rec} de ${(m.docs || []).length}` }),
+          el('td', { class: 'quando', text: fmtData(f.enviada_em) }),
+          el('td', { class: 'quando', text: fmtData(f.decidida_em) || '—' }));
+      }), 'tabela-fichas')) : vazioGrande('documentos', 'Nenhuma ficha cadastral que você possa ver.'))
+    : (itens.length ? el('div', { class: 'bloco sem-pad' }, tabela(['Arquivo', 'Cliente', 'Enviado por', 'Data', ''],
+      itens.map((a) => el('tr', {},
+        el('td', {}, el('strong', { text: a.nome_original || 'Documento' }), el('div', { class: 'quando', text: a.tipo === 'documento_ficha' ? 'Documento da ficha' : 'Outro' })),
+        el('td', {}, el('button', { class: 'link', type: 'button', text: nomes[a.contato_id] || 'Cliente', onclick: () => abrirCard(a.contato_id) })),
+        el('td', { text: nomeEquipe(a.enviado_por) || '—' }),
+        el('td', { class: 'quando', text: fmtData(a.criado_em) }),
+        el('td', {}, el('button', { class: 'btn claro pequeno', type: 'button', text: 'Abrir', onclick: () => abrirDocumento(a.caminho) })))), 'tabela-arquivos'))
+      : vazioGrande('documentos', 'Nenhum documento que você possa ver.'));
+  main.replaceChildren(
+    cabecalho('Documentos', 'Fichas cadastrais e documentos dos clientes. Cada documento aberto fica registrado (LGPD).'),
+    el('div', { class: 'subabas' }, [['fichas', 'Fichas cadastrais'], ['arquivos', 'Arquivos enviados']].map(([v, t]) =>
+      el('button', { class: 'subaba' + (v === aba ? ' ativa' : ''), type: 'button', text: t, onclick: () => mostrarDocumentos(v) }))),
+    conteudo);
+}
+
+/* ---------------------------- Relatórios (Gestão) ------------------ */
+async function mostrarRelatorios(mes) {
+  mes = mes || estado.mesRelatorio || mesAtual();
+  estado.mesRelatorio = mes;
+  const main = $('conteudo');
+  main.replaceChildren(carregandoTela());
+  const [a, m] = mes.split('-').map(Number);
+  const ini = new Date(a, m - 1, 1), fim = new Date(a, m, 1);
+  let leads, vendas;
+  try {
+    [leads, vendas] = await Promise.all([
+      api('GET', 'contatos?select=id,origem,interesse,etapa,situacao,responsavel_id,criado_em,data_em_contato,data_apresentacao_imovel,data_proposta,data_visita_agendada,data_ficha_cadastral,data_fechamento,data_perdido' +
+        '&criado_em=gte.' + q(ini.toISOString()) + '&criado_em=lt.' + q(fim.toISOString()) + '&limit=20000'),
+      api('GET', 'contatos?select=id,responsavel_id,valor_negocio,data_chaves_entregues&situacao=eq.chaves_entregues' +
+        '&data_chaves_entregues=gte.' + q(ini.toISOString()) + '&data_chaves_entregues=lt.' + q(fim.toISOString()) + '&limit=5000'),
+    ]);
+  } catch (e) { main.replaceChildren(erroTela(e)); return; }
+  const n = leads.length;
+  const pct = (x) => (n ? Math.round((x / n) * 100) + '%' : '0%');
+  const chegou = (campo) => leads.filter((c) => c[campo]).length;
+  const funil = [['Novo lead', n], ...ETAPAS.slice(1).map(([id, nome]) => [nome, chegou(DATA_ETAPA[id])])]
+    .map(([rotulo, valor]) => ({ rotulo, valor, extra: pct(valor) }));
+  const origens = contarPor(leads, 'origem', CANAIS).map((o) => Object.assign(o, { extra: pct(o.valor) }));
+  const dias = new Date(a, m, 0).getDate();
+  const porDia = Array.from({ length: dias }, (_, i) => ({ rotulo: String(i + 1).padStart(2, '0') + '/' + String(m).padStart(2, '0'), valor: 0 }));
+  leads.forEach((c) => { porDia[new Date(c.criado_em).getDate() - 1].valor++; });
+  const perdidos = leads.filter((c) => c.situacao === 'perdido' || c.data_perdido).length;
+  const faturamento = vendas.reduce((s, c) => s + Number(c.valor_negocio || 0), 0);
+  const porPessoa = new Map();
+  const linhaDe = (id) => porPessoa.get(id) || porPessoa.set(id, { leads: 0, contato: 0, propostas: 0, visitas: 0, perdidos: 0, vendas: 0, fat: 0 }).get(id);
+  leads.forEach((c) => { const l = linhaDe(c.responsavel_id || '-'); l.leads++; if (c.data_em_contato) l.contato++; if (c.data_proposta) l.propostas++; if (c.data_visita_agendada) l.visitas++; if (c.situacao === 'perdido') l.perdidos++; });
+  vendas.forEach((c) => { const l = linhaDe(c.responsavel_id || '-'); l.vendas++; l.fat += Number(c.valor_negocio || 0); });
+  const pessoas = [...porPessoa.entries()].sort((x, y) => y[1].leads - x[1].leads);
+  const nomeP = (id) => (id === '-' ? 'Sem responsável' : nomeEquipe(id) || 'Ex-funcionário');
+  const seletor = el('input', { type: 'month', value: mes, class: 'entrada', 'aria-label': 'Mês do relatório', onchange: (e) => e.target.value && mostrarRelatorios(e.target.value) });
+  const exportarRel = () => {
+    baixarCsv('relatorio-' + mes, ['Pessoa', 'Leads', 'Em contato', 'Propostas', 'Visitas', 'Perdidos', 'Vendas (chaves)', 'Faturamento'],
+      pessoas.map(([id, l]) => [nomeP(id), l.leads, l.contato, l.propostas, l.visitas, l.perdidos, l.vendas, l.fat]));
+    aviso('Relatório exportado');
+  };
+  main.replaceChildren(
+    cabecalho('Relatórios', 'Leads que entraram no mês escolhido e até onde chegaram no funil. Vendas contam no mês da entrega das chaves.',
+      seletor, el('button', { class: 'btn claro', type: 'button', onclick: exportarRel }, icone('baixar'), 'Exportar')),
+    el('div', { class: 'kpis' },
+      kpiCard('Leads no mês', fmtNum(n)),
+      kpiCard('Chegaram a "Em contato"', pct(chegou('data_em_contato')), fmtNum(chegou('data_em_contato')) + ' leads'),
+      kpiCard('Receberam proposta', pct(chegou('data_proposta')), fmtNum(chegou('data_proposta')) + ' leads'),
+      kpiCard('Perdidos', fmtNum(perdidos), pct(perdidos) + ' dos leads'),
+      kpiCard('Vendas (chaves)', fmtNum(vendas.length), fmtReais(faturamento))),
+    el('div', { class: 'grade-2 mt' },
+      bloco('Funil de conversão', graficoBarras(funil, fmtNum, 'Leads do mês por etapa alcançada'), null, 'rel-funil'),
+      bloco('Leads por origem', graficoBarras(origens, fmtNum, 'Leads por origem'), null, 'rel-origem')),
+    bloco('Leads por dia', graficoColunas(porDia, 'Leads por dia no mês')),
+    bloco('Desempenho por pessoa', pessoas.length ? tabela(['Pessoa', ['Leads', 'num'], ['Em contato', 'num'], ['Propostas', 'num'], ['Visitas', 'num'], ['Perdidos', 'num'], ['Vendas', 'num'], ['Faturamento', 'num']],
+      pessoas.map(([id, l]) => el('tr', {}, el('td', { text: nomeP(id) }), ...[l.leads, l.contato, l.propostas, l.visitas, l.perdidos, l.vendas].map((v) => el('td', { class: 'num', text: fmtNum(v) })),
+        el('td', { class: 'num', text: fmtReais(l.fat) }))), 'tabela-relatorio') : el('div', { class: 'vazio', text: 'Sem leads no mês.' })));
+}
+
+/* ---------------------------- Marketing (Gestão) ------------------- */
+async function mostrarMarketing() {
+  const main = $('conteudo');
+  main.replaceChildren(carregandoTela());
+  const desde = new Date(Date.now() - 30 * 864e5).toISOString();
+  let leads, anuncios;
+  try {
+    [leads, anuncios] = await Promise.all([
+      api('GET', 'contatos?select=id,origem,campanha,etapa,data_apresentacao_imovel,situacao&criado_em=gte.' + q(desde) + '&limit=20000'),
+      api('GET', 'leads_anuncios?select=campanha_nome,plataforma,recebido_em&recebido_em=gte.' + q(desde) + '&limit=5000').catch(() => []),
+    ]);
+  } catch (e) { main.replaceChildren(erroTela(e)); return; }
+  const origens = contarPor(leads, 'origem', CANAIS).map((o) => {
+    const doCanal = leads.filter((c) => c.origem === o.chave);
+    const qual = doCanal.filter((c) => c.data_apresentacao_imovel).length;
+    return Object.assign(o, { extra: (doCanal.length ? Math.round(qual / doCanal.length * 100) : 0) + '% qualificados' });
+  });
+  const campanhas = contarPor(anuncios, (x) => x.campanha_nome || 'Sem nome').slice(0, 8);
+  const plataformas = contarPor(anuncios, 'plataforma', PLATAFORMAS_META);
+  const atalho = (id, titulo, texto) => el('button', { class: 'atalho', type: 'button', onclick: () => irPara(id) }, icone(id), el('div', {}, el('strong', { text: titulo }), el('span', { text: texto })));
+  main.replaceChildren(
+    cabecalho('Marketing', 'De onde vêm os clientes nos últimos 30 dias e quais campanhas trazem gente de verdade. "Qualificado" = chegou à apresentação do imóvel.'),
+    el('div', { class: 'kpis' },
+      kpiCard('Leads em 30 dias', fmtNum(leads.length)),
+      kpiCard('Vindos de anúncios', fmtNum(anuncios.length), 'formulários do Facebook e Instagram'),
+      kpiCard('Qualificados', fmtNum(leads.filter((c) => c.data_apresentacao_imovel).length), 'chegaram à apresentação')),
+    el('div', { class: 'grade-2 mt' },
+      bloco('Leads por canal', graficoBarras(origens, fmtNum, 'Leads por canal'), null, 'mkt-canais'),
+      bloco('Campanhas de anúncio', campanhas.length ? graficoBarras(campanhas, fmtNum, 'Leads por campanha') : el('div', { class: 'vazio', text: 'Nenhum lead de anúncio nos últimos 30 dias.' }))),
+    plataformas.length ? bloco('Anúncios por plataforma', graficoBarras(plataformas, fmtNum, 'Leads de anúncio por plataforma')) : null,
+    el('h3', { class: 'titulo-grupo', text: 'Ferramentas' }),
+    el('div', { class: 'atalhos' },
+      atalho('anuncios', 'Anúncios', 'Formulários da Meta e API de Conversões'),
+      atalho('modelos', 'Modelos de mensagem', 'Textos prontos para o WhatsApp'),
+      atalho('privacidade', 'Autorizações (LGPD)', 'Quem aceitou receber ofertas')));
+}
+
+/* ---------------------------- Equipe (Gestão) ---------------------- */
+async function mostrarEquipe() {
+  const main = $('conteudo');
+  main.replaceChildren(carregandoTela());
+  let pessoas, desempenho, ativos;
+  try {
+    [pessoas, desempenho, ativos] = await Promise.all([
+      api('GET', 'equipe?select=id,nome,nivel,setor_id,ativo,recebe_leads,indisponivel_ate&ativo=eq.true&order=nome.asc'),
+      rpc('desempenho_mes', { p_mes: mesAtual() + '-01' }),
+      api('GET', 'contatos?select=responsavel_id&situacao=eq.ativo&arquivado_em=is.null&limit=20000'),
+    ]);
+  } catch (e) { main.replaceChildren(erroTela(e)); return; }
+  const carga = new Map(); ativos.forEach((c) => carga.set(c.responsavel_id, (carga.get(c.responsavel_id) || 0) + 1));
+  const des = Object.fromEntries(desempenho.map((d) => [d.equipe_id, d]));
+  const setores = ['gestao', 'atendimento', 'vendas', 'contrato', 'encerramento'];
+  const disponiveis = pessoas.filter((p) => !indisponivel(p)).length;
+  main.replaceChildren(
+    cabecalho('Equipe', 'Quem está em cada setor, disponibilidade e resultado do mês.',
+      el('button', { class: 'btn claro', type: 'button', onclick: () => irPara('usuarios') }, icone('usuarios'), 'Usuários e acessos')),
+    el('div', { class: 'kpis' },
+      kpiCard('Pessoas ativas', pessoas.length),
+      kpiCard('Disponíveis agora', disponiveis, pessoas.length - disponiveis ? (pessoas.length - disponiveis) + ' pausada(s)' : 'Todos recebendo'),
+      kpiCard('Clientes ativos', fmtNum(ativos.length), 'em todos os funis')),
+    ...setores.map((s) => {
+      const doSetor = pessoas.filter((p) => p.setor_id === s);
+      if (!doSetor.length) return null;
+      return bloco(NOME_SETOR[s] || s, tabela(['Pessoa', 'Disponível', ['Clientes ativos', 'num'], ['Leads no mês', 'num'], ['Atendimentos', 'num'], ['Visitas', 'num'], ['Vendas', 'num'], ['Faturamento', 'num']],
+        doSetor.map((p) => { const d = des[p.id] || {}; return el('tr', {},
+          el('td', {}, el('strong', { text: p.nome }), ' ', el('span', { class: 'etiqueta nivel-' + p.nivel, text: NOME_NIVEL[p.nivel] })),
+          el('td', {}, el('button', { class: 'link', type: 'button', text: textoDisponivel(p), onclick: () => abrirDisponibilidade(p, () => irPara('equipe')) })),
+          el('td', { class: 'num', text: fmtNum(carga.get(p.id)) }),
+          ...[d.leads_recebidos, d.atendimentos, d.visitas, d.vendas].map((v) => el('td', { class: 'num', text: fmtNum(v) })),
+          el('td', { class: 'num', text: fmtReais(d.faturamento) })); })));
+    }));
+}
+
+/* ---------------------------- Automações (Gestão) ------------------ */
+async function mostrarAutomacoes(sub) {
+  sub = sub || 'distribuicao';
+  const main = $('conteudo');
+  const area = el('div', { id: 'sub-conteudo' }, carregandoTela());
+  main.replaceChildren(
+    cabecalho('Automações', 'O que o CRM faz sozinho e como está funcionando.'),
+    el('div', { class: 'subabas' }, [['distribuicao', 'Distribuição de leads'], ['monitoramento', 'Monitoramento de erros'], ['rotinas', 'Rotinas automáticas']].map(([v, t]) =>
+      el('button', { class: 'subaba' + (v === sub ? ' ativa' : ''), type: 'button', 'data-sub': v, text: t, onclick: () => { estado.aba = v === 'monitoramento' ? 'monitoramento' : 'automacoes'; mostrarAutomacoes(v); } }))),
+    area);
+  if (sub === 'monitoramento') return mostrarMonitoramento();
+  if (sub === 'distribuicao') { area.replaceChildren(await secaoRegrasDistribuicao()); return; }
+  const rotinas = [
+    ['Distribuição de leads', 'A cada minuto', 'Entrega cada lead novo ao setor certo, por rodízio, só para quem está disponível.'],
+    ['Leitura do Gmail e da OLX', 'A cada 2 minutos', 'Traz os e-mails de clientes para o CRM (quando o Gmail estiver ligado).'],
+    ['Primeiro atendimento com IA', 'Na hora', 'Responde o cliente, descobre se é compra ou aluguel e trata por Senhor/Senhora.'],
+    ['Leads de anúncio da Meta', 'Na hora + conferência a cada 30 min', 'Busca leads de formulário que o aviso da Meta não trouxe.'],
+    ['API de Conversões', 'A cada 10 minutos', 'Conta à Meta quais leads viraram clientes (quando ligada).'],
+    ['Monitoramento de erros', 'A cada 5 minutos', 'Confere as integrações, tenta de novo o que falhou e avisa a Gestão.'],
+    ['Backup do banco', 'Todo dia, 3h30', 'Cópia cifrada fora do Supabase, guardada por 30 dias.'],
+    ['Backup dos arquivos', 'Domingo, 4h', 'Fotos e documentos copiados e cifrados, guardados por 15 dias.'],
+    ['Teste de restauração', 'Segunda, 5h30', 'Abre o último backup num ambiente separado e confere se está completo.'],
+  ];
+  area.replaceChildren(el('div', { class: 'bloco sem-pad' }, tabela(['Rotina', 'Quando roda', 'O que faz'],
+    rotinas.map(([n, quando, oque]) => el('tr', {}, el('td', {}, el('strong', { text: n })), el('td', { text: quando }), el('td', { class: 'quando', text: oque }))))),
+  el('p', { class: 'quando', text: 'Se alguma delas falhar, aparece em "Monitoramento de erros" e, se for crítico, no sino.' }));
+}
+
+/* ---------------------------- Configurações ------------------------ */
+async function mostrarConfiguracoes() {
+  const main = $('conteudo');
+  const eu = estado.eu;
+  const linha = (rotulo, valor) => el('span', {}, el('small', { class: 'quando', text: rotulo }), el('strong', { text: valor || '—' }));
+  const atalho = (id, titulo, texto) => el('button', { class: 'atalho', type: 'button', onclick: () => irPara(id) }, icone(id), el('div', {}, el('strong', { text: titulo }), el('span', { text: texto })));
+  main.replaceChildren(
+    cabecalho('Configurações', 'Sua conta e, para a Gestão, os ajustes do sistema.'),
+    bloco('Minha conta', el('div', {},
+      el('div', { class: 'info-linha' }, linha('Nome', eu.nome), linha('E-mail', eu.email), linha('Nível', NOME_NIVEL[eu.nivel]), linha('Setor', NOME_SETOR[eu.setor_id])),
+      el('div', { class: 'acoes-linha' },
+        el('button', { class: 'btn', type: 'button', id: 'cfg-seguranca', onclick: abrirMinhaSeguranca }, icone('cadeado'), 'Senha, 2 etapas e aparelhos'),
+        el('button', { class: 'btn claro', type: 'button', onclick: () => abrirDisponibilidade(estado.eu) }, textoDisponivel(estado.eu)),
+        el('button', { class: 'btn claro', type: 'button', onclick: () => abrirNovidades(true) }, icone('novidades'), 'Ver as novidades')))),
+    ehGestao() ? el('div', {},
+      el('h3', { class: 'titulo-grupo', text: 'Sistema' }),
+      el('div', { class: 'atalhos' },
+        atalho('usuarios', 'Usuários e acessos', 'Cadastrar, níveis e 2 etapas'),
+        atalho('automacoes', 'Automações', 'Distribuição, rotinas e erros'),
+        atalho('privacidade', 'Privacidade (LGPD)', 'Finalidades, prazos e pedidos'),
+        atalho('anuncios', 'Integração com a Meta', 'Formulários e conversões'),
+        atalho('modelos', 'Modelos de mensagem', 'Textos do WhatsApp')),
+      await secaoBackups()) : null);
+}
+
 /* ------------------------------------------------------------------ */
 /* Conversas                                                           */
 /* ------------------------------------------------------------------ */
@@ -2196,15 +3024,15 @@ const AUTOR = { cliente: 'Cliente', equipe: 'Equipe', ia: 'IA' };
 
 async function mostrarConversas(selecionado) {
   const main = $('conteudo');
-  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  main.replaceChildren(carregandoTela());
   let lista;
-  try { lista = await rpc('minhas_conversas'); } catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  try { lista = await rpc('minhas_conversas'); } catch (e) { main.replaceChildren(erroTela(e)); return; }
   const painel = el('div', { class: 'conversa-aberta' }, el('div', { class: 'vazio', text: 'Escolha uma conversa.' }));
   const abrir = async (item, botao) => {
     document.querySelectorAll('.conversa-item.ativa').forEach((b) => b.classList.remove('ativa'));
     if (botao) botao.classList.add('ativa');
     painel.classList.add('aberta');
-    painel.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+    painel.replaceChildren(carregandoTela());
     try {
       const [c] = await api('GET', 'contatos?select=' + COLUNAS_CONTATO + '&id=eq.' + q(item.contato_id));
       painel.replaceChildren(
@@ -2235,7 +3063,7 @@ async function mostrarConversas(selecionado) {
 
 // Mensagens de um contato + caixa de resposta. Usada na tela Conversas e no card.
 function painelConversa(c) {
-  const caixa = el('div', { class: 'mensagens' }, el('div', { class: 'carregando', text: 'Carregando…' }));
+  const caixa = el('div', { class: 'mensagens' }, carregandoTela());
   const carregar = async () => {
     try {
       const msgs = await api('GET', 'mensagens?select=*&contato_id=eq.' + q(c.id) + '&order=enviada_em.asc&limit=500');
@@ -2326,17 +3154,13 @@ function secaoTransferir(c) {
 }
 
 function secaoArquivar(c) {
-  const botao = el('button', { class: 'btn pequeno perigo', type: 'button', text: 'Apagar contato' });
-  let confirmando = false;
+  const botao = el('button', { class: 'btn pequeno perigo', type: 'button' }, icone('lixeira'), 'Apagar contato');
   botao.addEventListener('click', async () => {
-    if (!confirmando) {
-      confirmando = true;
-      botao.textContent = 'Clique de novo para confirmar';
-      setTimeout(() => { confirmando = false; botao.textContent = 'Apagar contato'; }, 4000);
-      return;
-    }
+    const ok = await confirmar({ titulo: 'Apagar ' + c.nome + '?', perigo: true, botao: 'Apagar contato',
+      texto: 'O contato some para a equipe. A Gestão consegue recuperar em até 30 dias; depois disso ele é apagado de vez.' });
+    if (!ok) return;
     try {
-      await rpc('arquivar_contato', { p_contato: c.id });
+      await comCarregando(botao, () => rpc('arquivar_contato', { p_contato: c.id }));
       aviso('Contato apagado. A Gestão pode recuperar em até 30 dias.');
       fecharModal(); irPara(estado.aba);
     } catch (e) { aviso(mensagemErro(e), true); }
@@ -2348,10 +3172,10 @@ function secaoArquivar(c) {
 
 async function mostrarArquivados() {
   const main = $('conteudo');
-  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  main.replaceChildren(carregandoTela());
   let lista;
   try { lista = await api('GET', 'contatos?select=id,nome,arquivado_em,arquivado_por,responsavel_id&arquivado_em=not.is.null&order=arquivado_em.desc&limit=500'); }
-  catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  catch (e) { main.replaceChildren(erroTela(e)); return; }
   main.replaceChildren(
     el('div', { class: 'barra' }, el('h2', { text: 'Contatos apagados (últimos 30 dias)' })),
     el('div', { class: 'secao sem-margem' }, lista.length ? el('ul', { class: 'lista' }, lista.map((c) => el('li', {},
@@ -2410,7 +3234,7 @@ async function nomesDosContatos() {
 
 async function mostrarTarefas(verTodas) {
   const main = $('conteudo');
-  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  main.replaceChildren(carregandoTela());
   let tarefas, nomes;
   const filtro = verTodas && ehGestao() ? '' : '&responsavel_id=eq.' + q(estado.eu.id);
   try {
@@ -2418,7 +3242,7 @@ async function mostrarTarefas(verTodas) {
       api('GET', 'tarefas?select=*&feita_em=is.null' + filtro + '&order=prazo.asc&limit=1000'),
       nomesDosContatos(),
     ]);
-  } catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  } catch (e) { main.replaceChildren(erroTela(e)); return; }
   const recarregar = () => mostrarTarefas(verTodas);
   const agora = new Date();
   const atrasadas = tarefas.filter((t) => t.prazo && new Date(t.prazo) < agora);
@@ -2438,7 +3262,7 @@ async function mostrarTarefas(verTodas) {
 /* ------------------------------------------------------------------ */
 async function mostrarCalendario() {
   const main = $('conteudo');
-  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  main.replaceChildren(carregandoTela());
   const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
   const fim = new Date(hoje.getTime() + 31 * 86400000);
   const desde = hoje.toISOString();
@@ -2449,7 +3273,7 @@ async function mostrarCalendario() {
       api('GET', 'tarefas?select=*&feita_em=is.null&responsavel_id=eq.' + q(estado.eu.id) + '&prazo=gte.' + q(desde) + '&order=prazo.asc&limit=1000'),
       api('GET', 'contatos?select=id,nome,proxima_acao,proxima_acao_em&arquivado_em=is.null&proxima_acao_em=gte.' + q(desde) + '&order=proxima_acao_em.asc&limit=1000'),
     ]);
-  } catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  } catch (e) { main.replaceChildren(erroTela(e)); return; }
   const nomes = await nomesDosContatos().catch(() => ({}));
   const eventos = [
     ...visitas.filter((v) => v.status !== 'cancelada').map((v) => ({
@@ -2679,7 +3503,7 @@ function abrirRespostaPedido(p, depois) {
 
 async function mostrarPrivacidade() {
   const main = $('conteudo');
-  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  main.replaceChildren(carregandoTela());
   let pedidos, vencidos, finalidades, orfaos;
   try {
     [pedidos, vencidos, finalidades, orfaos] = await Promise.all([
@@ -2687,7 +3511,7 @@ async function mostrarPrivacidade() {
       rpc('lgpd_vencidos'),
       api('GET', 'lgpd_finalidades?select=*&order=ordem.asc'),
       rpc('arquivos_orfaos')]);
-  } catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  } catch (e) { main.replaceChildren(erroTela(e)); return; }
   const hoje = new Date().toISOString().slice(0, 10);
   const abertos = pedidos.filter((p) => !['concluida', 'negada'].includes(p.status));
   const atrasados = abertos.filter((p) => p.prazo_em < hoje);
@@ -2995,7 +3819,9 @@ function formFicha(c, ficha) {
     fechada ? null : salvar,
     ficha.status === 'enviada' ? el('button', { class: 'btn pequeno claro', type: 'button', text: 'Cliente devolveu', onclick: () => mudarStatus('devolvida') }) : null,
     !fechada ? el('button', { class: 'btn pequeno', type: 'button', text: 'Aprovar', onclick: () => mudarStatus('aprovada') }) : null,
-    !fechada ? el('button', { class: 'btn pequeno perigo', type: 'button', text: 'Recusar', onclick: () => mudarStatus('recusada') }) : null);
+    !fechada ? el('button', { class: 'btn pequeno perigo', type: 'button', text: 'Recusar', onclick: async () => {
+      if (await confirmar({ titulo: 'Recusar esta ficha?', perigo: true, botao: 'Recusar ficha', texto: 'A ficha fica guardada no histórico como recusada e não pode ser reaberta.' })) mudarStatus('recusada');
+    } }) : null);
 
   return el('div', { class: 'ficha' },
     el('p', { class: 'quando', text: m.nome + ' · criada em ' + fmtData(ficha.enviada_em) }),
@@ -3094,7 +3920,7 @@ async function mostrarImoveis() {
   const max = el('input', { type: 'number', id: 'fi-max', min: 0, step: 1000, placeholder: 'Preço até', value: fl.max, 'aria-label': 'Preço máximo' });
   const status = el('select', { id: 'fi-status', 'aria-label': 'Disponibilidade' }, opcoes([['', 'Qualquer situação'], ...STATUS_IMOVEL], fl.status));
   const arq = el('input', { type: 'checkbox', id: 'fi-arq' }); arq.checked = fl.arquivados;
-  const lista = el('div', { class: 'grade-imoveis', id: 'lista-imoveis' }, el('div', { class: 'carregando', text: 'Carregando…' }));
+  const lista = el('div', { class: 'grade-imoveis', id: 'lista-imoveis' }, carregandoTela());
   const contador = el('span', { class: 'quando' });
   let t;
   const aplicar = () => {
@@ -3164,7 +3990,7 @@ function textoHistoricoImovel(h) {
 }
 
 async function abrirImovel(id) {
-  abrirModal('Carregando…', [el('div', { class: 'carregando', text: 'Carregando…' })]);
+  abrirModal('Carregando…', [carregandoTela()]);
   let i = { tipo: 'apartamento', finalidade: 'venda', status: 'disponivel' }, arquivos = [], historico = [], ligacoes = [], nomes = {}, podeDocs = false, urls = {};
   if (id) {
     try {
@@ -3315,7 +4141,7 @@ async function enviarArquivoImovel(imovelId, arquivo, tipo, ordem) {
 }
 
 async function removerArquivoImovel(a, imovelId) {
-  if (!confirmar2('Remover "' + (a.nome_original || 'arquivo') + '"? Isso não tem volta.')) return;
+  if (!await confirmar({ titulo: 'Remover "' + (a.nome_original || 'arquivo') + '"?', texto: 'Isso não tem volta.', perigo: true, botao: 'Remover' })) return;
   try {
     await storage('DELETE', 'object/imoveis/' + caminhoUrl(a.caminho));
     await api('DELETE', 'imovel_arquivos?id=eq.' + q(a.id));
@@ -3402,7 +4228,7 @@ function secaoDocsImovel(i, docs, arquivado) {
 
 /* Imóveis no card do cliente: ligados, ligar por busca e sugestões. */
 async function secaoImoveisCliente(c) {
-  const caixa = el('div', { class: 'secao', id: 'secao-imoveis-cliente' }, el('h4', { text: 'Imóveis' }), el('div', { class: 'carregando', text: 'Carregando…' }));
+  const caixa = el('div', { class: 'secao', id: 'secao-imoveis-cliente' }, el('h4', { text: 'Imóveis' }), carregandoTela());
   const recarregar = async () => caixa.replaceWith(await secaoImoveisCliente(c));
   let ligacoes, imoveis = {};
   try {
@@ -3667,7 +4493,7 @@ function textoJanela(c) {
 }
 
 async function abrirWhatsApp(contatoId, depois) {
-  abrirModal('Carregando…', [el('div', { class: 'carregando', text: 'Carregando…' })]);
+  abrirModal('Carregando…', [carregandoTela()]);
   let c, modelos, ligacoes, visitas, propostas, imoveis = [];
   try {
     [[c], modelos, ligacoes, visitas, propostas] = await Promise.all([
@@ -3787,7 +4613,7 @@ async function abrirWhatsApp(contatoId, depois) {
 /* ------------------------------------------------------------------ */
 async function mostrarAnuncios() {
   const main = $('conteudo');
-  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  main.replaceChildren(carregandoTela());
   let leads, forms, pend, sit;
   const nomesPorContato = {};
   try {
@@ -3802,7 +4628,7 @@ async function mostrarAnuncios() {
     const porId = Object.fromEntries(nomes.map((c) => [c.id, c.nome]));
     leads.forEach((l) => { l.nome = porId[l.contato_id]; });
     Object.assign(nomesPorContato, porId);
-  } catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  } catch (e) { main.replaceChildren(erroTela(e)); return; }
   const m = sit[0] || {};
   const ligado = !!(m.ultimo_aviso_em || m.ultima_conferencia_em);
   const atrasada = m.ultima_conferencia_em && (Date.now() - new Date(m.ultima_conferencia_em).getTime()) > 2 * 3600e3;
@@ -3934,10 +4760,10 @@ async function secaoConversoes(sit, nomesPorContato) {
 /* Modelos de mensagem (Gestão) */
 async function mostrarModelos() {
   const main = $('conteudo');
-  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  main.replaceChildren(carregandoTela());
   let modelos;
   try { modelos = await api('GET', 'modelos_mensagem?select=*&order=categoria.asc,ordem.asc,nome.asc'); }
-  catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
+  catch (e) { main.replaceChildren(erroTela(e)); return; }
   const bloco = ([cat, nomeCat]) => {
     const lista = modelos.filter((m) => m.categoria === cat);
     return el('div', { class: 'secao sem-margem' }, el('h4', { text: nomeCat + ' (' + lista.length + ')' }),
