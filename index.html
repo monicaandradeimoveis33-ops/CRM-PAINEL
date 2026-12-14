@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jpw7lgWGpcJ2974YB+OrnP3Ql2II1AiJrrFKwkmsigA='; style-src 'sha256-ZUwlOVw8HmkMAwxoadACeU41t9IKth4OqeTeL/oGDJE='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oJqZsY0a4vBVDl0+62olMAtmKhrYEYVgQwE83d3Ylg0='; style-src 'sha256-MjR9hyaEoXHj138MJOV07rdby/ZXOwjCNOG9PKgPedk='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -401,6 +401,31 @@ label.check input { width: 18px; height: 18px; }
 #tabela-backups td.ok { color: #1e7b34; font-weight: 600; }
 #tabela-backups td.nao { color: var(--vermelho); font-weight: 600; }
 #secao-backups .kpis { margin: 10px 0; }
+
+/* Monitoramento */
+.monitor-integracoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 14px 0; }
+.monitor-int { background: var(--branco); border: 1px solid var(--borda); border-left: 4px solid var(--verde); border-radius: var(--raio); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.monitor-int.erro { border-left-color: #d98b00; }
+.monitor-int.critico { border-left-color: var(--vermelho); }
+.monitor-int .situacao { font-weight: 600; }
+.monitor-int.ok .situacao { color: var(--verde); }
+.monitor-int.critico .situacao { color: var(--vermelho); }
+.filtros-monitor { display: flex; gap: 6px; margin: 6px 0 10px; flex-wrap: wrap; }
+.selo-grav { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 8px; margin-top: 2px; background: #eef1f5; color: var(--suave); }
+.selo-grav.erro { background: #fff3dc; color: #8a5a00; }
+.selo-grav.critico { background: #fde8e8; color: var(--vermelho); }
+.status-monitor { font-weight: 600; }
+.status-monitor.desistiu { color: var(--vermelho); }
+.status-monitor.resolvido { color: var(--verde); }
+.status-monitor.ignorado { color: var(--suave); }
+.descricao-monitor { max-width: 460px; overflow-wrap: anywhere; }
+.acoes-monitor { white-space: nowrap; }
+.acoes-monitor .btn { margin: 2px; }
+#tabela-monitor td.num { text-align: center; }
+@media (max-width: 720px) {
+  .monitor-integracoes { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .monitor-int { padding: 8px; font-size: 12px; }
+}
 </style>
 </head>
 <body>
@@ -624,7 +649,11 @@ async function api(metodo, caminho, corpo, extras = {}) {
     }, extras),
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
   });
-  let resp = await fazer();
+  let resp;
+  try { resp = await fazer(); }
+  catch (e) { anotarFalhaConexao('conexao'); throw e; }
+  if (resp.status >= 500) anotarFalhaConexao('servidor');
+  else if (resp.ok && !caminho.startsWith('rpc/monitor_relatar_cliente')) enviarFalhasConexao();
   if (resp.status === 401 && sessao) {
     try { await renovar(); resp = await fazer(); } catch (_) { sair('Sua sessão expirou. Entre de novo.'); throw new Error('Sessão expirada'); }
   }
@@ -634,6 +663,32 @@ async function api(metodo, caminho, corpo, extras = {}) {
   return dados;
 }
 const rpc = (fn, args) => api('POST', 'rpc/' + fn, args || {});
+
+// Monitoramento: quando o painel fica sem conexão com o Supabase (ou ele responde com erro 5xx),
+// a conta fica guardada neste navegador e vai para a aba Monitoramento assim que a conexão volta.
+// Guarda só número de falhas, horário e tipo: nada de endereço, dado de cliente ou token.
+const CHAVE_FALHAS = 'crm_falhas_conexao';
+function anotarFalhaConexao(tipo) {
+  try {
+    const f = JSON.parse(localStorage.getItem(CHAVE_FALHAS) || '{}');
+    const t = f[tipo] || { falhas: 0, desde: new Date().toISOString() };
+    t.falhas = Math.min(t.falhas + 1, 1000);
+    f[tipo] = t;
+    localStorage.setItem(CHAVE_FALHAS, JSON.stringify(f));
+  } catch (_) { /* navegador sem localStorage: segue sem registrar */ }
+}
+let enviandoFalhas = false, ultimoEnvioFalhas = 0;
+function enviarFalhasConexao() {
+  if (enviandoFalhas || !sessao || Date.now() - ultimoEnvioFalhas < 60000) return;
+  let f;
+  try { f = JSON.parse(localStorage.getItem(CHAVE_FALHAS) || '{}'); } catch (_) { return; }
+  const tipos = Object.keys(f).filter((t) => f[t] && f[t].falhas > 0);
+  if (!tipos.length) return;
+  enviandoFalhas = true; ultimoEnvioFalhas = Date.now();
+  localStorage.removeItem(CHAVE_FALHAS);
+  Promise.all(tipos.map((t) => rpc('monitor_relatar_cliente', { p_falhas: f[t].falhas, p_desde: f[t].desde, p_tipo: t })
+    .catch(() => anotarFalhaConexao(t)))).finally(() => { enviandoFalhas = false; });
+}
 // LGPD: a equipe não lê renda, orçamento, entrada, FGTS e forma de pagamento direto da
 // tabela. Quem pode ver (Gestão, responsável e Contrato) busca por ver_dados_financeiros.
 const CAMPOS_FINANCEIROS = ['renda_mensal', 'orcamento', 'valor_entrada', 'possui_fgts', 'forma_pagamento'];
@@ -935,7 +990,7 @@ async function iniciarApp() {
   montarTopo();
   // Endereços diretos: #painel abre o Painel do mês; #card=<id> abre um card.
   const destino = location.hash.slice(1);
-  irPara(['painel', 'imoveis', 'modelos', 'conversas', 'tarefas', 'calendario', 'metas', 'equipe', 'arquivados', 'privacidade', 'anuncios'].includes(destino) ? destino : 'funil');
+  irPara(['painel', 'imoveis', 'modelos', 'conversas', 'tarefas', 'calendario', 'metas', 'equipe', 'arquivados', 'privacidade', 'anuncios', 'monitoramento'].includes(destino) ? destino : 'funil');
   const m = /^card=([0-9a-f-]{36})$/.exec(destino);
   if (m) abrirCard(m[1]);
   vigiarUso();
@@ -947,7 +1002,7 @@ async function iniciarApp() {
 
 function montarTopo() {
   const lista = [['funil', 'Funil'], ['imoveis', 'Imóveis'], ['conversas', 'Conversas'], ['tarefas', 'Tarefas'], ['calendario', 'Calendário'], ['metas', 'Metas']];
-  if (ehGestao()) lista.push(['painel', 'Painel do mês'], ['equipe', 'Equipe'], ['modelos', 'Modelos'], ['anuncios', 'Anúncios'], ['privacidade', 'Privacidade'], ['arquivados', 'Arquivados']);
+  if (ehGestao()) lista.push(['painel', 'Painel do mês'], ['equipe', 'Equipe'], ['modelos', 'Modelos'], ['anuncios', 'Anúncios'], ['privacidade', 'Privacidade'], ['monitoramento', 'Monitoramento'], ['arquivados', 'Arquivados']);
   const abas = lista.map(([id, nome]) => el('button', { class: 'aba', 'data-aba': id, text: nome, onclick: () => irPara(id) }));
   const busca = el('input', { type: 'search', placeholder: 'Buscar nome, e-mail, telefone ou cargo', 'aria-label': 'Buscar contatos' });
   const resultados = el('div', { class: 'resultados oculto' });
@@ -978,7 +1033,7 @@ function irPara(aba) {
   estado.aba = aba;
   document.querySelectorAll('.aba').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === aba));
   const telas = { funil: mostrarFunil, imoveis: mostrarImoveis, conversas: mostrarConversas, tarefas: mostrarTarefas, calendario: mostrarCalendario, metas: mostrarMetas };
-  if (ehGestao()) Object.assign(telas, { painel: mostrarPainel, equipe: mostrarEquipe, modelos: mostrarModelos, anuncios: mostrarAnuncios, privacidade: mostrarPrivacidade, arquivados: mostrarArquivados });
+  if (ehGestao()) Object.assign(telas, { painel: mostrarPainel, equipe: mostrarEquipe, modelos: mostrarModelos, anuncios: mostrarAnuncios, privacidade: mostrarPrivacidade, monitoramento: mostrarMonitoramento, arquivados: mostrarArquivados });
   (telas[aba] || mostrarFunil)();
 }
 
@@ -990,11 +1045,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '2.0',
+  versao: '2.1',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
+    { desde: '2.1', titulo: 'Plantão de erros 24 horas', ir: 'monitoramento', destaque: '#monitor-resumo', gestao: true,
+      texto: 'A aba Monitoramento mostra tudo que deu errado nas integrações: formulário do site, Webhook da Meta, Gmail, IA, rotinas, backups e conexão com o Supabase. Cada linha tem data, hora, o que falhou, a situação e quantas tentativas o CRM já fez sozinho. Erro crítico também toca o sino.' },
+    { desde: '2.1', titulo: 'Tentou, falhou, tentou de novo', ir: 'monitoramento', destaque: '#tabela-monitor', gestao: true,
+      texto: 'Erro passageiro o CRM tenta resolver sozinho (5 minutos, 10, 20...), sem criar lead repetido. Se mesmo assim não der, use "Reprocessar" na linha. "Ignorar" é para alarme falso; ele só volta se acontecer de novo. Senha, token, telefone e e-mail nunca aparecem aqui: o CRM tapa tudo com asteriscos.' },
     { desde: '2.0', titulo: 'Seguro morreu de velho (e backup também)', ir: 'equipe', destaque: '#secao-backups', gestao: true,
       texto: 'No fim da tela Equipe está a seção Backups: o banco é copiado todo dia, os documentos e fotos todo domingo, e toda segunda o CRM testa se a cópia volta de verdade, num ambiente separado. Se algo falhar, o sino avisa. É o tipo de coisa que a gente torce para nunca precisar.' },
     { desde: '1.9', titulo: 'Cliente com direitos (e o CRM sabe disso)', ir: null, destaque: '.card',
@@ -2032,6 +2091,102 @@ async function secaoBackups() {
     linhas.length ? el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-backups' },
       el('thead', {}, el('tr', {}, ['Quando', 'O quê', 'Resultado', 'Detalhe', ''].map((t) => el('th', { text: t })))),
       el('tbody', {}, linhas))) : el('p', { class: 'quando', text: 'Nenhuma execução registrada ainda.' }));
+}
+
+/* ------------------------------------------------------------------ */
+/* Monitoramento de erros e integrações (só Gestão)                    */
+/* ------------------------------------------------------------------ */
+const NOME_INTEGRACAO = {
+  formulario_site: 'Formulário do site', webhook_meta: 'Webhook da Meta', leads_meta: 'Leads de anúncio',
+  conversoes_meta: 'API de Conversões', gmail: 'Gmail', ia: 'IA (Anthropic)', automacao: 'Automações',
+  distribuicao: 'Distribuição de leads', notificacao: 'Notificações', supabase: 'Conexão com o Supabase',
+  backup: 'Backup', whatsapp: 'WhatsApp', api: 'Outras APIs',
+};
+const NOME_STATUS_MONITOR = { aberto: 'Aberto', tentando: 'Tentando de novo', desistiu: 'Parou de tentar', resolvido: 'Resolvido', ignorado: 'Ignorado' };
+const NOME_GRAVIDADE = { aviso: 'Aviso', erro: 'Erro', critico: 'Crítico' };
+// Integrações com último funcionamento conhecido (para os cartões do topo).
+const CARTOES_MONITOR = ['formulario_site', 'gmail', 'webhook_meta', 'leads_meta', 'conversoes_meta', 'ia', 'automacao', 'distribuicao', 'backup', 'supabase'];
+
+async function mostrarMonitoramento(filtro) {
+  filtro = filtro || estado.filtroMonitor || 'abertos';
+  estado.filtroMonitor = filtro;
+  const main = $('conteudo');
+  main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
+  let d;
+  try { d = await rpc('monitor_painel', { p_status: filtro }); }
+  catch (e) {
+    const falta = /monitor_painel|Could not find|does not exist/i.test(String(e && e.message));
+    main.replaceChildren(el('div', { class: 'aviso erro', text: falta ? 'O monitoramento ainda não foi instalado (falta rodar o SQL 20261214000022_monitoramento.sql no Supabase).' : mensagemErro(e) }));
+    return;
+  }
+  const c = d.contagem || {};
+  const kpi = (rotulo, valor, detalhe, alerta) => el('div', { class: 'kpi' + (alerta ? ' alerta' : '') },
+    el('div', { class: 'rotulo', text: rotulo }), el('div', { class: 'valor', text: String(valor) }), el('div', { class: 'detalhe', text: detalhe }));
+  const resumo = el('div', { class: 'kpis', id: 'monitor-resumo' },
+    kpi('Problemas abertos', c.abertos || 0, 'Ainda sem solução', (c.abertos || 0) > 0),
+    kpi('Críticos', c.criticos || 0, 'Precisam de alguém', (c.criticos || 0) > 0),
+    kpi('Tentando sozinho', c.tentando || 0, 'Nova tentativa automática', false),
+    kpi('Resolvidos em 24 h', c.resolvidos_24h || 0, 'Voltaram a funcionar', false));
+
+  const ints = d.integracoes || {}, oks = d.ultimos_ok || {};
+  const cartoes = el('div', { class: 'monitor-integracoes' }, CARTOES_MONITOR.map((k) => {
+    const i = ints[k];
+    const classe = i ? (i.critico ? 'critico' : 'erro') : 'ok';
+    return el('div', { class: 'monitor-int ' + classe, 'data-integracao': k },
+      el('strong', { text: NOME_INTEGRACAO[k] }),
+      el('span', { class: 'situacao', text: i ? (i.abertos + (i.abertos === 1 ? ' problema' : ' problemas')) : 'Sem problemas' }),
+      el('span', { class: 'quando', text: oks[k] ? 'Último ok: ' + fmtDataHora(oks[k]) : (k in oks ? 'Ainda sem uso' : '') }));
+  }));
+
+  const filtros = el('div', { class: 'filtros-monitor' }, [['abertos', 'Abertos'], ['resolvido', 'Resolvidos'], ['ignorado', 'Ignorados'], ['todos', 'Todos']]
+    .map(([v, t]) => el('button', { class: 'btn pequeno' + (v === filtro ? '' : ' claro'), type: 'button', 'data-filtro': v, text: t, onclick: () => mostrarMonitoramento(v) })));
+
+  const agir = async (botao, fazer, okMsg) => {
+    botao.disabled = true;
+    try { const r = await fazer(); aviso(typeof r === 'string' && r ? r : okMsg); mostrarMonitoramento(filtro); }
+    catch (e) { aviso(mensagemErro(e), true); botao.disabled = false; }
+  };
+  const acoes = (f) => {
+    const b = [];
+    const aberto = ['aberto', 'tentando', 'desistiu'].includes(f.status);
+    if (f.reprocessavel && aberto) b.push(el('button', { class: 'btn pequeno', type: 'button', text: 'Reprocessar', title: 'Tentar de novo agora (não duplica)',
+      onclick: (ev) => agir(ev.target, () => rpc('monitor_reprocessar', { p_id: f.id }), 'Reprocessado') }));
+    if (aberto) {
+      b.push(el('button', { class: 'btn pequeno claro', type: 'button', text: 'Resolvido', title: 'Já foi resolvido por fora',
+        onclick: (ev) => agir(ev.target, () => rpc('monitor_marcar', { p_id: f.id, p_status: 'resolvido' }), 'Marcado como resolvido') }));
+      b.push(el('button', { class: 'btn pequeno claro', type: 'button', text: 'Ignorar', title: 'Alarme falso: só volta se acontecer de novo',
+        onclick: (ev) => agir(ev.target, () => rpc('monitor_marcar', { p_id: f.id, p_status: 'ignorado' }), 'Ignorado') }));
+    } else b.push(el('button', { class: 'btn pequeno claro', type: 'button', text: 'Reabrir',
+      onclick: (ev) => agir(ev.target, () => rpc('monitor_marcar', { p_id: f.id, p_status: 'aberto' }), 'Reaberto') }));
+    return b;
+  };
+  const dataBR = (iso) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  const horaBR = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+  const linhas = (d.falhas || []).map((f) => el('tr', { class: 'grav-' + f.gravidade, 'data-chave': f.chave },
+    el('td', { text: dataBR(f.ultima_em) }),
+    el('td', { text: horaBR(f.ultima_em) }),
+    el('td', {}, el('div', { text: NOME_INTEGRACAO[f.integracao] || f.integracao }),
+      el('span', { class: 'selo-grav ' + f.gravidade, text: NOME_GRAVIDADE[f.gravidade] || f.gravidade })),
+    el('td', { class: 'descricao-monitor' }, el('strong', { text: f.titulo }),
+      f.descricao ? el('div', { class: 'quando', text: f.descricao }) : '',
+      f.ultima_acao ? el('div', { class: 'quando', text: '↳ ' + f.ultima_acao }) : '',
+      f.primeira_em !== f.ultima_em ? el('div', { class: 'quando', text: 'Primeira vez: ' + fmtDataHora(f.primeira_em) }) : ''),
+    el('td', {}, el('div', { class: 'status-monitor ' + f.status, text: NOME_STATUS_MONITOR[f.status] || f.status }),
+      f.status === 'resolvido' && f.resolvida_em ? el('div', { class: 'quando', text: fmtDataHora(f.resolvida_em) }) : '',
+      ['aberto', 'tentando'].includes(f.status) && f.proxima_tentativa_em ? el('div', { class: 'quando', text: 'Próxima: ' + horaBR(f.proxima_tentativa_em) }) : ''),
+    el('td', { class: 'num', text: f.tentativas + (f.max_tentativas ? ' de ' + f.max_tentativas : '') }),
+    el('td', { class: 'acoes-monitor' }, acoes(f))));
+
+  main.replaceChildren(
+    el('div', { class: 'barra' }, el('h2', { text: 'Monitoramento de erros e integrações' }),
+      el('div', { class: 'direita' }, el('button', { class: 'btn pequeno claro', type: 'button', text: 'Atualizar', onclick: () => mostrarMonitoramento(filtro) }))),
+    el('p', { class: 'quando', text: 'O CRM confere as integrações a cada 5 minutos. Erros passageiros ganham novas tentativas automáticas (sem duplicar lead); erro crítico também avisa no sino. Senhas, tokens, telefones e e-mails aparecem tapados.' }),
+    resumo, cartoes, filtros,
+    linhas.length
+      ? el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-monitor' },
+          el('thead', {}, el('tr', {}, ['Data', 'Horário', 'Integração', 'Descrição do problema', 'Status', 'Tentativas', ''].map((t) => el('th', { text: t })))),
+          el('tbody', {}, linhas)))
+      : el('div', { class: 'vazio', id: 'tabela-monitor', text: filtro === 'abertos' ? 'Nenhum problema aberto. Tudo funcionando. 🎉' : 'Nada por aqui.' }));
 }
 
 /* ------------------------------------------------------------------ */
