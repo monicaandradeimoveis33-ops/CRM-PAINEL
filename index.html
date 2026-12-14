@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VAiIYBcgtmYCHJygJcjlMDKUwOxd+g7/XswquwrrO9M='; style-src 'sha256-TxvrCvZzoLHqjn6rIRUPy1v3XeXFMYLb9jIzJZXl5T4='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OTh9OY2ymYRq2ShNUHNoUkMb9hnkODhXrr7Seh2wUKg='; style-src 'sha256-TxvrCvZzoLHqjn6rIRUPy1v3XeXFMYLb9jIzJZXl5T4='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -760,6 +760,23 @@ function mostrarCodigo2fa(depois) {
   codigo.focus();
 }
 
+// O Supabase manda o QR code como SVG dentro de um endereço "data:". Montamos a
+// imagem a partir do texto do SVG (como arquivo local "blob:"), que funciona em
+// qualquer navegador; uma <img> nunca roda código de dentro do SVG.
+function imagemQr(qrCode) {
+  if (!qrCode || typeof qrCode !== 'string') return null;
+  let svg = qrCode;
+  const m = /^data:image\/svg\+xml[^,]*,/i.exec(qrCode);
+  if (m) {
+    svg = qrCode.slice(m[0].length);
+    if (/;base64/i.test(m[0])) { try { svg = atob(svg); } catch (_) { return null; } }
+    else if (/%3C/i.test(svg.slice(0, 20))) { try { svg = decodeURIComponent(svg); } catch (_) { /* já é texto */ } }
+  }
+  if (!/^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(svg)) return null;
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  return el('img', { class: 'qr-2fa', src: url, alt: 'QR code para o aplicativo autenticador', width: 200, height: 200 });
+}
+
 async function mostrarCadastro2fa(obrigatorio, depois) {
   telaLogin(el('div', { class: 'carregando', text: 'Preparando…' }));
   let novo;
@@ -777,8 +794,7 @@ async function mostrarCadastro2fa(obrigatorio, depois) {
   const erro = el('div', { class: 'aviso erro oculto' });
   const codigo = campoCodigo('codigo-novo-2fa');
   const botao = el('button', { class: 'btn largo', type: 'submit', text: 'Ativar' });
-  const qr = novo.totp && novo.totp.qr_code && /^data:image\/svg\+xml/.test(novo.totp.qr_code)
-    ? el('img', { class: 'qr-2fa', src: novo.totp.qr_code, alt: 'QR code para o aplicativo autenticador', width: 180, height: 180 }) : null;
+  const qr = imagemQr(novo.totp && novo.totp.qr_code);
   telaLogin(
     el('h1', { text: obrigatorio ? 'Ative a verificação em 2 etapas' : 'Verificação em 2 etapas' }),
     el('p', { class: 'sub', text: obrigatorio
