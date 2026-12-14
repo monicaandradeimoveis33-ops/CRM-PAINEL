@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fM1PP8HXFxzUMejScx/GxlCYmNGCh4ZPgrou5lTrFCo='; style-src 'sha256-8PlJN06TY1jP9khiwUdnjxveeeLRxZ7Te5rLQ1w0IJA='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VAiIYBcgtmYCHJygJcjlMDKUwOxd+g7/XswquwrrO9M='; style-src 'sha256-TxvrCvZzoLHqjn6rIRUPy1v3XeXFMYLb9jIzJZXl5T4='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -375,6 +375,12 @@ label.check input { width: 18px; height: 18px; }
 .campo-medio { width: 220px; }
 #secao-conversoes .tabela input[type=checkbox] { width: 18px; height: 18px; }
 #secao-conversoes .tabela input:not([type=checkbox]), #secao-conversoes .tabela select { padding: 6px 8px; border: 1px solid var(--borda); border-radius: 8px; font: inherit; background: var(--branco); }
+
+/* Verificação em 2 etapas */
+.codigo-2fa { font-size: 1.6rem; letter-spacing: .4em; text-align: center; font-variant-numeric: tabular-nums; }
+.qr-2fa { display: block; margin: 8px auto; background: #fff; padding: 8px; border-radius: 8px; border: 1px solid var(--borda, #ddd); }
+.passos-2fa { text-align: left; padding-left: 1.2em; margin: 8px 0; line-height: 1.45; }
+#chave-2fa { word-break: break-all; user-select: all; }
 </style>
 </head>
 <body>
@@ -390,13 +396,17 @@ label.check input { width: 18px; height: 18px; }
  *  - só a chave PÚBLICA vai aqui; a página se recusa a rodar com chave secreta;
  *  - todo texto vindo do banco entra na tela como texto (textContent), nunca como código;
  *  - quem pode ver o quê é decidido pelo banco (regras de acesso), não pela tela;
- *  - a sessão fica só nesta aba (sessionStorage) e sai sozinha após 60 min sem uso.
+ *  - a sessão fica só nesta aba (sessionStorage), sai sozinha após 60 min sem uso
+ *    e, de qualquer jeito, depois de 12 horas;
+ *  - verificação em 2 etapas (aplicativo autenticador): o banco só libera os dados
+ *    para a Gestão (e para quem a Gestão marcar) depois do código de 6 números.
  */
 
 const CONFIG = {
   SUPABASE_URL: "https://wypvxfywsujgjumkqlcd.supabase.co",
   SUPABASE_CHAVE_PUBLICA: "sb_publishable_HkXZ7l1pFcAANtAo-9l19Q_xTKtN4Yf",
   MINUTOS_SEM_USO: 60,
+  HORAS_MAXIMAS_SESSAO: 12,
 };
 
 const ETAPAS = [
@@ -535,10 +545,12 @@ function salvarSessao(s) {
 function lerSessao() {
   try { return JSON.parse(sessionStorage.getItem(CHAVE_SESSAO) || 'null'); } catch (_) { return null; }
 }
-function sessaoDeResposta(r) {
+function sessaoDeResposta(r, nova) {
   return {
     access_token: r.access_token, refresh_token: r.refresh_token,
     expires_at: Date.now() + (r.expires_in || 3600) * 1000, user_id: r.user && r.user.id,
+    // Início da sessão: conta as 12 horas máximas (renovar o acesso não zera).
+    inicio: (!nova && sessao && sessao.inicio) || Date.now(),
   };
 }
 async function chamarAuth(caminho, corpo, metodo = 'POST', token) {
@@ -555,7 +567,7 @@ async function chamarAuth(caminho, corpo, metodo = 'POST', token) {
 }
 async function entrar(email, senha) {
   const r = await chamarAuth('token?grant_type=password', { email, password: senha });
-  salvarSessao(sessaoDeResposta(r));
+  salvarSessao(sessaoDeResposta(r, true));
 }
 let renovando = null;
 async function renovar() {
@@ -567,10 +579,12 @@ async function renovar() {
   }
   return renovando;
 }
-async function sair(motivo) {
+// Sair: "local" encerra só este aparelho; "global" encerra todos os aparelhos.
+async function sair(motivo, todos) {
   const s = sessao;
   salvarSessao(null);
-  if (s) { try { await chamarAuth('logout', null, 'POST', s.access_token); } catch (_) { /* já saiu */ } }
+  clearInterval(vigiarUso.timer);
+  if (s) { try { await chamarAuth('logout?scope=' + (todos ? 'global' : 'local'), null, 'POST', s.access_token); } catch (_) { /* já saiu */ } }
   mostrarLogin(motivo);
 }
 
@@ -680,13 +694,164 @@ function mostrarNovaSenha(titulo) {
           await chamarAuth('user', { password: s1.value }, 'PUT', sessao.access_token);
           await rpc('marcar_senha_trocada').catch(() => {});
           await iniciarApp();
-        } catch (e) { erro.textContent = mensagemErro(e); erro.classList.remove('oculto'); botao.disabled = false; }
+        } catch (e) {
+          // Quem tem 2 etapas precisa digitar o código antes de trocar a senha.
+          if (/aal2|mfa/i.test(String(e && e.message))) return mostrarCodigo2fa(() => mostrarNovaSenha(titulo));
+          erro.textContent = mensagemErro(e); erro.classList.remove('oculto'); botao.disabled = false;
+        }
       },
     },
     el('div', { class: 'campo' }, el('label', { for: 's1', text: 'Nova senha' }), s1),
     el('div', { class: 'campo' }, el('label', { for: 's2', text: 'Repita a nova senha' }), s2),
-    botao)));
+    botao),
+    estado.eu && !estado.eu.trocar_senha ? el('p', {}, el('button', { class: 'link', type: 'button', text: 'Voltar', onclick: () => iniciarApp() })) : null));
   s1.focus();
+}
+
+/* ------------------------------------------------------------------ */
+/* Verificação em 2 etapas (aplicativo autenticador, código de 6 números) */
+/* ------------------------------------------------------------------ */
+async function meusFatores() {
+  const u = await chamarAuth('user', null, 'GET', sessao.access_token);
+  return (u.factors || []).filter((f) => (f.factor_type || 'totp') === 'totp');
+}
+// Confere o código e troca a sessão por uma "com 2 etapas" (aal2).
+async function confirmarCodigo(fatorId, codigo) {
+  const desafio = await chamarAuth('factors/' + fatorId + '/challenge', {}, 'POST', sessao.access_token);
+  const r = await chamarAuth('factors/' + fatorId + '/verify', { challenge_id: desafio.id, code: codigo }, 'POST', sessao.access_token);
+  salvarSessao(sessaoDeResposta(r));
+}
+function campoCodigo(id) {
+  return el('input', { id, inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxlength: 6, required: true, class: 'codigo-2fa', placeholder: '000000' });
+}
+function telaLogin(...filhos) {
+  $('app').classList.add('oculto');
+  const raiz = $('login');
+  raiz.classList.remove('oculto');
+  raiz.replaceChildren(logoLogin(), el('div', { class: 'caixa-login' }, ...filhos));
+}
+
+function mostrarCodigo2fa(depois) {
+  const erro = el('div', { class: 'aviso erro oculto' });
+  const codigo = campoCodigo('codigo-2fa');
+  const botao = el('button', { class: 'btn largo', type: 'submit', text: 'Confirmar' });
+  telaLogin(
+    el('h1', { text: 'Verificação em 2 etapas' }),
+    el('p', { class: 'sub', text: 'Abra o aplicativo autenticador no seu celular e digite o código de 6 números do CRM.' }),
+    erro,
+    el('form', {
+      onsubmit: async (ev) => {
+        ev.preventDefault();
+        botao.disabled = true; erro.classList.add('oculto');
+        try {
+          const f = (await meusFatores()).find((x) => x.status === 'verified');
+          if (!f) return mostrarCadastro2fa(true, depois);
+          await confirmarCodigo(f.id, codigo.value.trim());
+          await (depois ? depois() : iniciarApp());
+        } catch (e) {
+          erro.textContent = /invalid|inválido|expired/i.test(String(e && e.message)) ? 'Código errado ou vencido. Espere o próximo e tente de novo.' : mensagemErro(e);
+          erro.classList.remove('oculto'); botao.disabled = false; codigo.select();
+        }
+      },
+    },
+    el('div', { class: 'campo' }, el('label', { for: 'codigo-2fa', text: 'Código' }), codigo), botao),
+    el('p', { class: 'quando', text: 'Perdeu o celular? Peça para outra pessoa da Gestão zerar a sua verificação em 2 etapas na tela Equipe.' }),
+    el('p', {}, el('button', { class: 'link', type: 'button', text: 'Sair', onclick: () => sair() })));
+  codigo.focus();
+}
+
+async function mostrarCadastro2fa(obrigatorio, depois) {
+  telaLogin(el('div', { class: 'carregando', text: 'Preparando…' }));
+  let novo;
+  try {
+    // Limpa tentativas antigas que não foram confirmadas.
+    for (const f of (await meusFatores()).filter((x) => x.status !== 'verified')) {
+      await chamarAuth('factors/' + f.id, null, 'DELETE', sessao.access_token).catch(() => {});
+    }
+    novo = await chamarAuth('factors', { factor_type: 'totp', friendly_name: 'CRM ' + new Date().toISOString().slice(0, 16) }, 'POST', sessao.access_token);
+  } catch (e) {
+    telaLogin(el('h1', { text: 'Verificação em 2 etapas' }), el('div', { class: 'aviso erro', text: mensagemErro(e) }),
+      el('p', {}, el('button', { class: 'link', type: 'button', text: 'Sair', onclick: () => sair() })));
+    return;
+  }
+  const erro = el('div', { class: 'aviso erro oculto' });
+  const codigo = campoCodigo('codigo-novo-2fa');
+  const botao = el('button', { class: 'btn largo', type: 'submit', text: 'Ativar' });
+  const qr = novo.totp && novo.totp.qr_code && /^data:image\/svg\+xml/.test(novo.totp.qr_code)
+    ? el('img', { class: 'qr-2fa', src: novo.totp.qr_code, alt: 'QR code para o aplicativo autenticador', width: 180, height: 180 }) : null;
+  telaLogin(
+    el('h1', { text: obrigatorio ? 'Ative a verificação em 2 etapas' : 'Verificação em 2 etapas' }),
+    el('p', { class: 'sub', text: obrigatorio
+      ? 'Para proteger os dados dos clientes, o seu acesso exige um código do celular além da senha. Leva 1 minuto.'
+      : 'Além da senha, o CRM vai pedir um código do seu celular ao entrar.' }),
+    erro,
+    el('ol', { class: 'passos-2fa' },
+      el('li', { text: 'Instale no celular um aplicativo autenticador (Google Authenticator ou Microsoft Authenticator).' }),
+      el('li', { text: 'No aplicativo, toque em "+" e leia o QR code abaixo.' }),
+      el('li', { text: 'Digite aqui o código de 6 números que aparecer.' })),
+    qr,
+    el('p', { class: 'quando' }, 'Não dá para ler o QR? Digite esta chave no aplicativo: ', el('code', { id: 'chave-2fa', text: (novo.totp && novo.totp.secret) || '' })),
+    el('form', {
+      onsubmit: async (ev) => {
+        ev.preventDefault();
+        botao.disabled = true; erro.classList.add('oculto');
+        try {
+          await confirmarCodigo(novo.id, codigo.value.trim());
+          await rpc('registrar_evento_2fa', { p_evento: '2fa_ativado' }).catch(() => {});
+          aviso('Verificação em 2 etapas ativada');
+          await (depois ? depois() : iniciarApp());
+        } catch (e) {
+          erro.textContent = /invalid|inválido|expired/i.test(String(e && e.message)) ? 'Código errado ou vencido. Espere o próximo e tente de novo.' : mensagemErro(e);
+          erro.classList.remove('oculto'); botao.disabled = false; codigo.select();
+        }
+      },
+    },
+    el('div', { class: 'campo' }, el('label', { for: 'codigo-novo-2fa', text: 'Código do aplicativo' }), codigo), botao),
+    el('p', {}, obrigatorio
+      ? el('button', { class: 'link', type: 'button', text: 'Sair', onclick: () => sair() })
+      : el('button', { class: 'link', type: 'button', text: 'Agora não', onclick: () => iniciarApp() })));
+  codigo.focus();
+}
+
+// Menu "Segurança": 2 etapas, trocar senha e sair de todos os aparelhos.
+async function abrirMinhaSeguranca() {
+  let fatores = [];
+  try { fatores = (await meusFatores()).filter((f) => f.status === 'verified'); } catch (_) { /* segue sem a lista */ }
+  const sit = await rpc('minha_situacao_acesso').catch(() => estado.seguranca || {});
+  const ativo = fatores.length > 0;
+  const obrigatorio = estado.eu.nivel === 'gestao' || estado.eu.exige_2fa;
+  const bloco2fa = el('div', { class: 'secao' },
+    el('h4', { text: 'Verificação em 2 etapas' }),
+    el('p', { id: 'situacao-2fa', text: ativo ? 'Ativada: ao entrar, o CRM pede o código do aplicativo autenticador.' : 'Desativada: hoje basta a senha para entrar.' }),
+    obrigatorio ? el('p', { class: 'quando', text: 'Obrigatória para o seu acesso. Se perder o celular, peça para outra pessoa da Gestão zerar na tela Equipe.' }) : null,
+    !ativo ? el('button', { class: 'btn', type: 'button', id: 'btn-ativar-2fa', text: 'Ativar agora', onclick: () => { fecharModal(); mostrarCadastro2fa(false); } }) : null,
+    ativo && !obrigatorio ? el('button', {
+      class: 'btn claro', type: 'button', id: 'btn-desativar-2fa', text: 'Desativar',
+      onclick: async (ev) => {
+        ev.target.disabled = true;
+        try {
+          for (const f of fatores) await chamarAuth('factors/' + f.id, null, 'DELETE', sessao.access_token);
+          await rpc('registrar_evento_2fa', { p_evento: '2fa_desativado' }).catch(() => {});
+          aviso('Verificação em 2 etapas desativada'); fecharModal();
+        } catch (e) { aviso(mensagemErro(e), true); ev.target.disabled = false; }
+      },
+    }) : null);
+  const blocoSenha = el('div', { class: 'secao' },
+    el('h4', { text: 'Senha' }),
+    el('button', { class: 'btn claro', type: 'button', text: 'Trocar minha senha', onclick: () => { fecharModal(); mostrarNovaSenha('Trocar minha senha'); } }));
+  const blocoSessoes = el('div', { class: 'secao' },
+    el('h4', { text: 'Aparelhos' }),
+    el('p', { class: 'quando', text: 'Esqueceu o CRM aberto em outro computador ou celular? Este botão desconecta todos, inclusive este. Quem estiver lá perde o acesso em até 1 hora (na próxima renovação) e precisa entrar de novo.' }),
+    el('p', { class: 'quando', text: 'Este aparelho sai sozinho depois de ' + CONFIG.MINUTOS_SEM_USO + ' minutos sem uso ou ' + CONFIG.HORAS_MAXIMAS_SESSAO + ' horas de sessão.' }),
+    el('button', {
+      class: 'btn perigo', type: 'button', id: 'btn-sair-todos', text: 'Sair de todos os aparelhos',
+      onclick: async () => {
+        await rpc('registrar_evento_2fa', { p_evento: 'sair_todos_aparelhos' }).catch(() => {});
+        fecharModal(); sair('Você saiu de todos os aparelhos.', true);
+      },
+    }));
+  abrirModal('Minha segurança', [bloco2fa, blocoSenha, blocoSessoes]);
+  if (sit && sit.liberado === false) aviso('Seu acesso precisa da verificação em 2 etapas.', true);
 }
 
 /* ------------------------------------------------------------------ */
@@ -695,13 +860,23 @@ function mostrarNovaSenha(titulo) {
 async function iniciarApp() {
   const uid = sessao.user_id || (await chamarAuth('user', null, 'GET', sessao.access_token)).id;
   sessao.user_id = uid; salvarSessao(sessao);
-  const eu = await api('GET', 'equipe?select=*&id=eq.' + q(uid));
-  if (!eu.length || !eu[0].ativo) {
+  // O banco diz o que falta para liberar o acesso (a tela só segue o que ele manda).
+  const sit = await rpc('minha_situacao_acesso');
+  if (!sit || !sit.ativo) {
     await sair('Sua conta não tem acesso ao CRM. Fale com a Gestão.');
     return;
   }
+  if (sit.trocar_senha) return mostrarNovaSenha('Boas-vindas ao CRM! Troque a senha provisória');
+  if (!sit.liberado) {
+    if (sit.tem_2fa) return mostrarCodigo2fa();
+    if (sit.precisa_2fa) return mostrarCadastro2fa(true);
+    await sair('Sua conta não tem acesso ao CRM. Fale com a Gestão.');
+    return;
+  }
+  const eu = await api('GET', 'equipe?select=*&id=eq.' + q(uid));
+  if (!eu.length) { await sair('Sua conta não tem acesso ao CRM. Fale com a Gestão.'); return; }
   estado.eu = eu[0];
-  if (estado.eu.trocar_senha) return mostrarNovaSenha('Boas-vindas ao CRM! Troque a senha provisória');
+  estado.seguranca = sit;
   rpc('registrar_login', { p_aparelho: navigator.userAgent }).catch(() => {});
   const equipe = await api('GET', 'equipe?select=id,nome,setor_id,gestao,nivel,ativo&order=nome.asc');
   estado.equipe = Object.fromEntries(equipe.map((p) => [p.id, p]));
@@ -744,6 +919,7 @@ function montarTopo() {
       el('button', { class: 'btn pequeno', id: 'btn-disponivel', type: 'button', onclick: () => abrirDisponibilidade(estado.eu) }),
       el('button', { class: 'btn pequeno', type: 'button', text: '✨ Novidades', title: 'Ver de novo as novidades', onclick: () => abrirNovidades(true) }),
       el('span', { class: 'nome-usuario', text: estado.eu.nome + ' · ' + (NOME_NIVEL[estado.eu.nivel] || '') }),
+      el('button', { class: 'btn pequeno', id: 'btn-seguranca', type: 'button', text: '🔒 Segurança', title: 'Senha, 2 etapas e aparelhos', onclick: abrirMinhaSeguranca }),
       el('button', { class: 'btn pequeno', text: 'Sair', onclick: () => sair('Você saiu.') })));
 }
 
@@ -763,11 +939,13 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '1.7',
+  versao: '1.8',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
+    { desde: '1.8', titulo: 'Cadeado novo na porta', ir: null, destaque: '#btn-seguranca',
+      texto: 'Em "🔒 Segurança" você liga a verificação em 2 etapas (senha + código do celular), troca a senha e sai de todos os aparelhos de uma vez. Para a Gestão o código é obrigatório: quem descobrir a senha ainda fica do lado de fora, batendo palma no portão.' },
     { desde: '1.7', titulo: 'A Meta fica sabendo quem virou cliente', ir: 'anuncios', destaque: '#secao-conversoes', gestao: true,
       texto: 'Na aba Anúncios, a seção API de Conversões conta à Meta o que acontece com cada lead de formulário: qualificado, proposta, visita e venda. Assim ela aprende quais anúncios trazem cliente de verdade e não só curioso. Sem nome, telefone ou e-mail: só o número do lead que a própria Meta criou.' },
     { desde: '1.6', titulo: 'Lead de anúncio cai sozinho', ir: null, destaque: '#sino',
@@ -913,7 +1091,9 @@ function vigiarUso() {
   ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) => window.addEventListener(ev, marcar, { passive: true }));
   clearInterval(vigiarUso.timer);
   vigiarUso.timer = setInterval(() => {
-    if (sessao && Date.now() - ultimo > CONFIG.MINUTOS_SEM_USO * 60000) sair('Você saiu por ficar muito tempo sem usar.');
+    if (!sessao) return;
+    if (Date.now() - ultimo > CONFIG.MINUTOS_SEM_USO * 60000) sair('Você saiu por ficar muito tempo sem usar.');
+    else if (sessao.inicio && Date.now() - sessao.inicio > CONFIG.HORAS_MAXIMAS_SESSAO * 3600000) sair('Por segurança, entre de novo (a sessão dura no máximo 12 horas).');
   }, 30000);
 }
 
@@ -1687,7 +1867,29 @@ function abrirEdicaoFuncionario(p) {
         catch (e) { aviso(mensagemErro(e), true); ev.target.disabled = false; }
       },
     }));
-  abrirModal('Editar ' + p.nome, [form, novaSenha]);
+  const doisFatores = souEu ? null : el('div', { class: 'secao', id: 'secao-2fa-membro' },
+    el('h4', { text: 'Verificação em 2 etapas' }),
+    p.nivel === 'gestao'
+      ? el('p', { class: 'quando', text: 'Obrigatória para quem é da Gestão.' })
+      : el('label', { class: 'marcar' }, (() => {
+        const c = el('input', { type: 'checkbox', id: 'e-exige-2fa' }); c.checked = !!p.exige_2fa;
+        c.addEventListener('change', async () => {
+          try { await rpc('definir_2fa', { p_membro: p.id, p_exigir: c.checked }); p.exige_2fa = c.checked; aviso(c.checked ? 'Agora exige o código do celular' : 'Não exige mais o código'); }
+          catch (e) { c.checked = !c.checked; aviso(mensagemErro(e), true); }
+        });
+        return c;
+      })(), ' Exigir o código do celular para entrar'),
+    el('p', { class: 'quando', text: 'Perdeu o celular? Zere a verificação: no próximo acesso a pessoa cadastra o aplicativo de novo.' }),
+    el('button', {
+      class: 'btn claro', type: 'button', id: 'btn-zerar-2fa', text: 'Zerar 2 etapas',
+      onclick: async (ev) => {
+        ev.target.disabled = true;
+        try { const r = await chamarFuncao('equipe', { acao: 'zerar_2fa', membro: p.id }); aviso(r.apagados ? 'Verificação zerada' : 'Esta pessoa não tinha aplicativo cadastrado'); }
+        catch (e) { aviso(mensagemErro(e), true); }
+        ev.target.disabled = false;
+      },
+    }));
+  abrirModal('Editar ' + p.nome, [form, novaSenha, doisFatores]);
 }
 
 async function recarregarEquipe() {
@@ -1699,7 +1901,7 @@ async function mostrarEquipe() {
   const main = $('conteudo');
   main.replaceChildren(el('div', { class: 'carregando', text: 'Carregando…' }));
   let pessoas;
-  try { pessoas = await api('GET', 'equipe?select=id,nome,email,nivel,setor_id,ativo,recebe_leads,indisponivel_ate,trocar_senha,criado_em&order=ativo.desc,nome.asc'); }
+  try { pessoas = await api('GET', 'equipe?select=id,nome,email,nivel,setor_id,ativo,recebe_leads,indisponivel_ate,trocar_senha,exige_2fa,criado_em&order=ativo.desc,nome.asc'); }
   catch (e) { main.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); return; }
   const linha = (p) => el('tr', { class: p.ativo ? '' : 'inativo' },
     el('td', {}, el('strong', { text: p.nome }), p.id === estado.eu.id ? el('span', { class: 'quando', text: ' (você)' }) : null,
@@ -1709,13 +1911,14 @@ async function mostrarEquipe() {
     el('td', { text: p.recebe_leads ? 'Sim' : 'Não' }),
     el('td', {}, p.ativo ? el('button', { class: 'link', type: 'button', text: textoDisponivel(p), onclick: () => abrirDisponibilidade(p, mostrarEquipe) }) : '—'),
     el('td', { text: !p.ativo ? 'Desativada' : p.trocar_senha ? 'Aguardando 1º acesso' : 'Ativa' }),
+    el('td', { class: 'col-2fa', text: p.nivel === 'gestao' ? 'Obrigatória' : p.exige_2fa ? 'Exigida' : 'Opcional' }),
     el('td', {}, el('button', { class: 'btn pequeno claro', type: 'button', text: 'Editar', onclick: () => abrirEdicaoFuncionario(p) })));
   main.replaceChildren(
     el('div', { class: 'barra' }, el('h2', { text: 'Equipe' }),
       el('div', { class: 'direita' }, el('button', { class: 'btn', id: 'btn-cadastrar', type: 'button', text: '+ Cadastrar funcionário', onclick: abrirCadastroFuncionario }))),
     el('div', { class: 'meta-bloco' },
       el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-equipe' },
-        el('thead', {}, el('tr', {}, ['Pessoa', 'Nível', 'Setor', 'Recebe leads', 'Disponível', 'Situação', ''].map((t) => el('th', { text: t })))),
+        el('thead', {}, el('tr', {}, ['Pessoa', 'Nível', 'Setor', 'Recebe leads', 'Disponível', 'Situação', '2 etapas', ''].map((t) => el('th', { text: t })))),
         el('tbody', {}, pessoas.map(linha))))),
     el('p', { class: 'quando', text: 'Gestão: acesso total. Atendente e Vendedor: só os próprios clientes, cards, atendimentos, visitas, reuniões e metas. Ninguém muda o próprio nível.' }),
     await secaoRegrasDistribuicao());
