@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jioWGKHV72mH1sH640TpIO9BfbvQiU7D+i3GMJWL008='; style-src 'sha256-9rfHngvKqypnyqyK7vSa0D2IGPC01lmYEJLbTOuNj5Y='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Je96OuY5dBe4BahkkTXtPGxMq5ZQEtx0AO7vX70cad4='; style-src 'sha256-9rfHngvKqypnyqyK7vSa0D2IGPC01lmYEJLbTOuNj5Y='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -1314,7 +1314,6 @@ async function comCarregando(botao, fazer) {
 const MENU = [
   { grupo: 'Principal', itens: [['dashboard', 'Dashboard'], ['funil', 'Funis'], ['clientes', 'Clientes'], ['conversas', 'Conversas'],
     ['imoveis', 'Imóveis'], ['calendario', 'Agenda'], ['tarefas', 'Tarefas'], ['metas', 'Metas']] },
-  { grupo: 'Negócios', itens: [['propostas', 'Propostas'], ['documentos', 'Documentos']] },
   { grupo: 'Gestão', gestao: true, itens: [['painel', 'Painel do mês'], ['relatorios', 'Relatórios'], ['marketing', 'Marketing'],
     ['anuncios', 'Anúncios'], ['modelos', 'Modelos'], ['equipe', 'Equipe'], ['usuarios', 'Usuários'], ['automacoes', 'Automações'],
     ['privacidade', 'Privacidade'], ['arquivados', 'Arquivados']] },
@@ -1323,7 +1322,7 @@ const TITULO_TELA = Object.fromEntries([...MENU.flatMap((g) => g.itens), ['confi
 const TELAS_GESTAO = ['painel', 'relatorios', 'marketing', 'anuncios', 'modelos', 'equipe', 'usuarios', 'automacoes', 'monitoramento', 'privacidade', 'arquivados'];
 function telas() {
   const t = { dashboard: mostrarDashboard, funil: mostrarFunil, clientes: mostrarClientes, conversas: mostrarConversas, imoveis: mostrarImoveis,
-    calendario: mostrarCalendario, tarefas: mostrarTarefas, metas: mostrarMetas, propostas: mostrarPropostas, documentos: mostrarDocumentos,
+    calendario: mostrarCalendario, tarefas: mostrarTarefas, metas: mostrarMetas,
     configuracoes: mostrarConfiguracoes };
   if (ehGestao()) Object.assign(t, { painel: mostrarPainel, relatorios: mostrarRelatorios, marketing: mostrarMarketing, anuncios: mostrarAnuncios,
     modelos: mostrarModelos, equipe: mostrarEquipe, usuarios: mostrarUsuarios, automacoes: () => mostrarAutomacoes(),
@@ -1396,7 +1395,7 @@ const NOVIDADES = {
   passos: [
     { desde: '3.0', titulo: 'Casa nova, mesmo endereço', ir: 'dashboard', destaque: '#lateral',
       texto: 'O CRM ganhou roupa nova: tudo agora fica no menu da esquerda (no celular, no botão ☰ lá em cima). Nada sumiu, só ficou mais arrumado. Pode explorar sem medo, nenhum botão aqui morde.' },
-    { desde: '3.2', titulo: 'Ficha para quem quer alugar o imóvel', ir: 'documentos',
+    { desde: '3.2', titulo: 'Ficha para quem quer alugar o imóvel', ir: null, destaque: '.card',
       texto: 'Chegou o modelo "Proprietário · Cadastro para locação": dados do dono, do imóvel, débitos, IPTU, condomínio, documentos e a autorização de intermediação com LGPD. Em contatos "Locador" ele já vem escolhido. Aprovou? O CRM cria a tarefa de cadastrar e divulgar o imóvel.' },
     { desde: '3.1', titulo: 'Cliente repetido? Não aqui', ir: 'clientes', destaque: '#filtros-clientes',
       texto: 'Ao criar um contato à mão, o CRM confere se o telefone ou o e-mail já existem e oferece abrir o cadastro que já está lá. Também deixou de gravar duas vezes quando alguém clica duas vezes com a internet lenta, e venda com chaves entregues sem valor agora avisa antes de contar R$ 0.' },
@@ -1406,8 +1405,6 @@ const NOVIDADES = {
       texto: 'Em Clientes você vê todos os seus contatos numa tabela, com filtros por etapa, interesse e situação. Clicou, abriu o card.' },
     { desde: '3.0', titulo: 'Mover card sem arrastar', ir: 'funil', destaque: '.card .mover',
       texto: 'No funil, cada card tem o botão ⇆: toque nele e escolha a nova etapa. Ótimo no celular, onde arrastar com o dedo é quase um esporte radical. Arrastar continua funcionando no computador.' },
-    { desde: '3.0', titulo: 'Propostas e documentos à mão', ir: 'propostas', destaque: '#conteudo',
-      texto: 'Propostas e Documentos reúnem o que está espalhado pelos cards: valores oferecidos, fichas cadastrais e arquivos. Cada um vê só o que já podia ver.' },
     { desde: '3.0', titulo: 'Relatórios e marketing', ir: 'relatorios', destaque: '#rel-funil', gestao: true,
       texto: 'Relatórios mostra o funil de conversão do mês, leads por origem e por dia e o desempenho de cada pessoa (dá para exportar). Marketing mostra quais canais e campanhas trazem cliente qualificado.' },
     { desde: '3.0', titulo: 'Arrumamos as gavetas', ir: 'automacoes', destaque: '.subabas', gestao: true,
