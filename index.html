@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bQH9Qu7OcBJAvmOECfSx+rM3Cv3rhb8Mp9VCxcQ8oCg='; style-src 'sha256-op8CezCnYbZ5dImQVvNo91v/twnWuShVYmxuRGnHvic='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jpw7lgWGpcJ2974YB+OrnP3Ql2II1AiJrrFKwkmsigA='; style-src 'sha256-ZUwlOVw8HmkMAwxoadACeU41t9IKth4OqeTeL/oGDJE='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -397,6 +397,10 @@ label.check input { width: 18px; height: 18px; }
 #tabela-pedidos tr.atrasado td { color: var(--vermelho); }
 #tabela-finalidades td { vertical-align: top; }
 #tabela-finalidades select { max-width: 200px; }
+
+#tabela-backups td.ok { color: #1e7b34; font-weight: 600; }
+#tabela-backups td.nao { color: var(--vermelho); font-weight: 600; }
+#secao-backups .kpis { margin: 10px 0; }
 </style>
 </head>
 <body>
@@ -986,11 +990,13 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '1.9',
+  versao: '2.0',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
+    { desde: '2.0', titulo: 'Seguro morreu de velho (e backup também)', ir: 'equipe', destaque: '#secao-backups', gestao: true,
+      texto: 'No fim da tela Equipe está a seção Backups: o banco é copiado todo dia, os documentos e fotos todo domingo, e toda segunda o CRM testa se a cópia volta de verdade, num ambiente separado. Se algo falhar, o sino avisa. É o tipo de coisa que a gente torce para nunca precisar.' },
     { desde: '1.9', titulo: 'Cliente com direitos (e o CRM sabe disso)', ir: null, destaque: '.card',
       texto: 'No fim de cada card tem a seção Privacidade (LGPD): registre se o cliente autorizou receber ofertas por WhatsApp, e-mail ou ligação, e use "+ Pedido do titular" quando ele pedir para ver, corrigir ou apagar os dados. A Gestão é avisada e tem 15 dias para responder.' },
     { desde: '1.9', titulo: 'Renda e orçamento a sete chaves', ir: null, destaque: '.card',
@@ -1992,7 +1998,40 @@ async function mostrarEquipe() {
         el('thead', {}, el('tr', {}, ['Pessoa', 'Nível', 'Setor', 'Recebe leads', 'Disponível', 'Situação', '2 etapas', ''].map((t) => el('th', { text: t })))),
         el('tbody', {}, pessoas.map(linha))))),
     el('p', { class: 'quando', text: 'Gestão: acesso total. Atendente e Vendedor: só os próprios clientes, cards, atendimentos, visitas, reuniões e metas. Ninguém muda o próprio nível.' }),
-    await secaoRegrasDistribuicao());
+    await secaoRegrasDistribuicao(),
+    await secaoBackups());
+}
+
+/* Backups (Gestão, na tela Equipe): só mostra o que o GitHub registrou. */
+const NOME_BACKUP = { banco: 'Banco (todo dia)', arquivos: 'Arquivos (domingo)', teste_restauracao: 'Teste de restauração (segunda)' };
+async function secaoBackups() {
+  let s;
+  try { s = await rpc('situacao_backups'); }
+  catch (_) { return el('div', { class: 'meta-bloco', id: 'secao-backups' }, el('h3', { text: 'Backups' }),
+    el('p', { class: 'quando', text: 'Ainda sem registro de backups (falta rodar o SQL de backups no Supabase).' })); }
+  const ultimoOk = s.ultimo_ok || {};
+  const resumo = Object.keys(NOME_BACKUP).map((t) => {
+    const quando = ultimoOk[t];
+    const limite = t === 'banco' ? 26 : 8 * 24;
+    const atrasado = !quando || (Date.now() - new Date(quando).getTime()) / 36e5 > limite;
+    return el('div', { class: 'kpi' + (atrasado ? ' alerta' : ''), 'data-backup': t },
+      el('div', { class: 'rotulo', text: NOME_BACKUP[t] }),
+      el('div', { class: 'valor', text: atrasado ? 'Atrasado' : 'Em dia' }),
+      el('div', { class: 'detalhe', text: quando ? 'Último ok: ' + fmtDataHora(quando) : 'Nunca deu certo' }));
+  });
+  const linhas = (s.ultimos || []).slice(0, 10).map((r) => el('tr', {},
+    el('td', { text: fmtDataHora(r.registrado_em) }),
+    el('td', { text: NOME_BACKUP[r.tipo] || r.tipo }),
+    el('td', { class: r.ok ? 'ok' : 'nao', text: r.ok ? 'Deu certo' : 'Falhou' }),
+    el('td', { text: r.mensagem || '' }),
+    el('td', {}, r.execucao_url ? el('a', { href: r.execucao_url, target: '_blank', rel: 'noopener noreferrer', text: 'Ver no GitHub' }) : '')));
+  return el('div', { class: 'meta-bloco', id: 'secao-backups' },
+    el('h3', { text: 'Backups' }),
+    el('p', { class: 'quando', text: 'Cópias cifradas fora do Supabase, feitas pelo GitHub. Se algo falhar ou atrasar, a Gestão recebe aviso no sino.' }),
+    el('div', { class: 'kpis' }, resumo),
+    linhas.length ? el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-backups' },
+      el('thead', {}, el('tr', {}, ['Quando', 'O quê', 'Resultado', 'Detalhe', ''].map((t) => el('th', { text: t })))),
+      el('tbody', {}, linhas))) : el('p', { class: 'quando', text: 'Nenhuma execução registrada ainda.' }));
 }
 
 /* ------------------------------------------------------------------ */
