@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BedjbJDy65MPMzE+jHzYKEWjqkQNI6K67146rn9gbcs='; style-src 'sha256-9rfHngvKqypnyqyK7vSa0D2IGPC01lmYEJLbTOuNj5Y='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nhiNX0Th7GQj4F01qClMZDudWc2nJveVlSZsqhnyie0='; style-src 'sha256-r5w9NtMcUIfaY8Hz8ZV81h1Qdke5YqfPwtvyZnkWDT0='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM · Monica Andrade Imóveis</title>
@@ -626,9 +626,13 @@ label.check input { width: 18px; height: 18px; }
 
 /* Auditoria: o tour de novidades não cobre o card aberto (o botão Salvar fica livre). */
 body.com-modal .tour { display: none; }
+
+/* Faixa do ambiente de testes (só aparece na cópia montada com AMBIENTE=teste) */
+.faixa-teste { position: sticky; top: 0; z-index: 9999; background: #f5c518; color: #1a1a1a; text-align: center; font-weight: 700; font-size: 13px; padding: 6px 12px; letter-spacing: .02em; }
 </style>
 </head>
 <body>
+
 <div id="login" class="tela-login"></div>
 <div id="app" class="oculto">
   <aside id="lateral" class="lateral" aria-label="Menu"></aside>
@@ -3129,18 +3133,27 @@ async function mostrarConversas(selecionado) {
 // Mensagens de um contato + caixa de resposta. Usada na tela Conversas e no card.
 function painelConversa(c) {
   const caixa = el('div', { class: 'mensagens' }, carregandoTela());
-  const carregar = async () => {
+  let assinatura = '';
+  const carregar = async (silencioso = false) => {
     try {
       const msgs = await api('GET', 'mensagens?select=*&contato_id=eq.' + q(c.id) + '&order=enviada_em.asc&limit=500');
+      // Só redesenha quando algo mudou (mensagem nova ou status), para não pular a rolagem.
+      const nova = msgs.map((m) => m.id + ':' + (m.status || '')).join(',');
+      if (silencioso && nova === assinatura) return;
+      const chegouNova = msgs.length && (!assinatura || !assinatura.includes(msgs[msgs.length - 1].id));
+      assinatura = nova;
       caixa.replaceChildren(...(msgs.length ? msgs.map((m) => el('div', { class: 'bolha ' + m.autor },
         el('div', { class: 'quem', text: (m.autor === 'equipe' ? nomeEquipe(m.equipe_id) || 'Equipe' : AUTOR[m.autor]) + ' · ' + (CANAIS[m.canal] || m.canal) }),
         el('div', { class: 'texto', text: m.texto || '(anexo)' }),
-        el('div', { class: 'quando', text: fmtDataHora(m.enviada_em) })))
+        el('div', { class: 'quando', text: fmtDataHora(m.enviada_em) + (m.status ? ' · ' + (STATUS_MSG[m.status] || m.status) : ''),
+          title: m.status === 'falhou' && m.erro ? m.erro : '' })))
         : [el('div', { class: 'vazio', text: 'Nenhuma mensagem ainda.' })]));
-      caixa.scrollTop = caixa.scrollHeight;
-    } catch (e) { caixa.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); }
+      if (!silencioso || chegouNova) caixa.scrollTop = caixa.scrollHeight;
+    } catch (e) { if (!silencioso) caixa.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); }
   };
   carregar();
+  // Conversa aberta: confere mensagens novas a cada 15 segundos (para quando a conversa sai da tela).
+  const relogio = setInterval(() => { if (!caixa.isConnected) clearInterval(relogio); else if (!document.hidden) carregar(true); }, 15000);
   const texto = el('textarea', { rows: 2, placeholder: 'Escreva a resposta…', 'aria-label': 'Resposta' });
   const enviar = el('button', { class: 'btn', type: 'submit', text: 'Enviar' });
   const form = el('form', {
@@ -3161,6 +3174,7 @@ function painelConversa(c) {
   return el('div', { class: 'conversa' }, caixa, form, c.whatsapp_ultima_msg_cliente_em !== undefined ? el('p', { class: 'quando janela', text: textoJanela(c) }) : null);
 }
 
+const STATUS_MSG = { enviando: 'enviando…', enviada: '✓ enviada', entregue: '✓✓ entregue', lida: '✓✓ lida', falhou: '⚠ não enviada' };
 // O envio passa pela função do servidor (que guarda a chave do WhatsApp/Meta).
 async function enviarMensagem(contatoId, texto) {
   if (sessao && Date.now() > sessao.expires_at - 60000) await renovar().catch(() => {});
