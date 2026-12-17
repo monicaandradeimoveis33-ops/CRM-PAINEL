@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TT2SpDWLrFJeI1bhaTOVu+hS5lETnD60h4t6qTFlaio='; style-src 'sha256-P1O1MXalpMpqqxM+LsselPLVukKiwfXASIHFQGXSuVk='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WXXJcnXEJnVixQTcLXA3YPywPUox5nk9N9UtcVIlBDQ='; style-src 'sha256-P1O1MXalpMpqqxM+LsselPLVukKiwfXASIHFQGXSuVk='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -3947,6 +3947,10 @@ function formFicha(c, ficha) {
     el('button', { class: 'btn pequeno claro', type: 'button', text: 'Imprimir', onclick: () => imprimirFicha(c, Object.assign({}, ficha, { documentos: docs }), m, dados, imovel.value, valor.value, venc.value) }),
     fechada ? null : salvar,
     ficha.status === 'enviada' ? el('button', { class: 'btn pequeno claro', type: 'button', text: 'Cliente devolveu', onclick: () => mudarStatus('devolvida') }) : null,
+    ficha.status === 'devolvida' ? el('button', { class: 'btn pequeno claro', type: 'button', text: 'Mandar de novo ao cliente', onclick: async () => {
+      if (await confirmar({ titulo: 'Mandar a ficha de novo ao cliente?', botao: 'Mandar de novo',
+        texto: 'A ficha volta para "Enviada ao cliente" e aparece o botão para gerar um link novo. O que já foi preenchido continua na ficha.' })) mudarStatus('enviada');
+    } }) : null,
     !fechada ? el('button', { class: 'btn pequeno', type: 'button', text: 'Aprovar', onclick: () => mudarStatus('aprovada') }) : null,
     !fechada ? el('button', { class: 'btn pequeno perigo', type: 'button', text: 'Recusar', onclick: async () => {
       if (await confirmar({ titulo: 'Recusar esta ficha?', perigo: true, botao: 'Recusar ficha', texto: 'A ficha fica guardada no histórico como recusada e não pode ser reaberta.' })) mudarStatus('recusada');
