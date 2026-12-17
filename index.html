@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WXXJcnXEJnVixQTcLXA3YPywPUox5nk9N9UtcVIlBDQ='; style-src 'sha256-P1O1MXalpMpqqxM+LsselPLVukKiwfXASIHFQGXSuVk='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CXT1fBmW7iQ6RVg0jDW3ba0t2AqlSuZZuDCkPlgQ3M0='; style-src 'sha256-GVCjtGvUBNrfm8+5iFa0TlktpKPQ94qqAg1YSrw46Qk='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -448,10 +448,19 @@ details.ficha-bloco[open] summary { margin-bottom: 8px; }
 .tour-espaco { flex: 1; }
 .destaque-tour { outline: 3px solid #f5b301 !important; outline-offset: 3px; border-radius: 10px; animation: tour-pisca 0.9s ease-in-out 3; }
 @keyframes tour-pisca { 50% { outline-color: rgba(245,179,1,.25); } }
+.destaque-tour.fixo { animation: tour-pisca 1.2s ease-in-out infinite; }
+.tour.guia { width: 380px; }
+.tour.guia.com-card { right: auto; left: 20px; }
+.guia-progresso { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.guia-barra { flex: 1; height: 6px; background: var(--borda); border-radius: 999px; overflow: hidden; }
+.guia-feito { display: block; height: 100%; width: 0; background: var(--marinho); border-radius: 999px; transition: width .2s; }
+.ponto-interrogacao { font-weight: 700; font-size: 16px; line-height: 1; }
 @media (max-width: 640px) {
   .tour { right: 12px; left: 12px; bottom: 12px; width: auto; }
+  .tour.guia.com-card { left: 12px; right: 12px; }
+  .tour.guia p { font-size: 13px; }
 }
-@media (prefers-reduced-motion: reduce) { .tour, .destaque-tour { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tour, .destaque-tour, .destaque-tour.fixo { animation: none; } }
 @media print { .tour { display: none; } }
 
 /* ---------- Equipe e metas ---------- */
@@ -633,7 +642,7 @@ label.check input { width: 18px; height: 18px; }
 }
 
 /* Auditoria: o tour de novidades não cobre o card aberto (o botão Salvar fica livre). */
-body.com-modal .tour { display: none; }
+body.com-modal .tour:not(.guia) { display: none; }
 
 /* Faixa do ambiente de testes (só aparece na cópia montada com AMBIENTE=teste) */
 .faixa-teste { position: sticky; top: 0; z-index: 9999; background: #f5c518; color: #1a1a1a; text-align: center; font-weight: 700; font-size: 13px; padding: 6px 12px; letter-spacing: .02em; }
@@ -1232,7 +1241,8 @@ async function iniciarApp() {
   atualizarBotaoDisponivel();
   vigiarAvisos();
   if (ehGestao()) setTimeout(() => limparArquivosEsquecidos().catch(() => {}), 3000);
-  if (!novidadesJaVistas()) setTimeout(abrirNovidades, 700);
+  if (!guiaJaVisto()) setTimeout(() => { marcarNovidadesVistas(); abrirGuia(); }, 700);
+  else if (!novidadesJaVistas()) setTimeout(abrirNovidades, 700);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1371,6 +1381,7 @@ function montarTopo() {
         el('button', { class: 'btn claro icone-so sino', id: 'sino', type: 'button', 'aria-label': 'Avisos', title: 'Avisos', onclick: alternarAvisos },
           icone('sino'), el('span', { class: 'contador-avisos oculto', id: 'contador-avisos' })),
         el('div', { class: 'lista-avisos oculto', id: 'lista-avisos' })),
+      el('button', { class: 'btn claro icone-so', id: 'btn-guia', type: 'button', title: 'Guia do CRM: como usar cada tela', 'aria-label': 'Guia do CRM', onclick: () => abrirGuia() }, el('span', { class: 'ponto-interrogacao', text: '?' })),
       el('button', { class: 'btn claro icone-so so-largo', type: 'button', title: 'Ver de novo as novidades', 'aria-label': 'Novidades', onclick: () => abrirNovidades(true) }, icone('novidades')),
       el('button', { class: 'btn claro icone-so', id: 'btn-seguranca', type: 'button', title: 'Minha segurança: senha, 2 etapas e aparelhos', 'aria-label': 'Minha segurança', onclick: abrirMinhaSeguranca }, icone('cadeado')),
       el('div', { class: 'quem-sou' }, el('span', { class: 'avatar', text: iniciais, title: estado.eu.nome }),
@@ -1573,6 +1584,186 @@ function abrirNovidades(todos) {
   document.body.append(caixa);
 }
 
+/* ------------------------------------------------------------------ */
+/* Guia do CRM: tour completo, passo a passo (botão "?" no topo).      */
+/* Abre sozinho no primeiro acesso de cada pessoa.                     */
+/* Cada passo: cap (capítulo), titulo, texto, ir (tela), destaque,     */
+/* card: true (abre um cliente para mostrar), gestao: true (só Gestão).*/
+/* ------------------------------------------------------------------ */
+const GUIA = [
+  { cap: 'Começo', titulo: 'Bem-vindo ao CRM da Mônica Andrade Imóveis!', ir: 'dashboard', destaque: null,
+    texto: 'Este guia mostra cada parte do CRM, uma de cada vez. Ele leva você até a tela certa e pisca em amarelo o que está explicando. Dá para fechar quando quiser e abrir de novo no botão "?" lá em cima.' },
+  { cap: 'Começo', titulo: 'O menu', ir: 'dashboard', destaque: '#lateral', menu: true,
+    texto: 'Aqui ficam todas as telas: Dashboard, Funis, Clientes, Conversas, Imóveis, Agenda, Tarefas e Metas. No celular, o menu se abre no botão ☰ no canto de cima.' },
+  { cap: 'Começo', titulo: 'Buscar cliente', ir: null, destaque: '.busca',
+    texto: 'Digite o nome, telefone, e-mail ou profissão e clique no cliente para abrir o card. Não precisa de acento nem do nome completo.' },
+  { cap: 'Começo', titulo: 'Disponível ou não', ir: null, destaque: '#btn-disponivel',
+    texto: 'Enquanto você está "Disponível", o CRM pode mandar clientes novos para você. Em folga, férias ou fora do horário, marque que não está disponível. Os clientes que já são seus continuam com você.' },
+  { cap: 'Começo', titulo: 'O sino de avisos', ir: null, destaque: '#sino',
+    texto: 'O sino mostra o que precisa da sua atenção: cliente novo para você, cliente transferido, mensagem nova, ficha devolvida pelo cliente. O número vermelho é o que ainda não foi lido. Clique no aviso para abrir o cliente.' },
+  { cap: 'Começo', titulo: 'Sua segurança', ir: null, destaque: '#btn-seguranca',
+    texto: 'No cadeado você troca a sua senha, liga a verificação em 2 etapas e pode "Sair de todos os aparelhos" se esqueceu o CRM aberto em outro computador. Nunca passe a sua senha para ninguém.' },
+
+  { cap: 'Dia a dia', titulo: 'Dashboard: seu dia num olhar', ir: 'dashboard', destaque: '#dash-kpis, #conteudo',
+    texto: 'A primeira tela mostra o seu dia: tarefas de hoje e atrasadas e as visitas dos próximos 7 dias. Clique em cada quadro para ir direto à tela. Comece o dia por aqui.' },
+  { cap: 'Dia a dia', titulo: 'Funis: o caminho do cliente', ir: 'funil', destaque: '#funil',
+    texto: 'Cada coluna é uma etapa: Novo lead, Em contato, Apresentação do imóvel, Proposta, Visita agendada, Ficha cadastral e Fechamento. No computador, arraste o card de uma coluna para outra quando o cliente avançar.' },
+  { cap: 'Dia a dia', titulo: 'Mover sem arrastar', ir: 'funil', destaque: '.card .mover',
+    texto: 'No celular é mais fácil pelo botão ⇆ do card: escolha a etapa nova e pronto.' },
+  { cap: 'Dia a dia', titulo: 'Cadastrar um cliente', ir: 'funil', destaque: '.btn-novo-contato',
+    texto: 'Cliente que ligou ou chegou na loja: clique em "Novo contato". Só o nome é obrigatório. Se o telefone ou e-mail já existir, o CRM avisa e não deixa criar o cliente repetido.' },
+  { cap: 'Dia a dia', titulo: 'O card do cliente', ir: 'funil', destaque: '.card',
+    texto: 'Cada card é um cliente. Ele mostra o interesse (compra ou aluguel), a próxima ação e avisos em vermelho quando algo está atrasado. Clique no card para abrir tudo sobre o cliente. Vamos abrir um agora.' },
+
+  { cap: 'Dentro do card', card: true, titulo: 'Dados pessoais', destaque: '#secao-pessoais',
+    texto: 'Nome, tratamento (Senhor ou Senhora), telefone, WhatsApp, e-mail, profissão, cidade e estado civil. Só o nome é obrigatório: preencha o resto quando o cliente contar.' },
+  { cap: 'Dentro do card', card: true, titulo: 'Botão do WhatsApp', destaque: '#btn-whatsapp',
+    texto: 'Abre o WhatsApp já no número do cliente. Você escolhe um modelo de mensagem pronto, que já vem com o nome do cliente e a saudação certa (bom dia, boa tarde ou boa noite). Depois de enviar, o contato fica registrado no card.' },
+  { cap: 'Dentro do card', card: true, titulo: 'Perfil financeiro', destaque: '#secao-financeiro',
+    texto: 'Renda, orçamento, entrada, FGTS e forma de pagamento. Preencha só quando o atendimento precisar, por exemplo para simular um financiamento. Cada vez que alguém abre estes dados fica registrado.' },
+  { cap: 'Dentro do card', card: true, titulo: 'O que o cliente procura', destaque: '#secao-interesse',
+    texto: 'Comprar, alugar ou anunciar; tipo de imóvel, bairros, faixa de preço, quartos e prazo. Quanto mais completo, melhor o CRM sugere imóveis para ele.' },
+  { cap: 'Dentro do card', card: true, titulo: 'Informações comerciais', destaque: '#secao-comercial',
+    texto: 'Responsável, origem, último contato, etapa, valor do negócio, próxima ação com data e observações. Use a "Próxima ação" sempre: é ela que lembra você de voltar a falar com o cliente.' },
+  { cap: 'Dentro do card', card: true, titulo: 'Conversa', destaque: '#secao-conversa',
+    texto: 'Aqui aparecem as mensagens do cliente (WhatsApp, e-mail, site). A caixa "Enviar" responde direto pelo WhatsApp oficial, quando ele estiver ligado, e só até 24 horas depois da última mensagem do cliente. Fora disso, use o botão verde "WhatsApp".' },
+  { cap: 'Dentro do card', card: true, titulo: 'Imóveis do cliente', destaque: '#secao-imoveis-cliente',
+    texto: 'Ligue ao cliente os imóveis que ele viu ou que interessam. O botão "Sugerir imóveis compatíveis" procura na carteira os que combinam com o que ele procura.' },
+  { cap: 'Dentro do card', card: true, titulo: 'Atendimentos', destaque: '#secao-atendimentos',
+    texto: 'Ligou, atendeu na loja ou mandou e-mail? Registre aqui com um resumo curto. Assim qualquer pessoa da equipe sabe o que já foi conversado.' },
+  { cap: 'Dentro do card', card: true, titulo: 'Tarefas do cliente', destaque: '#secao-tarefas-card',
+    texto: 'Crie lembretes com data e hora, como "Ligar para confirmar a visita". Eles aparecem na tela Tarefas e no Dashboard. Concluiu? Marque como feita.' },
+  { cap: 'Dentro do card', card: true, titulo: 'Visitas e reuniões', destaque: '#secao-visitas',
+    texto: 'Agende a visita com data, hora e endereço. Ela vai para a Agenda. Depois da visita, marque "Realizada" ou "Cancelar".' },
+  { cap: 'Dentro do card', card: true, titulo: 'Ficha cadastral', destaque: '#secao-ficha',
+    texto: 'Escolha o modelo da ficha e clique em "Criar ficha". Depois clique em "Gerar link" e envie pelo WhatsApp: o próprio cliente preenche pelo celular. Quando ele enviar, a ficha volta como "Devolvida pelo cliente" e você recebe aviso no sino. Confira, anexe os documentos e clique em "Aprovar" ou "Recusar". Escolheu o modelo errado? Use "Trocar modelo".' },
+  { cap: 'Dentro do card', card: true, titulo: 'Transferir o cliente', destaque: '#secao-transferir',
+    texto: 'Para passar o cliente para outra pessoa ou setor, escolha a pessoa e clique em "Transferir". Ela recebe o cliente com toda a conversa e o histórico. Você escolhe se continua acompanhando ou se sai da conversa.' },
+  { cap: 'Dentro do card', card: true, titulo: 'Privacidade do cliente', destaque: '#secao-privacidade',
+    texto: 'Registre aqui se o cliente autorizou receber ofertas (WhatsApp, e-mail, ligação ou SMS) ou se pediu para não receber. Se ele pedir para ver, corrigir ou apagar os dados, clique em "+ Pedido do titular": a Gestão é avisada.' },
+  { cap: 'Dentro do card', card: true, titulo: 'Histórico', destaque: '#secao-historico',
+    texto: 'Tudo o que aconteceu com o cliente fica aqui, com data e quem fez: mudanças de etapa, transferências, fichas, alterações. Ninguém consegue apagar o histórico.' },
+  { cap: 'Dentro do card', card: true, titulo: 'Apagar', destaque: '#secao-apagar',
+    texto: 'Cliente cadastrado por engano? Apague aqui. A Gestão ainda consegue recuperar por 30 dias.' },
+  { cap: 'Dentro do card', card: true, titulo: 'Não esqueça de salvar', destaque: '.rodape-modal',
+    texto: 'Mudou dados do cliente? Clique em "Salvar" aqui embaixo antes de fechar. Se outra pessoa mexeu no mesmo cliente ao mesmo tempo, o CRM avisa para não apagar o que ela fez.' },
+
+  { cap: 'Outras telas', titulo: 'Clientes', ir: 'clientes', destaque: '#filtros-clientes',
+    texto: 'A lista de todos os seus clientes, com filtros por etapa, interesse e situação. O botão "Exportar" baixa a lista em planilha.' },
+  { cap: 'Outras telas', titulo: 'Conversas', ir: 'conversas', destaque: '#conteudo',
+    texto: 'Todas as conversas num lugar só, a mais recente em cima. Clique na conversa para ler e responder, ou em "Abrir card" para ver o cliente.' },
+  { cap: 'Outras telas', titulo: 'Imóveis', ir: 'imoveis', destaque: '#btn-imovel',
+    texto: 'A carteira de imóveis, com fotos. Clique em "+ Cadastrar imóvel" (só o título é obrigatório) e use os filtros para achar por bairro, tipo, finalidade e preço. Vendeu ou alugou? Mude a Situação do imóvel.' },
+  { cap: 'Outras telas', titulo: 'Agenda', ir: 'calendario', destaque: '#conteudo',
+    texto: 'Todas as visitas e reuniões marcadas, por dia. Clique na visita para abrir o cliente.' },
+  { cap: 'Outras telas', titulo: 'Tarefas', ir: 'tarefas', destaque: '#conteudo',
+    texto: 'Suas tarefas, com as atrasadas em destaque. Comece o dia zerando as de hoje.' },
+  { cap: 'Outras telas', titulo: 'Metas', ir: 'metas', destaque: '#metas-minhas, #conteudo',
+    texto: 'Suas metas do mês, com a barrinha de quanto falta.' },
+
+  { cap: 'Gestão', gestao: true, titulo: 'Painel do mês', ir: 'painel', destaque: '#conteudo',
+    texto: 'Leads do mês, quantos chegaram a cada etapa, perdidos e vendas. Venda só conta quando as chaves são entregues.' },
+  { cap: 'Gestão', gestao: true, titulo: 'Relatórios', ir: 'relatorios', destaque: '#conteudo',
+    texto: 'Funil de conversão, origem dos clientes e resultado de cada pessoa, com exportação.' },
+  { cap: 'Gestão', gestao: true, titulo: 'Usuários', ir: 'usuarios', destaque: '#btn-cadastrar',
+    texto: 'Cadastre cada funcionário com nível (Gestão, Atendente ou Vendedor) e setor. O CRM mostra uma senha provisória uma vez só: entregue à pessoa, que troca no primeiro acesso. Quem sai da empresa: Editar e desmarcar "Ativo".' },
+  { cap: 'Gestão', gestao: true, titulo: 'Equipe e distribuição', ir: 'automacoes', destaque: '#regras-distribuicao, #conteudo',
+    texto: 'Em Automações você decide como os clientes novos são divididos em cada setor (rodízio ou quem tem menos clientes). Em Equipe você vê quem está disponível e o resultado de cada um.' },
+  { cap: 'Gestão', gestao: true, titulo: 'Modelos de mensagem', ir: 'modelos', destaque: '#btn-modelo',
+    texto: 'Os textos prontos do botão do WhatsApp. Só a Gestão cria e edita.' },
+  { cap: 'Gestão', gestao: true, titulo: 'Arquivados', ir: 'arquivados', destaque: '#conteudo',
+    texto: 'Clientes apagados nos últimos 30 dias. Clique em "Recuperar" se foi engano.' },
+
+  { cap: 'Fim', titulo: 'Pronto!', ir: 'dashboard', destaque: '#btn-guia',
+    texto: 'Ficou alguma dúvida? Clique no "?" aqui em cima a qualquer momento para ver este guia de novo. Bom trabalho!' },
+];
+
+const chaveGuia = () => 'crm-guia-visto-' + (estado.eu ? estado.eu.id : '');
+function guiaJaVisto() { try { return localStorage.getItem(chaveGuia()) === '1'; } catch (_) { return true; } }
+function marcarGuiaVisto() { try { localStorage.setItem(chaveGuia(), '1'); } catch (_) { /* sem espaço */ } }
+
+// Destaque que fica aceso enquanto o passo estiver na tela.
+function destacarGuia(seletor, tentativas = 12) {
+  document.querySelectorAll('.destaque-tour').forEach((n) => n.classList.remove('destaque-tour', 'fixo'));
+  if (!seletor) return;
+  let alvo = null;
+  for (const s of seletor.split(',')) { alvo = document.querySelector(s.trim()); if (alvo) break; }
+  if (!alvo || document.querySelector('#conteudo > .carregando, .modal .carregando')) {
+    if (tentativas > 0) destacarGuia.t = setTimeout(() => destacarGuia(seletor, tentativas - 1), 300);
+    return;
+  }
+  alvo.classList.add('destaque-tour', 'fixo');
+  alvo.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+}
+
+// Abre um cliente que a pessoa pode ver, para mostrar as partes do card.
+async function cardDoGuia() {
+  if (document.querySelector('.modal #secao-pessoais')) return true;
+  let id = (estado.contatos || [])[0]?.id;
+  if (!id) {
+    try { id = (await api('GET', 'contatos?select=id&arquivado_em=is.null&anonimizado_em=is.null&restrito_em=is.null&order=atualizado_em.desc&limit=1'))[0]?.id; }
+    catch (_) { id = null; }
+  }
+  if (!id) return false;
+  await abrirCard(id);
+  return true;
+}
+
+function abrirGuia(inicio = 0) {
+  const passos = GUIA.filter((p) => !p.gestao || ehGestao());
+  document.querySelectorAll('.tour').forEach((t) => t.remove());
+  let i = Math.min(inicio, passos.length - 1);
+  const caixa = el('aside', { class: 'tour guia', role: 'dialog', 'aria-label': 'Guia do CRM' });
+  const fechar = () => {
+    marcarGuiaVisto();
+    clearTimeout(destacarGuia.t);
+    document.removeEventListener('keydown', teclas);
+    destacarGuia(null);
+    document.body.classList.remove('menu-aberto');
+    caixa.remove();
+  };
+  const teclas = (e) => { if (e.key === 'Escape') fechar(); };
+  const mostrar = async (p) => {
+    clearTimeout(destacarGuia.t);
+    destacarGuia(null);
+    caixa.classList.toggle('com-card', !!p.card);
+    if (p.card) {
+      const ok = await cardDoGuia();
+      if (!ok) { aviso('Ainda não há cliente para mostrar. Cadastre um cliente de teste e abra o guia de novo.', true); return; }
+    } else {
+      if (document.querySelector('.fundo-modal')) fecharModal();
+      if (p.ir && p.ir !== estado.aba) irPara(p.ir);
+    }
+    const largo = window.matchMedia('(min-width: 900px)').matches;
+    document.body.classList.toggle('menu-aberto', !!p.menu && !largo);
+    setTimeout(() => destacarGuia(p.destaque), 250);
+  };
+  const desenhar = () => {
+    const p = passos[i];
+    const ultimo = i === passos.length - 1;
+    const pct = Math.round(((i + 1) / passos.length) * 100);
+    caixa.replaceChildren(
+      el('div', { class: 'tour-topo' },
+        el('span', { class: 'tour-etiqueta', text: '? Guia do CRM · ' + p.cap }),
+        el('button', { class: 'tour-fechar', type: 'button', 'aria-label': 'Fechar o guia', text: '×', onclick: fechar })),
+      el('h3', { text: p.titulo }),
+      el('p', { text: p.texto }),
+      el('div', { class: 'guia-progresso', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': passos.length, 'aria-valuenow': i + 1 },
+        el('div', { class: 'guia-barra' }, el('span', { class: 'guia-feito' })),
+        el('span', { class: 'tour-conta', text: (i + 1) + ' de ' + passos.length })),
+      el('div', { class: 'tour-botoes' },
+        el('button', { class: 'btn claro', type: 'button', text: 'Sair do guia', onclick: fechar }),
+        el('span', { class: 'tour-espaco' }),
+        i > 0 ? el('button', { class: 'btn claro', type: 'button', text: 'Voltar', onclick: () => { i -= 1; desenhar(); } }) : null,
+        el('button', { class: 'btn', type: 'button', text: ultimo ? 'Concluir' : 'Próximo', onclick: () => { if (ultimo) fechar(); else { i += 1; desenhar(); } } })));
+    caixa.querySelector('.guia-feito').style.width = pct + '%';
+    mostrar(p);
+  };
+  document.addEventListener('keydown', teclas);
+  document.body.append(caixa);
+  desenhar();
+}
+
 /* Sai sozinho depois de X minutos sem uso. */
 function vigiarUso() {
   let ultimo = Date.now();
@@ -1615,7 +1806,7 @@ async function mostrarFunil() {
       el('div', { class: 'direita' },
         el('button', { class: 'btn claro', type: 'button', onclick: mostrarFunil }, icone('atualizar'), el('span', { class: 'so-largo', text: 'Atualizar' })),
         el('button', { class: 'btn claro', type: 'button', onclick: exportar }, icone('baixar'), 'Exportar'),
-        el('button', { class: 'btn', type: 'button', onclick: novoContato }, icone('mais'), 'Novo contato'))),
+        el('button', { class: 'btn btn-novo-contato', type: 'button', onclick: novoContato }, icone('mais'), 'Novo contato'))),
     el('div', { class: 'funil', id: 'funil' }, colunas));
 }
 
@@ -2012,7 +2203,7 @@ async function abrirCard(id) {
       : el('div', { class: 'vazio', text: 'Nenhum atendimento registrado.' }),
     formAtendimento(c.id));
 
-  const secaoVisitas = el('div', { class: 'secao' },
+  const secaoVisitas = el('div', { class: 'secao', id: 'secao-visitas' },
     el('h4', { text: 'Visitas e reuniões' }),
     visitas.length ? el('ul', { class: 'lista' }, visitas.map((v) => el('li', {},
       el('span', { class: 'etiqueta' + (v.tipo === 'reuniao' ? ' reuniao' : ''), text: NOME_TIPO_VISITA[v.tipo] || 'Visita' }),
@@ -2039,20 +2230,20 @@ async function abrirCard(id) {
   const [secaoFichaCad, secaoImoveis] = await Promise.all([secaoFicha(c), secaoImoveisCliente(c)]);
   const secaoDatas = datas.length ? el('div', { class: 'secao' }, el('h4', { text: 'Entrada em cada etapa' }), el('ul', { class: 'lista' }, datas)) : null;
 
-  const secaoHist = el('div', { class: 'secao' },
+  const secaoHist = el('div', { class: 'secao', id: 'secao-historico' },
     el('h4', { text: 'Histórico' }),
     historico.length ? el('ul', { class: 'lista' }, historico.map((h) => el('li', {},
       el('span', { text: textoHistorico(h) }),
       el('span', { class: 'quando', text: fmtDataHora(h.criado_em) + (h.feito_por ? ' · ' + nomeEquipe(h.feito_por) : ' · sistema') }))))
       : el('div', { class: 'vazio', text: 'Sem registros.' }));
 
-  const secaoTarefas = el('div', { class: 'secao' },
+  const secaoTarefas = el('div', { class: 'secao', id: 'secao-tarefas-card' },
     el('h4', { text: 'Tarefas deste contato' }),
     tarefas.length ? el('ul', { class: 'lista' }, tarefas.map((t) => linhaTarefa(t, () => abrirCard(c.id))))
       : el('div', { class: 'vazio', text: 'Nenhuma tarefa.' }),
     formTarefa(c.id, () => abrirCard(c.id)));
 
-  abrirModal(c.nome, [secaoDados, secaoFinanceiro, secaoInteresse, secaoComercial, el('div', { class: 'secao' }, el('h4', { text: 'Conversa' }), painelConversa(c)),
+  abrirModal(c.nome, [secaoDados, secaoFinanceiro, secaoInteresse, secaoComercial, el('div', { class: 'secao', id: 'secao-conversa' }, el('h4', { text: 'Conversa' }), painelConversa(c)),
     secaoImoveis, secaoAtendimentos, secaoTarefas, secaoVisitas, MOSTRAR_PROPOSTAS ? secaoPropostas : null, secaoFichaCad, secaoTransferir(c), secaoDatas,
     secaoPrivacidade(c, lgpd, autorizacoes), secaoHist, secaoArquivar(c)],
     el('div', { class: 'rodape-modal' }, el('button', { class: 'btn claro', text: 'Fechar', onclick: fecharModal }), salvar));
@@ -2746,7 +2937,7 @@ async function mostrarDashboard() {
   const partes = [
     cabecalho(saudacao, 'Resumo do seu dia no CRM.',
       el('button', { class: 'btn claro', type: 'button', onclick: mostrarDashboard }, icone('atualizar'), el('span', { class: 'so-largo', text: 'Atualizar' })),
-      el('button', { class: 'btn', type: 'button', onclick: novoContato }, icone('mais'), 'Novo contato')),
+      el('button', { class: 'btn btn-novo-contato', type: 'button', onclick: novoContato }, icone('mais'), 'Novo contato')),
     el('div', { class: 'kpis', id: 'dash-kpis' }, kpis),
     el('div', { class: 'grade-3 mt' },
       bloco('Tarefas de hoje', listaTarefas, el('button', { class: 'btn fantasma-btn pequeno', type: 'button', text: 'Ver todas', onclick: () => irPara('tarefas') })),
@@ -2810,7 +3001,7 @@ async function mostrarClientes() {
   main.replaceChildren(
     cabecalho('Clientes', ehGestao() ? 'Todos os contatos da imobiliária.' : 'Os clientes que estão com você.',
       el('button', { class: 'btn claro', type: 'button', onclick: exportar }, icone('baixar'), 'Exportar'),
-      el('button', { class: 'btn', type: 'button', onclick: novoContato }, icone('mais'), 'Novo contato')),
+      el('button', { class: 'btn btn-novo-contato', type: 'button', onclick: novoContato }, icone('mais'), 'Novo contato')),
     el('div', { class: 'filtros', id: 'filtros-clientes' }, busca,
       el('select', { 'aria-label': 'Etapa', onchange: muda('etapa') }, opcoes([['', 'Todas as etapas'], ...ETAPAS], f.etapa)),
       el('select', { 'aria-label': 'Interesse', onchange: muda('interesse') }, opcoes([['', 'Todo interesse'], ...Object.entries(NOME_INTERESSE)], f.interesse)),
@@ -3082,6 +3273,7 @@ async function mostrarConfiguracoes() {
       el('div', { class: 'acoes-linha' },
         el('button', { class: 'btn', type: 'button', id: 'cfg-seguranca', onclick: abrirMinhaSeguranca }, icone('cadeado'), 'Senha, 2 etapas e aparelhos'),
         el('button', { class: 'btn claro', type: 'button', onclick: () => abrirDisponibilidade(estado.eu) }, textoDisponivel(estado.eu)),
+        el('button', { class: 'btn claro', type: 'button', id: 'cfg-guia', onclick: () => abrirGuia() }, '? Guia completo do CRM'),
         el('button', { class: 'btn claro', type: 'button', onclick: () => abrirNovidades(true) }, icone('novidades'), 'Ver as novidades')))),
     ehGestao() ? el('div', {},
       el('h3', { class: 'titulo-grupo', text: 'Sistema' }),
@@ -3230,7 +3422,7 @@ function secaoTransferir(c) {
   el('p', { class: 'quando', text: 'A nova pessoa recebe a conversa inteira e todo o histórico.' }),
   el('div', { class: 'form-linha' }, botao));
   const souAcompanhante = c.responsavel_id !== eu && !ehGestao();
-  return el('div', { class: 'secao' }, el('h4', { text: 'Transferir' }), form,
+  return el('div', { class: 'secao', id: 'secao-transferir' }, el('h4', { text: 'Transferir' }), form,
     souAcompanhante ? el('div', { class: 'form-linha' }, el('button', {
       class: 'btn pequeno claro', type: 'button', text: 'Sair desta conversa',
       onclick: async () => {
@@ -3252,7 +3444,7 @@ function secaoArquivar(c) {
       fecharModal(); irPara(estado.aba);
     } catch (e) { aviso(mensagemErro(e), true); }
   });
-  return el('div', { class: 'secao' }, el('h4', { text: 'Apagar' }),
+  return el('div', { class: 'secao', id: 'secao-apagar' }, el('h4', { text: 'Apagar' }),
     el('p', { class: 'quando', text: 'O contato some para a equipe. A Gestão consegue recuperar em até 30 dias; depois disso ele é apagado de vez.' }),
     botao);
 }
