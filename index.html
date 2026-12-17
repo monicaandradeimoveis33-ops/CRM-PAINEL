@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CXT1fBmW7iQ6RVg0jDW3ba0t2AqlSuZZuDCkPlgQ3M0='; style-src 'sha256-GVCjtGvUBNrfm8+5iFa0TlktpKPQ94qqAg1YSrw46Qk='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VZA+AJ6sKlp0Jlsxtcb4z23T3i3NilPyBBCRHhsBCpQ='; style-src 'sha256-GVCjtGvUBNrfm8+5iFa0TlktpKPQ94qqAg1YSrw46Qk='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -2509,7 +2509,7 @@ async function mostrarMetas(mesEscolhido) {
 
   main.replaceChildren(
     el('div', { class: 'barra' }, el('h2', { text: ehGestao() ? 'Metas e desempenho' : 'Minhas metas' }), el('div', { class: 'direita' }, seletor)),
-    blocoEquipe, blocoMeu || (ehGestao() ? null : el('div', { class: 'vazio', text: 'Sem dados para este mês.' })));
+    ...[blocoEquipe, blocoMeu || (ehGestao() ? null : el('div', { class: 'vazio', text: 'Sem dados para este mês.' }))].filter(Boolean));
 }
 
 /* ------------------------------------------------------------------ */
