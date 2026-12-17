@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GxAa78zKKvfeki4XB9zCgkTVAg2VH77frmTThRgFrmA='; style-src 'sha256-r5w9NtMcUIfaY8Hz8ZV81h1Qdke5YqfPwtvyZnkWDT0='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TT2SpDWLrFJeI1bhaTOVu+hS5lETnD60h4t6qTFlaio='; style-src 'sha256-P1O1MXalpMpqqxM+LsselPLVukKiwfXASIHFQGXSuVk='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="apple-mobile-web-app-title" content="CRM Monica">
+<meta name="apple-mobile-web-app-title" content="CRM Mônica">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>CRM · Monica Andrade Imóveis</title>
+<title>CRM · Mônica Andrade Imóveis</title>
 <style>/* =====================================================================
-   CRM Monica Andrade Imóveis — sistema visual 3.0
+   CRM Mônica Andrade Imóveis — sistema visual 3.0
    Azul-marinho da marca + neutros. Um só lugar para cores, raios e sombras.
    ===================================================================== */
 :root {
@@ -132,6 +132,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--marinho); }
 }
 .lateral .marca { display: flex; align-items: center; gap: 10px; padding: 2px 8px 18px; color: #fff; font-weight: 700; letter-spacing: .1px; }
 .lateral .marca .selo { width: 34px; height: 34px; border-radius: 9px; background: rgba(255,255,255,.12); display: grid; place-items: center; font-size: 13px; font-weight: 800; letter-spacing: .5px; }
+.lateral .marca .selo-logo { width: 46px; height: auto; flex: none; display: block; }
 .lateral .marca small { display: block; font-weight: 500; opacity: .65; font-size: 11.5px; }
 .grupo-menu { margin-bottom: 10px; }
 .grupo-menu > span { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; color: #7f93b2; padding: 0 10px 6px; }
@@ -650,7 +651,7 @@ body.com-modal .tour { display: none; }
   </div>
 </div>
 <script>'use strict';
-/* CRM Monica Andrade Imóveis — painel de uma página só.
+/* CRM Mônica Andrade Imóveis — painel de uma página só.
  * Fala direto com o Supabase (login e banco). Não usa bibliotecas de fora.
  * Segurança:
  *  - só a chave PÚBLICA vai aqui; a página se recusa a rodar com chave secreta;
@@ -922,7 +923,7 @@ function enviarFalhasConexao() {
     .catch(() => anotarFalhaConexao(t)))).finally(() => { enviandoFalhas = false; });
 }
 // LGPD: a equipe não lê renda, orçamento, entrada, FGTS e forma de pagamento direto da
-// tabela. Quem pode ver (Gestão, responsável e Contrato) busca por ver_dados_financeiros.
+// tabela. Quem pode ver o cliente busca por ver_dados_financeiros (cada abertura fica registrada).
 const CAMPOS_FINANCEIROS = ['renda_mensal', 'orcamento', 'valor_entrada', 'possui_fgts', 'forma_pagamento'];
 const COLUNAS_CONTATO = ['id', 'nome', 'tratamento', 'telefone', 'email', 'interesse', 'origem', 'etapa', 'situacao',
   'responsavel_id', 'setor_id', 'arquivado_em', 'arquivado_por', 'data_em_contato', 'data_apresentacao_imovel', 'data_proposta',
@@ -985,7 +986,7 @@ function mostrarLogin(msg, tipo) {
       },
     }));
   raiz.replaceChildren(logoLogin(), el('div', { class: 'caixa-login' },
-    el('h1', { text: 'Monica Andrade Imóveis' }),
+    el('h1', { text: 'Mônica Andrade Imóveis' }),
     el('p', { class: 'sub', text: 'CRM · acesso da equipe' }),
     erro, form, esqueci));
   email.focus();
@@ -1343,7 +1344,7 @@ function telas() {
 function montarLateral() {
   const item = ([id, nome]) => el('button', { class: 'aba item-menu', type: 'button', 'data-aba': id, onclick: () => irPara(id) }, icone(id), el('span', { text: nome }));
   $('lateral').replaceChildren(
-    el('div', { class: 'marca' }, el('span', { class: 'selo', text: 'MA' }), el('div', {}, 'Monica Andrade', el('small', { text: 'CRM Imobiliário' }))),
+    el('div', { class: 'marca' }, el('img', { class: 'selo-logo', src: 'logo-marca.png', alt: 'Mônica Andrade Imóveis' }), el('div', {}, 'Mônica Andrade', el('small', { text: 'CRM Imobiliário' }))),
     ...MENU.filter((g) => !g.gestao || ehGestao()).map((g) => el('nav', { class: 'grupo-menu', 'aria-label': g.grupo }, el('span', { text: g.grupo }), g.itens.map(item))),
     el('div', { class: 'rodape-menu' }, item(['configuracoes', 'Configurações'])));
   $('cortina').onclick = () => document.body.classList.remove('menu-aberto');
@@ -1384,7 +1385,7 @@ function irPara(aba) {
   const marcada = aba === 'monitoramento' ? 'automacoes' : aba;
   document.querySelectorAll('.aba').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === marcada));
   if ($('titulo-tela')) $('titulo-tela').textContent = TITULO_TELA[aba] || '';
-  document.title = (TITULO_TELA[aba] ? TITULO_TELA[aba] + ' · ' : '') + 'CRM Monica Andrade Imóveis';
+  document.title = (TITULO_TELA[aba] ? TITULO_TELA[aba] + ' · ' : '') + 'CRM Mônica Andrade Imóveis';
   document.body.classList.remove('menu-aberto');
   if (location.hash !== '#' + aba && !/^#card=/.test(location.hash)) history.replaceState(null, '', '#' + aba);
   window.scrollTo(0, 0);
@@ -1973,7 +1974,7 @@ async function abrirCard(id) {
 
   const secaoFinanceiro = !veFinanceiro ? el('div', { class: 'secao', id: 'secao-financeiro' },
     el('h4', { text: 'Perfil financeiro' }),
-    el('p', { class: 'quando', id: 'financeiro-restrito', text: '🔒 Restrito: só a Gestão, a pessoa responsável pelo cliente e o setor de Contrato veem renda e orçamento.' }))
+    el('p', { class: 'quando', id: 'financeiro-restrito', text: '🔒 Restrito: este cliente está restrito pela LGPD; só a Gestão vê renda e orçamento.' }))
   : el('div', { class: 'secao', id: 'secao-financeiro' },
     el('h4', { text: 'Perfil financeiro' }),
     el('div', { class: 'grade' },
@@ -2063,7 +2064,7 @@ function textoHistorico(h) {
   if (h.tipo === 'etapa') return `${base}: ${NOME_ETAPA[d.de] || d.de} → ${NOME_ETAPA[d.para] || d.para}`;
   if (h.tipo === 'transferencia') return `${base} de ${nomeEquipe(d.de) || 'ninguém'} para ${nomeEquipe(d.para)}`;
   if (h.tipo === 'distribuicao') return `${base} para ${nomeEquipe(d.para) || 'ninguém ainda'}${d.motivo ? ' · ' + d.motivo : ''}`;
-  if (h.tipo === 'ficha') return `${base}: ${(STATUS_FICHA[d.status] || d.status || '').toLowerCase()}${d.modelo && MODELOS_FICHA[d.modelo] ? ' (' + MODELOS_FICHA[d.modelo].nome + ')' : ''}`;
+  if (h.tipo === 'ficha') return `${base}: ${(STATUS_FICHA[d.status] || HIST_LINK_FICHA[d.status] || d.status || '').toLowerCase()}${d.modelo && MODELOS_FICHA[d.modelo] ? ' (' + MODELOS_FICHA[d.modelo].nome + ')' : ''}`;
   if (h.tipo === 'criacao') return `${base} (${CANAIS[d.origem] || d.origem || ''})`;
   if (h.tipo === 'dados') return textoAlteracao(d.campos || {});
   if (h.tipo === 'consentimento' && d.tipo) return (d.autorizou ? 'Autorizou ' : 'Não autoriza / revogou ') + (NOME_AUTORIZACAO[d.tipo] || d.tipo).toLowerCase() + (d.origem ? ' (' + (NOME_ORIGEM_AUT[d.origem] || d.origem) + ')' : '');
@@ -2339,7 +2340,7 @@ function mostrarSenhaProvisoria(titulo, nome, email, senha) {
   const copiar = el('button', {
     class: 'btn', type: 'button', text: 'Copiar e-mail e senha',
     onclick: async () => {
-      try { await navigator.clipboard.writeText(`CRM Monica Andrade Imóveis\nEndereço: ${location.origin + location.pathname}\nE-mail: ${email}\nSenha provisória: ${senha}`); aviso('Copiado'); }
+      try { await navigator.clipboard.writeText(`CRM Mônica Andrade Imóveis\nEndereço: ${location.origin + location.pathname}\nE-mail: ${email}\nSenha provisória: ${senha}`); aviso('Copiado'); }
       catch (_) { aviso('Não consegui copiar. Anote a senha.', true); }
     },
   });
@@ -3696,7 +3697,9 @@ async function mostrarPrivacidade() {
 /* Ficha cadastral (modelos enviados pela imobiliária em 2026-12-10)   */
 /* Quem vê: responsável pelo contato, setor Contrato e Gestão.         */
 /* ------------------------------------------------------------------ */
-const F_PESSOA = [['nome', 'Nome', 'inteiro'], ['nacionalidade', 'Nacionalidade'], ['estado_civil', 'Estado civil'],
+/* MODELOS-FICHA:INICIO (montar.py copia este trecho para a página do cliente, ficha.html) */
+const F_PESSOA = [['nome', 'Nome completo', 'inteiro'], ['cpf', 'CPF'], ['rg', 'RG (número e órgão emissor)'], ['nascimento', 'Data de nascimento'],
+  ['nacionalidade', 'Nacionalidade'], ['estado_civil', 'Estado civil'],
   ['profissao', 'Profissão'], ['email', 'E-mail'], ['telefones', 'Telefone(s)']];
 const F_ENDERECO = (rotulo) => [['endereco', rotulo, 'inteiro'], ['numero', 'Nº'], ['complemento', 'Complemento'],
   ['bairro', 'Bairro'], ['municipio', 'Município'], ['estado', 'Estado'], ['cep', 'CEP']];
@@ -3735,7 +3738,7 @@ const MODELOS_FICHA = {
     secoes: [S_LOCATARIO_RESIDE, S_CONJUGE, S_REFS(2), S_MORADORES], docs: [D_RG_LOC], assinaturas: ['Locatário(a)', 'Cônjuge do(a) locatário(a)'] },
   pj_loft: { nome: 'Locatário PJ · Loft CredPago', titulo: 'Ficha cadastral – Locatário PJ | Loft CredPago',
     secoes: [
-      { chave: 'empresa', titulo: 'Dados da locatária (empresa)', campos: [['nome', 'Nome da empresa', 'inteiro'], ['email', 'E-mail'], ['telefone', 'Telefone'], ['endereco', 'Endereço', 'inteiro']] },
+      { chave: 'empresa', titulo: 'Dados da locatária (empresa)', campos: [['nome', 'Nome da empresa', 'inteiro'], ['cnpj', 'CNPJ'], ['email', 'E-mail'], ['telefone', 'Telefone'], ['endereco', 'Endereço', 'inteiro']] },
       { chave: 'socio', titulo: 'Sócio(a)', campos: [...F_PESSOA, ['endereco', 'Endereço que reside', 'inteiro']] },
       S_REFS(1), S_MORADORES],
     docs: [['cnpj', 'Cartão CNPJ'], ['contrato_social', 'Contrato social e a última alteração'],
@@ -3753,8 +3756,8 @@ const MODELOS_FICHA = {
   // Modelo enviado em 2026-12-14 ("Cadastro para venda"), adaptado para o dono que quer alugar o imóvel.
   proprietario_locacao: { nome: 'Proprietário · Cadastro para locação', titulo: 'Cadastro para locação – Proprietário', proprietario: true,
     secoes: [
-      { chave: 'proprietario', titulo: 'Dados do proprietário', campos: [['nome', 'Nome', 'inteiro'], ['cpf_cnpj', 'CPF/CNPJ'], ['rg', 'RG'],
-        ['orgao_estado', 'Órgão/Estado'], ['estado_civil', 'Estado civil'], ['profissao', 'Profissão'], ...F_ENDERECO('Endereço'),
+      { chave: 'proprietario', titulo: 'Dados do proprietário', campos: [['nome', 'Nome completo', 'inteiro'], ['cpf_cnpj', 'CPF/CNPJ'], ['rg', 'RG'],
+        ['orgao_estado', 'Órgão/Estado'], ['nascimento', 'Data de nascimento'], ['estado_civil', 'Estado civil'], ['profissao', 'Profissão'], ...F_ENDERECO('Endereço'),
         ['email', 'E-mail'], ['telefones', 'Telefone(s)'], ['melhor_horario', 'Melhor horário para contato'],
         ['cartorio', 'Cartório onde possui firma'], ['como_conheceu', 'Como obteve informação da imobiliária', 'inteiro']] },
       { chave: 'imovel', titulo: 'Dados do imóvel', campos: [...F_ENDERECO('Endereço do imóvel'), ['referencia', 'Ponto de referência', 'inteiro'],
@@ -3776,7 +3779,9 @@ const MODELOS_FICHA = {
     },
     assinaturas: ['Proprietário(a)'] },
 };
+/* MODELOS-FICHA:FIM */
 const STATUS_FICHA = { enviada: 'Enviada ao cliente', devolvida: 'Devolvida pelo cliente', aprovada: 'Aprovada', recusada: 'Recusada' };
+const HIST_LINK_FICHA = { link_enviado: 'Link gerado para o cliente preencher', link_cancelado: 'Link do cliente cancelado' };
 const TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 
 async function storage(metodo, caminho, corpo, tipo) {
@@ -3976,6 +3981,8 @@ function formFicha(c, ficha) {
     el('p', { class: 'quando', text: m.nome + ' · criada em ' + fmtData(ficha.enviada_em) }),
     trocar,
     botoes,
+    ficha.status === 'enviada' ? blocoEnviarAoCliente(c, ficha) : null,
+    blocoConferencia(ficha, m),
     m.proprietario
       ? el('fieldset', { class: 'ficha-bloco' }, el('legend', { text: 'Valor pretendido' }),
         el('div', { class: 'grade' }, campo('Valor do aluguel pretendido (R$)', valor)))
@@ -3983,6 +3990,72 @@ function formFicha(c, ficha) {
         el('div', { class: 'grade' }, campo('Imóvel', imovel, 'inteiro'), campo('Valor do aluguel (R$)', valor), campo('Vencimento', venc))),
     ...blocos,
     MOSTRAR_DOCUMENTOS ? el('fieldset', { class: 'ficha-bloco' }, el('legend', { text: 'Documentos necessários' }), listaDocs) : null);
+}
+
+// 2026-12-17 (pedido da Gabriela): quem preenche a ficha é o cliente.
+// O CRM gera um link secreto (vale 7 dias) para a página ficha.html; o cliente preenche,
+// pode salvar e voltar, e ao enviar a ficha vira "Devolvida pelo cliente" e o responsável recebe um aviso.
+function linkDaFicha(token) {
+  return location.origin + location.pathname.replace(/[^/]*$/, '') + 'ficha.html#' + token;
+}
+
+function blocoEnviarAoCliente(c, ficha) {
+  const caixa = el('fieldset', { class: 'ficha-bloco', id: 'ficha-enviar' }, el('legend', { text: 'Enviar para o cliente preencher' }));
+  const ativo = ficha.link_expira_em && new Date(ficha.link_expira_em) > new Date();
+  const info = el('p', { class: 'quando' });
+  if (ativo) info.textContent = 'Link enviado em ' + fmtData(ficha.link_gerado_em) + ', vale até ' + fmtData(ficha.link_expira_em) + '.' +
+    (ficha.cliente_salvou_em ? ' O cliente já começou a preencher (salvou em ' + fmtData(ficha.cliente_salvou_em) + '). Evite editar a ficha aqui até ele enviar.' : ' O cliente ainda não abriu ou não salvou.');
+  else info.textContent = 'Gere o link e mande para o cliente pelo WhatsApp. Ele mesmo preenche os dados; quando enviar, a ficha volta como "Devolvida pelo cliente" e você recebe um aviso no sino.';
+  const area = el('div', { class: 'link-ficha' });
+  const gerar = el('button', { class: 'btn pequeno', type: 'button', text: ativo ? 'Gerar novo link' : 'Gerar link para o cliente', onclick: async () => {
+    if (ativo && !(await confirmar({ titulo: 'Gerar um novo link?', botao: 'Gerar novo link', texto: 'O link enviado antes deixa de funcionar. O que o cliente já salvou continua na ficha.' }))) return;
+    gerar.disabled = true;
+    try {
+      const r = await rpc('gerar_link_ficha', { p_ficha: ficha.id });
+      const url = linkDaFicha(r.token);
+      const entrada = el('input', { id: 'ficha-link', value: url, readonly: true, onclick: (e) => e.target.select() });
+      const primeiro = (c.nome || '').trim().split(/\s+/)[0] || '';
+      const msg = `Olá${primeiro ? ', ' + primeiro : ''}! Segue o link da ficha cadastral da Mônica Andrade Imóveis. É só abrir, preencher e clicar em "Enviar ficha" (dá para salvar e terminar depois). O link vale até ${fmtData(r.expira_em)}:\n${url}`;
+      const num = numeroWhatsApp(c.telefone);
+      area.replaceChildren(
+        campo('Link da ficha (não compartilhe com outras pessoas)', entrada, 'inteiro'),
+        el('div', { class: 'acoes-ficha' },
+          el('button', { class: 'btn pequeno claro', type: 'button', text: 'Copiar link', onclick: async () => {
+            try { await navigator.clipboard.writeText(url); aviso('Link copiado'); } catch (_) { entrada.select(); aviso('Selecione e copie o link.', true); }
+          } }),
+          num ? el('button', { class: 'btn pequeno', type: 'button', text: '💬 Enviar pelo WhatsApp', onclick: () => {
+            const janela = window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank');
+            if (janela) janela.opener = null; else aviso('O navegador bloqueou a nova aba. Libere pop-ups para o CRM.', true);
+          } }) : el('span', { class: 'quando', text: 'Cliente sem telefone no cadastro: copie o link e envie.' })));
+      info.textContent = 'Link novo gerado. Ele só aparece agora: se fechar, gere outro.';
+      gerar.textContent = 'Gerar novo link'; gerar.disabled = false;
+      cancelar.classList.remove('oculto');
+    } catch (e) { aviso(mensagemErro(e), true); gerar.disabled = false; }
+  } });
+  const cancelar = el('button', { class: 'btn pequeno claro' + (ativo ? '' : ' oculto'), type: 'button', text: 'Cancelar link', onclick: async () => {
+    if (!(await confirmar({ titulo: 'Cancelar o link do cliente?', botao: 'Cancelar link', texto: 'O cliente não vai mais conseguir abrir a ficha por esse link.' }))) return;
+    try { await rpc('cancelar_link_ficha', { p_ficha: ficha.id }); aviso('Link cancelado'); abrirCard(c.id); } catch (e) { aviso(mensagemErro(e), true); }
+  } });
+  caixa.append(info, el('div', { class: 'acoes-ficha' }, gerar, cancelar), area);
+  return caixa;
+}
+
+// Resultado da conferência feita quando o cliente salvou ou enviou a ficha.
+function blocoConferencia(ficha, m) {
+  const pessoas = ((ficha.conferencia || {}).pessoas) || [];
+  if (!pessoas.length) return null;
+  const titulo = Object.fromEntries(m.secoes.map((s) => [s.chave, s.titulo]));
+  return el('fieldset', { class: 'ficha-bloco' }, el('legend', { text: 'Conferência dos documentos' }),
+    el('ul', { class: 'lista' }, pessoas.map((p) => {
+      const ok = p.documento_valido && p.nome_completo && p.nascimento_valido !== false;
+      const partes = [p.documento_valido ? p.tipo.toUpperCase() + ' válido' : p.tipo.toUpperCase() + ' INVÁLIDO',
+        p.nome_completo ? 'nome completo' : 'nome incompleto'];
+      if (p.nascimento_valido === false) partes.push('data de nascimento inválida');
+      return el('li', {}, el('span', { text: (ok ? '✅ ' : '⚠️ ') }),
+        el('strong', { text: (titulo[p.chave] || p.chave) + (p.indice !== null && p.indice !== undefined ? ' ' + (p.indice + 1) : '') + ': ' }),
+        el('span', { text: (p.nome || '(sem nome)') + ' · ' + partes.join(' · ') }));
+    })),
+    el('p', { class: 'quando', text: 'O CRM confere se o número do CPF/CNPJ é válido e se o nome está completo. Se o nome é mesmo o dono do CPF não foi conferido na Receita Federal: confira no documento enviado. RG não tem consulta nacional.' }));
 }
 
 function imprimirFicha(c, ficha, m, dados, imovel, valor, venc) {
@@ -4622,7 +4695,7 @@ const NOME_CATEGORIA_MODELO = Object.fromEntries(CATEGORIAS_MODELO);
 const TIPOS_META = [['utilidade', 'Utilidade (confirmações, propostas)'], ['marketing', 'Marketing (ofertas, novidades)']];
 const STATUS_META = { nao_enviado: 'Não enviado à Meta', em_analise: 'Em análise na Meta', aprovado: 'Aprovado na Meta', rejeitado: 'Rejeitado pela Meta', pausado: 'Pausado pela Meta' };
 const ORIGENS_CONSENTIMENTO = [['verbal', 'Autorizou por telefone ou pessoalmente'], ['formulario', 'Marcou no formulário'], ['cliente_iniciou', 'O cliente chamou primeiro'], ['outro', 'Outro']];
-const VARIAVEIS_MODELO = ['tratamento', 'primeiro_nome', 'nome', 'corretor', 'imobiliaria', 'imovel', 'endereco', 'valor', 'link', 'data', 'hora'];
+const VARIAVEIS_MODELO = ['saudacao', 'tratamento', 'primeiro_nome', 'nome', 'corretor', 'imobiliaria', 'imovel', 'endereco', 'valor', 'link', 'data', 'hora'];
 
 // Número no formato internacional, só dígitos (ex.: 5579999991111).
 function numeroWhatsApp(t) {
@@ -4630,12 +4703,19 @@ function numeroWhatsApp(t) {
   if (d.length === 10 || d.length === 11) d = '55' + d;
   return d.length >= 12 && d.length <= 15 ? d : '';
 }
+// "bom dia" das 5h às 11h59, "boa tarde" das 12h às 17h59 e "boa noite" no resto, pelo horário de Brasília.
+function saudacaoAgora(quando = new Date()) {
+  const h = Number(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23' }).format(quando));
+  return h >= 5 && h < 12 ? 'bom dia' : h >= 12 && h < 18 ? 'boa tarde' : 'boa noite';
+}
 const textoTratamento = (t) => ({ senhor: 'Senhor', senhora: 'Senhora' }[t] || 'Senhor(a)');
 function preencherModelo(texto, v) {
   let r = texto.replace(/\{([a-z_]+)\}/g, (m, k) => (v[k] != null && v[k] !== '' ? String(v[k]) : m));
   // "o senhor(a)" vira "o senhor" ou "a senhora" quando o CRM sabe o tratamento.
   if (v.trat === 'senhor') r = r.replace(/\bo senhor\(a\)/g, 'o senhor').replace(/\bO senhor\(a\)/g, 'O senhor');
   if (v.trat === 'senhora') r = r.replace(/\bo senhor\(a\)/g, 'a senhora').replace(/\bO senhor\(a\)/g, 'A senhora');
+  // Saudação no começo de uma frase ganha letra maiúscula ("Bom dia, Senhor João!").
+  if (v.saudacao) r = r.replace(/(^|[.!?]\s+)(bom dia|boa tarde|boa noite)/g, (m, antes, s) => antes + s[0].toUpperCase() + s.slice(1));
   return r;
 }
 const janelaAberta = (c) => !!(c.whatsapp_ultima_msg_cliente_em && Date.now() - new Date(c.whatsapp_ultima_msg_cliente_em) < 24 * 3600 * 1000);
@@ -4680,8 +4760,8 @@ async function abrirWhatsApp(contatoId, depois) {
     const i = imoveis.find((x) => x.id === imovel.value);
     const primeiro = /^Cliente /.test(c.nome) ? '' : c.nome.trim().split(/\s+/)[0];
     return {
-      trat: c.tratamento, tratamento: textoTratamento(c.tratamento), nome: c.nome, primeiro_nome: primeiro,
-      corretor: estado.eu.nome.split(' ')[0], imobiliaria: 'Monica Andrade Imóveis',
+      saudacao: saudacaoAgora(), trat: c.tratamento, tratamento: textoTratamento(c.tratamento), nome: c.nome, primeiro_nome: primeiro,
+      corretor: estado.eu.nome.split(' ')[0], imobiliaria: 'Mônica Andrade Imóveis',
       imovel: i ? i.titulo : '', link: i ? i.link_site || '' : '',
       endereco: (visita && visita.endereco) || (i ? [i.endereco, i.bairro].filter(Boolean).join(', ') : ''),
       valor: proposta ? fmtReais(proposta.valor) : i ? precoImovel(i) : '',
@@ -4937,7 +5017,7 @@ async function mostrarModelos() {
   main.replaceChildren(
     el('div', { class: 'barra' }, el('h2', { text: 'Modelos de mensagem' }),
       el('div', { class: 'direita' }, el('button', { class: 'btn', id: 'btn-modelo', type: 'button', text: '+ Novo modelo', onclick: () => editarModelo(null) }))),
-    el('p', { class: 'quando', text: 'A equipe usa estes modelos no botão "💬 WhatsApp" do card. O CRM troca {tratamento}, {primeiro_nome}, {corretor}, {imovel}, {data}, {hora}, {valor} e os outros campos pelos dados do cliente. Quando a API oficial estiver ligada, cada modelo é enviado para aprovação da Meta.' }),
+    el('p', { class: 'quando', text: 'A equipe usa estes modelos no botão "💬 WhatsApp" do card. O CRM troca {saudacao} (bom dia, boa tarde ou boa noite, conforme a hora), {tratamento}, {primeiro_nome}, {corretor}, {imovel}, {data}, {hora}, {valor} e os outros campos pelos dados do cliente. Quando a API oficial estiver ligada, cada modelo é enviado para aprovação da Meta.' }),
     ...CATEGORIAS_MODELO.map(bloco));
 }
 
