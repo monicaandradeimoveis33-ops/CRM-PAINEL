@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nhiNX0Th7GQj4F01qClMZDudWc2nJveVlSZsqhnyie0='; style-src 'sha256-r5w9NtMcUIfaY8Hz8ZV81h1Qdke5YqfPwtvyZnkWDT0='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zeCUBjE+UdMupw3i9lz4Jc9qtgu/C+K3YepT0I6jmzk='; style-src 'sha256-r5w9NtMcUIfaY8Hz8ZV81h1Qdke5YqfPwtvyZnkWDT0='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -4596,7 +4596,7 @@ const NOME_CATEGORIA_MODELO = Object.fromEntries(CATEGORIAS_MODELO);
 const TIPOS_META = [['utilidade', 'Utilidade (confirmações, propostas)'], ['marketing', 'Marketing (ofertas, novidades)']];
 const STATUS_META = { nao_enviado: 'Não enviado à Meta', em_analise: 'Em análise na Meta', aprovado: 'Aprovado na Meta', rejeitado: 'Rejeitado pela Meta', pausado: 'Pausado pela Meta' };
 const ORIGENS_CONSENTIMENTO = [['verbal', 'Autorizou por telefone ou pessoalmente'], ['formulario', 'Marcou no formulário'], ['cliente_iniciou', 'O cliente chamou primeiro'], ['outro', 'Outro']];
-const VARIAVEIS_MODELO = ['tratamento', 'primeiro_nome', 'nome', 'corretor', 'imobiliaria', 'imovel', 'endereco', 'valor', 'link', 'data', 'hora'];
+const VARIAVEIS_MODELO = ['saudacao', 'tratamento', 'primeiro_nome', 'nome', 'corretor', 'imobiliaria', 'imovel', 'endereco', 'valor', 'link', 'data', 'hora'];
 
 // Número no formato internacional, só dígitos (ex.: 5579999991111).
 function numeroWhatsApp(t) {
@@ -4604,12 +4604,19 @@ function numeroWhatsApp(t) {
   if (d.length === 10 || d.length === 11) d = '55' + d;
   return d.length >= 12 && d.length <= 15 ? d : '';
 }
+// "bom dia" das 5h às 11h59, "boa tarde" das 12h às 17h59 e "boa noite" no resto, pelo horário de Brasília.
+function saudacaoAgora(quando = new Date()) {
+  const h = Number(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23' }).format(quando));
+  return h >= 5 && h < 12 ? 'bom dia' : h >= 12 && h < 18 ? 'boa tarde' : 'boa noite';
+}
 const textoTratamento = (t) => ({ senhor: 'Senhor', senhora: 'Senhora' }[t] || 'Senhor(a)');
 function preencherModelo(texto, v) {
   let r = texto.replace(/\{([a-z_]+)\}/g, (m, k) => (v[k] != null && v[k] !== '' ? String(v[k]) : m));
   // "o senhor(a)" vira "o senhor" ou "a senhora" quando o CRM sabe o tratamento.
   if (v.trat === 'senhor') r = r.replace(/\bo senhor\(a\)/g, 'o senhor').replace(/\bO senhor\(a\)/g, 'O senhor');
   if (v.trat === 'senhora') r = r.replace(/\bo senhor\(a\)/g, 'a senhora').replace(/\bO senhor\(a\)/g, 'A senhora');
+  // Saudação no começo de uma frase ganha letra maiúscula ("Bom dia, Senhor João!").
+  if (v.saudacao) r = r.replace(/(^|[.!?]\s+)(bom dia|boa tarde|boa noite)/g, (m, antes, s) => antes + s[0].toUpperCase() + s.slice(1));
   return r;
 }
 const janelaAberta = (c) => !!(c.whatsapp_ultima_msg_cliente_em && Date.now() - new Date(c.whatsapp_ultima_msg_cliente_em) < 24 * 3600 * 1000);
@@ -4654,7 +4661,7 @@ async function abrirWhatsApp(contatoId, depois) {
     const i = imoveis.find((x) => x.id === imovel.value);
     const primeiro = /^Cliente /.test(c.nome) ? '' : c.nome.trim().split(/\s+/)[0];
     return {
-      trat: c.tratamento, tratamento: textoTratamento(c.tratamento), nome: c.nome, primeiro_nome: primeiro,
+      saudacao: saudacaoAgora(), trat: c.tratamento, tratamento: textoTratamento(c.tratamento), nome: c.nome, primeiro_nome: primeiro,
       corretor: estado.eu.nome.split(' ')[0], imobiliaria: 'Monica Andrade Imóveis',
       imovel: i ? i.titulo : '', link: i ? i.link_site || '' : '',
       endereco: (visita && visita.endereco) || (i ? [i.endereco, i.bairro].filter(Boolean).join(', ') : ''),
@@ -4911,7 +4918,7 @@ async function mostrarModelos() {
   main.replaceChildren(
     el('div', { class: 'barra' }, el('h2', { text: 'Modelos de mensagem' }),
       el('div', { class: 'direita' }, el('button', { class: 'btn', id: 'btn-modelo', type: 'button', text: '+ Novo modelo', onclick: () => editarModelo(null) }))),
-    el('p', { class: 'quando', text: 'A equipe usa estes modelos no botão "💬 WhatsApp" do card. O CRM troca {tratamento}, {primeiro_nome}, {corretor}, {imovel}, {data}, {hora}, {valor} e os outros campos pelos dados do cliente. Quando a API oficial estiver ligada, cada modelo é enviado para aprovação da Meta.' }),
+    el('p', { class: 'quando', text: 'A equipe usa estes modelos no botão "💬 WhatsApp" do card. O CRM troca {saudacao} (bom dia, boa tarde ou boa noite, conforme a hora), {tratamento}, {primeiro_nome}, {corretor}, {imovel}, {data}, {hora}, {valor} e os outros campos pelos dados do cliente. Quando a API oficial estiver ligada, cada modelo é enviado para aprovação da Meta.' }),
     ...CATEGORIAS_MODELO.map(bloco));
 }
 
