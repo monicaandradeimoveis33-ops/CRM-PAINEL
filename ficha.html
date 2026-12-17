@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aktJxOQSxXjCYyhrMDZOyUESSh74A2OeTz4wYLTxTEQ='; style-src 'sha256-RTbt5UqVDQGFWgzMJvtalMk35RJIOw/EtldfB8+Ca6o='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1f3a">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>Ficha cadastral · Mônica Andrade Imóveis</title>
+<style>/* Página da ficha para o cliente: simples, legível no celular. */
+:root { --marinho: #0b1f3a; --borda: #d9dee7; --texto: #1c2430; --suave: #5b6575; --ok: #1f7a4d; --erro: #b42318; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: #f4f6fa; }
+header { background: var(--marinho); padding: 14px 16px; text-align: center; }
+header img { height: 44px; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.3rem; color: var(--marinho); margin: 8px 0; }
+fieldset { background: #fff; border: 1px solid var(--borda); border-radius: 10px; padding: 12px 14px 14px; margin: 14px 0; }
+legend { font-weight: 700; color: var(--marinho); padding: 0 6px; }
+.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-bottom: 10px; }
+.grade + .grade { border-top: 1px dashed var(--borda); padding-top: 10px; }
+.inteiro { grid-column: 1 / -1; }
+.numero { font-weight: 700; color: var(--suave); }
+.campo label { display: block; font-size: .85rem; color: var(--suave); margin-bottom: 3px; }
+input, select { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--borda); border-radius: 8px; background: #fff; }
+input:focus, select:focus { outline: 2px solid #2b4c7e; border-color: transparent; }
+.quando { color: var(--suave); font-size: .9rem; margin: 4px 0 8px; }
+.declaracao { white-space: pre-line; font-size: .92rem; }
+.aceite { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; margin-top: 8px; }
+.aceite input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+.botoes { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin: 18px 0 40px; }
+.btn { font: inherit; font-weight: 700; padding: 12px 20px; border-radius: 8px; border: 0; background: var(--marinho); color: #fff; cursor: pointer; }
+.btn.claro { background: #fff; color: var(--marinho); border: 1px solid var(--marinho); }
+.btn:disabled { opacity: .6; cursor: wait; }
+.mensagem:empty { display: none; }
+.mensagem { border-radius: 8px; padding: 10px 14px; margin-top: 12px; }
+.mensagem.ok { background: #e7f5ee; color: var(--ok); }
+.mensagem.erro { background: #fdecea; color: var(--erro); }
+.mensagem p { margin: 0 0 4px; font-weight: 600; }
+.final { background: #fff; border-radius: 10px; padding: 28px 20px; margin-top: 24px; text-align: center; }
+.final h2 { color: var(--marinho); }
+@media (max-width: 560px) { .grade { grid-template-columns: 1fr; } .botoes .btn { width: 100%; } }
+</style>
+</head>
+<body>
+<header><img src="logo-marca.png" alt="Mônica Andrade Imóveis"></header>
+<main id="conteudo"><p>Carregando a ficha…</p></main>
+<script>'use strict';
+/* Página da ficha cadastral para o CLIENTE preencher (ficha.html).
+   Sem login: o link secreto vem depois do # e nunca vai para o servidor da página.
+   Fala só com a função "ficha-cliente" do Supabase. Os modelos de ficha são os
+   mesmos do CRM (montar.py copia o trecho MODELOS-FICHA do app.js para cá). */
+const CONFIG = { SUPABASE_URL: "https://wypvxfywsujgjumkqlcd.supabase.co" };
+/* MODELOS-FICHA:INICIO (montar.py copia este trecho para a página do cliente, ficha.html) */
+const F_PESSOA = [['nome', 'Nome completo', 'inteiro'], ['cpf', 'CPF'], ['rg', 'RG (número e órgão emissor)'], ['nascimento', 'Data de nascimento'],
+  ['nacionalidade', 'Nacionalidade'], ['estado_civil', 'Estado civil'],
+  ['profissao', 'Profissão'], ['email', 'E-mail'], ['telefones', 'Telefone(s)']];
+const F_ENDERECO = (rotulo) => [['endereco', rotulo, 'inteiro'], ['numero', 'Nº'], ['complemento', 'Complemento'],
+  ['bairro', 'Bairro'], ['municipio', 'Município'], ['estado', 'Estado'], ['cep', 'CEP']];
+const F_TITULAR = [['titular_endereco', 'Titular do endereço de referência (nome, parentesco e telefone)', 'inteiro']];
+const F_REF = [['nome', 'Nome'], ['telefone', 'Telefone'], ['parentesco', 'Grau de parentesco']];
+const F_MORADOR = [['nome', 'Nome'], ['telefone', 'Telefone'], ['email', 'E-mail']];
+
+const S_LOCATARIO_REF = { chave: 'locatario', titulo: 'Dados do locatário', campos: [...F_PESSOA, ...F_ENDERECO('Endereço de referência'), ...F_TITULAR] };
+const S_LOCATARIO_RESIDE = { chave: 'locatario', titulo: 'Dados do locatário', campos: [...F_PESSOA, ...F_ENDERECO('Endereço que reside')] };
+const S_CONJUGE = { chave: 'conjuge', titulo: 'Dados do cônjuge', campos: F_PESSOA };
+const S_REFS = (n, titulo = 'Referência pessoal') => ({ chave: 'referencias', titulo, linhas: n, campos: F_REF });
+const S_MORADORES = { chave: 'moradores', titulo: 'Pessoas que residirão no imóvel', linhas: 2, campos: F_MORADOR };
+
+const D_RG_LOC = ['rg_cpf_locatario', 'RG e CPF do locatário e, se casado(a), do cônjuge'];
+const D_PESSOA = (quem, chave) => [
+  [chave + 'rg_cpf', `RG e CPF do ${quem} e, se casado(a), do cônjuge`],
+  [chave + 'certidao', `Certidão de nascimento ou casamento do ${quem} (se divorciado(a), com averbação do divórcio)`],
+  [chave + 'residencia', `Comprovante de residência do ${quem} (último mês)`],
+  [chave + 'renda', `Comprovantes de renda do ${quem}, 3 últimos meses (contracheques ou extratos)`],
+  [chave + 'ir', `Imposto de Renda do ${quem} do último exercício, com recibo de entrega`],
+];
+
+// 2026-12-14 (pedido da Gabriela): propostas e documentos escondidos do menu e do card.
+// Os dados continuam no banco; para voltar, troque para true.
+const MOSTRAR_PROPOSTAS = false;
+const MOSTRAR_DOCUMENTOS = false;
+
+const MODELOS_FICHA = {
+  pf_loft: { nome: 'Locatário PF · Loft CredPago', titulo: 'Ficha cadastral – Locatário PF | Loft CredPago',
+    secoes: [S_LOCATARIO_REF, S_CONJUGE, S_REFS(1), S_MORADORES], docs: [D_RG_LOC], assinaturas: ['Locatário(a)', 'Cônjuge do(a) locatário(a)'] },
+  pf_residir: { nome: 'Locatário PF · Irá residir', titulo: 'Ficha cadastral – Irá residir',
+    secoes: [S_LOCATARIO_REF, S_CONJUGE, S_REFS(1), S_MORADORES], docs: [D_RG_LOC], assinaturas: ['Locatário(a)', 'Cônjuge do(a) locatário(a)'] },
+  pf_nao_residir: { nome: 'Locatário PF · Loft CredPago · Não irá residir', titulo: 'Ficha cadastral – Locatário PF | Loft CredPago – Não irá residir',
+    secoes: [S_LOCATARIO_RESIDE, S_CONJUGE, S_REFS(2), S_MORADORES], docs: [D_RG_LOC], assinaturas: ['Locatário(a)', 'Cônjuge do(a) locatário(a)'] },
+  pf_nao_residencial: { nome: 'Locatário PF · Loft CredPago · Não residencial', titulo: 'Ficha cadastral – Locatário PF | Loft CredPago – Não residencial',
+    secoes: [S_LOCATARIO_RESIDE, S_CONJUGE, S_REFS(2), S_MORADORES], docs: [D_RG_LOC], assinaturas: ['Locatário(a)', 'Cônjuge do(a) locatário(a)'] },
+  pj_loft: { nome: 'Locatário PJ · Loft CredPago', titulo: 'Ficha cadastral – Locatário PJ | Loft CredPago',
+    secoes: [
+      { chave: 'empresa', titulo: 'Dados da locatária (empresa)', campos: [['nome', 'Nome da empresa', 'inteiro'], ['cnpj', 'CNPJ'], ['email', 'E-mail'], ['telefone', 'Telefone'], ['endereco', 'Endereço', 'inteiro']] },
+      { chave: 'socio', titulo: 'Sócio(a)', campos: [...F_PESSOA, ['endereco', 'Endereço que reside', 'inteiro']] },
+      S_REFS(1), S_MORADORES],
+    docs: [['cnpj', 'Cartão CNPJ'], ['contrato_social', 'Contrato social e a última alteração'],
+      ['extratos', 'Comprovantes de renda dos 3 últimos meses: extratos bancários'], ['rg_cpf_socio', 'RG e CPF do sócio'],
+      ['residencia', 'Comprovante de residência do último mês'], ['ir', 'Declaração do Imposto de Renda do último exercício, com recibo de entrega']],
+    assinaturas: ['Locatária'] },
+  pf_fiador: { nome: 'Locatário PF com Fiador PF', titulo: 'Ficha cadastral – Locatário PF | Fiador PF',
+    secoes: [S_LOCATARIO_REF, S_CONJUGE, S_REFS(1), S_MORADORES,
+      { chave: 'fiador', titulo: 'Dados do fiador', campos: [...F_PESSOA, ...F_ENDERECO('Endereço que reside')] },
+      { chave: 'conjuge_fiador', titulo: 'Dados do cônjuge do fiador', campos: F_PESSOA },
+      { chave: 'referencias_fiador', titulo: 'Referências pessoais do fiador', linhas: 2, campos: F_REF }],
+    docs: [...D_PESSOA('locatário', 'loc_'), ...D_PESSOA('fiador', 'fia_'), ['fia_inteiro_teor', 'Certidão de inteiro teor atualizada do imóvel nesta capital (fiador)']],
+    declaracao: 'Declaro serem verdadeiras as informações prestadas nesta ficha e autorizo a Mônica Andrade Imóveis a realizar consultas cadastrais e de crédito necessárias à análise da locação.',
+    assinaturas: ['Locatário(a)', 'Cônjuge do(a) locatário(a)'] },
+  // Modelo enviado em 2026-12-14 ("Cadastro para venda"), adaptado para o dono que quer alugar o imóvel.
+  proprietario_locacao: { nome: 'Proprietário · Cadastro para locação', titulo: 'Cadastro para locação – Proprietário', proprietario: true,
+    secoes: [
+      { chave: 'proprietario', titulo: 'Dados do proprietário', campos: [['nome', 'Nome completo', 'inteiro'], ['cpf_cnpj', 'CPF/CNPJ'], ['rg', 'RG'],
+        ['orgao_estado', 'Órgão/Estado'], ['nascimento', 'Data de nascimento'], ['estado_civil', 'Estado civil'], ['profissao', 'Profissão'], ...F_ENDERECO('Endereço'),
+        ['email', 'E-mail'], ['telefones', 'Telefone(s)'], ['melhor_horario', 'Melhor horário para contato'],
+        ['cartorio', 'Cartório onde possui firma'], ['como_conheceu', 'Como obteve informação da imobiliária', 'inteiro']] },
+      { chave: 'imovel', titulo: 'Dados do imóvel', campos: [...F_ENDERECO('Endereço do imóvel'), ['referencia', 'Ponto de referência', 'inteiro'],
+        ['tipo', 'Tipo de imóvel'], ['posicao_sol', 'Posição em relação ao sol'], ['caracteristicas', 'Características do imóvel', 'inteiro'],
+        ['lazer', 'Características de lazer', 'inteiro'], ['debitos', 'Débitos a quitar', 'inteiro'], ['iptu', 'Valor do IPTU'],
+        ['condominio', 'Valor do condomínio'], ['spu', 'Valor da SPU'], ['agua_gas', 'Água e gás inclusos no condomínio?'],
+        ['observacao', 'Observação', 'inteiro']] },
+      { chave: 'autorizacao', titulo: 'Autorização', campos: [['remuneracao', 'Remuneração combinada da imobiliária (ex.: percentual ou taxa)', 'inteiro']] }],
+    docs: [['rg_cpf', 'Cópia do RG e CPF'], ['propriedade', 'Comprovante de propriedade'], ['iptu', 'Última conta de IPTU'],
+      ['energia', 'Última conta de energia'], ['agua', 'Última conta de água'], ['condominio', 'Último boleto de condomínio (se for o caso)'],
+      ['aforamento', 'Taxa de aforamento/ocupação (se for o caso)']],
+    declaracao: (d) => {
+      const r = ((d.autorizacao || {}).remuneracao || '').trim() || '________________';
+      return 'Autorizo a MÔNICA ANDRADE IMÓVEIS EIRELI – CRECI 299 PJ a promover a intermediação DA LOCAÇÃO e a divulgação do imóvel acima descrito, ' +
+        'com a remuneração combinada de ' + r + '. Acordo ainda que, caso posteriormente algum cliente apresentado por esta imobiliária venha a fechar ' +
+        'a locação, será paga a remuneração acordada.\n\nDA LEI GERAL DE PROTEÇÃO DE DADOS (LGPD) 13.709/2018: as partes declaram que foram ' +
+        'cientificadas de que as ações de tratamento dos dados pessoais são destinadas exclusivamente e proporcionalmente à finalidade do presente ato, ' +
+        'para atender à prestação do serviço, bem como a todo o processo da intermediação da locação do imóvel.';
+    },
+    assinaturas: ['Proprietário(a)'] },
+};
+/* MODELOS-FICHA:FIM */
+
+const $ = (id) => document.getElementById(id);
+function el(tag, props, ...filhos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'text') n.textContent = v;
+    else if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k === 'value') n.value = v;
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const f of filhos.flat()) if (f !== null && f !== undefined && f !== false) n.append(f);
+  return n;
+}
+const fmtData = (iso) => iso ? new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
+const fmtReais = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+const token = decodeURIComponent((location.hash || '').slice(1));
+
+async function chamar(corpo) {
+  const r = await fetch(CONFIG.SUPABASE_URL + '/functions/v1/ficha-cliente', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token }, corpo)),
+  });
+  let d = {}; try { d = await r.json(); } catch (_) { /* resposta vazia */ }
+  if (!r.ok || !d.ok) { const e = new Error(d.erro || 'Não foi possível falar com o servidor. Tente de novo.'); e.dados = d; e.status = r.status; throw e; }
+  return d;
+}
+
+function mensagem(texto, tipo, lista) {
+  const caixa = $('mensagem');
+  caixa.className = 'mensagem ' + (tipo || '');
+  caixa.replaceChildren(el('p', { text: texto }), lista && lista.length ? el('ul', {}, lista.map((t) => el('li', { text: t }))) : null);
+  caixa.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function telaFinal(titulo, texto) {
+  $('conteudo').replaceChildren(el('div', { class: 'final' }, el('h2', { text: titulo }), el('p', { text: texto })));
+}
+
+// Máscaras simples: CPF/CNPJ, data e CEP.
+function mascara(chave, valor) {
+  const d = valor.replace(/\D/g, '');
+  if (chave === 'cpf') return d.slice(0, 11).replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  if (chave === 'cnpj' || (chave === 'cpf_cnpj' && d.length > 11)) return d.slice(0, 14).replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
+  if (chave === 'cpf_cnpj') return mascara('cpf', valor);
+  if (chave === 'nascimento') return d.slice(0, 8).replace(/(\d{2})(\d)/, '$1/$2').replace(/(\d{2})(\d)/, '$1/$2');
+  if (chave === 'cep') return d.slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2');
+  return valor;
+}
+const TECLADO = { cpf: 'numeric', cnpj: 'numeric', cpf_cnpj: 'numeric', nascimento: 'numeric', cep: 'numeric', telefone: 'tel', telefones: 'tel', email: 'email' };
+const DICA = { nascimento: 'dd/mm/aaaa', cpf: '000.000.000-00' };
+
+function montar(f) {
+  const m = MODELOS_FICHA[f.modelo];
+  if (!m) { telaFinal('Ficha indisponível', 'Fale com seu corretor.'); return; }
+  const dados = JSON.parse(JSON.stringify(f.dados || {}));
+  let sujo = false;
+  const marcar = () => { sujo = true; };
+  window.addEventListener('beforeunload', (e) => { if (sujo) { e.preventDefault(); e.returnValue = ''; } });
+
+  const topo = [el('h1', { text: m.titulo }),
+    el('p', { class: 'quando', text: 'Preencha com seus dados, iguais aos dos documentos. Você pode salvar e terminar depois por este mesmo link, que vale até ' + fmtData(f.expira_em) + '.' })];
+
+  let venc = null, valor = null;
+  const locacao = [];
+  if (m.proprietario) {
+    valor = el('input', { id: 'f-valor', type: 'number', min: 0, step: '0.01', inputmode: 'decimal', value: f.valor_aluguel ?? '', oninput: marcar });
+    locacao.push(el('fieldset', {}, el('legend', { text: 'Valor pretendido' }),
+      el('div', { class: 'campo' }, el('label', { for: 'f-valor', text: 'Valor do aluguel pretendido (R$)' }), valor)));
+  } else {
+    venc = el('select', { id: 'f-venc', onchange: marcar }, [['', 'Escolha'], ['1', 'Dia 01'], ['5', 'Dia 05'], ['15', 'Dia 15'], ['25', 'Dia 25']]
+      .map(([v, t]) => el('option', { value: v, selected: String(f.vencimento || '') === v }, t)));
+    locacao.push(el('fieldset', {}, el('legend', { text: 'Dados do imóvel e da locação' }),
+      f.imovel ? el('p', {}, el('b', { text: 'Imóvel: ' }), f.imovel) : null,
+      f.valor_aluguel ? el('p', {}, el('b', { text: 'Aluguel: ' }), fmtReais(f.valor_aluguel)) : null,
+      el('div', { class: 'campo' }, el('label', { for: 'f-venc', text: 'Melhor dia de vencimento' }), venc),
+      el('p', { class: 'quando', text: 'O primeiro pagamento poderá ser proporcional à data de início da locação.' })));
+  }
+
+  const secoes = m.secoes.map((s, n) => {
+    const linhas = s.linhas ? Array.from({ length: s.linhas }, (_, i) => i) : [null];
+    return el('fieldset', {}, el('legend', { text: s.titulo }),
+      n === 0 ? null : el('p', { class: 'quando', text: 'Preencha se for o seu caso.' }),
+      linhas.map((i) => {
+        const atual = i === null ? (dados[s.chave] || {}) : ((dados[s.chave] || [])[i] || {});
+        const alvo = () => {
+          if (i === null) return (dados[s.chave] = dados[s.chave] || {});
+          dados[s.chave] = Array.isArray(dados[s.chave]) ? dados[s.chave] : [];
+          for (let j = 0; j <= i; j++) dados[s.chave][j] = dados[s.chave][j] || {};
+          return dados[s.chave][i];
+        };
+        return el('div', { class: 'grade' }, i !== null && s.linhas > 1 ? el('div', { class: 'inteiro numero', text: (i + 1) + '.' }) : null,
+          s.campos.map(([k, rotulo, extra]) => {
+            const id = `f-${s.chave}-${i ?? 0}-${k}`;
+            const inp = el('input', { id, value: atual[k] || '', maxlength: 300, inputmode: TECLADO[k] || null, placeholder: DICA[k] || null,
+              autocomplete: 'off', oninput: (e) => { const v = mascara(k, e.target.value); if (v !== e.target.value) e.target.value = v; alvo()[k] = v; marcar(); } });
+            return el('div', { class: 'campo' + (extra ? ' ' + extra : '') }, el('label', { for: id, text: rotulo }), inp);
+          }));
+      }));
+  });
+
+  const declaracaoTexto = (typeof m.declaracao === 'function' ? m.declaracao(dados) : (m.declaracao || ''));
+  const aceite = el('input', { type: 'checkbox', id: 'f-aceite' });
+  const declaracao = el('fieldset', {}, el('legend', { text: 'Declaração' }),
+    ...declaracaoTexto.split('\n\n').filter(Boolean).map((t) => el('p', { class: 'declaracao', text: t })),
+    el('label', { class: 'aceite', for: 'f-aceite' }, aceite, el('span', { text:
+      'Declaro que as informações acima são verdadeiras e autorizo a Mônica Andrade Imóveis a usá-las e conferi-las para a análise desta ' +
+      (m.proprietario ? 'intermediação' : 'locação') + ', conforme a Lei Geral de Proteção de Dados (LGPD).' })));
+
+  const titulos = Object.fromEntries(m.secoes.map((s) => [s.chave, s.titulo]));
+  const corpo = (concluir) => ({ acao: 'salvar', dados, concluir, aceite: aceite.checked, titulos,
+    vencimento: venc ? venc.value : null, valor: valor ? valor.value : null });
+
+  const salvar = el('button', { class: 'btn claro', type: 'button', text: 'Salvar e continuar depois', onclick: async () => {
+    salvar.disabled = true;
+    try {
+      const r = await chamar(corpo(false)); sujo = false;
+      mensagem('Ficha salva. Para terminar depois, abra o mesmo link.', 'ok', r.problemas && r.problemas.length ? ['Ainda falta corrigir antes de enviar:', ...r.problemas] : null);
+    } catch (e) { tratarErro(e); }
+    salvar.disabled = false;
+  } });
+  const enviar = el('button', { class: 'btn', type: 'button', text: 'Enviar ficha', onclick: async () => {
+    if (!aceite.checked) { mensagem('Marque a declaração no fim da ficha para enviar.', 'erro'); aceite.focus(); return; }
+    enviar.disabled = true;
+    try {
+      await chamar(corpo(true)); sujo = false;
+      telaFinal('Ficha enviada. Obrigado!', 'Recebemos sua ficha cadastral. Seu corretor vai conferir e falar com você. Este link não abre mais a ficha.');
+      window.scrollTo(0, 0);
+    } catch (e) { tratarErro(e); enviar.disabled = false; }
+  } });
+
+  $('conteudo').replaceChildren(...topo, ...locacao, ...secoes, declaracao,
+    el('div', { id: 'mensagem', class: 'mensagem', role: 'status' }), el('div', { class: 'botoes' }, salvar, enviar));
+}
+
+function tratarErro(e) {
+  if (e.status === 404) { telaFinal('Link indisponível', e.message); return; }
+  mensagem(e.message, 'erro', (e.dados && e.dados.problemas) || null);
+}
+
+(async () => {
+  if (!token) { telaFinal('Link incompleto', 'Abra o link exatamente como recebeu do seu corretor.'); return; }
+  try { const r = await chamar({ acao: 'abrir' }); montar(r.ficha); }
+  catch (e) { telaFinal(e.status === 404 ? 'Link indisponível' : 'Não foi possível abrir a ficha', e.message); }
+})();
+</script>
+</body>
+</html>
