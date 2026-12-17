@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zeCUBjE+UdMupw3i9lz4Jc9qtgu/C+K3YepT0I6jmzk='; style-src 'sha256-r5w9NtMcUIfaY8Hz8ZV81h1Qdke5YqfPwtvyZnkWDT0='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3aTJ9oJhXIWHYmk8hWPF2iPjWmx+95UjjTpU3aar5AU='; style-src 'sha256-AM0XTGZA1vI8HfJ2yXRsZdeNu4Xrx5ag0HuxLDVQU7E='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="apple-mobile-web-app-title" content="CRM Monica">
+<meta name="apple-mobile-web-app-title" content="CRM Mônica">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>CRM · Monica Andrade Imóveis</title>
+<title>CRM · Mônica Andrade Imóveis</title>
 <style>/* =====================================================================
-   CRM Monica Andrade Imóveis — sistema visual 3.0
+   CRM Mônica Andrade Imóveis — sistema visual 3.0
    Azul-marinho da marca + neutros. Um só lugar para cores, raios e sombras.
    ===================================================================== */
 :root {
@@ -650,7 +650,7 @@ body.com-modal .tour { display: none; }
   </div>
 </div>
 <script>'use strict';
-/* CRM Monica Andrade Imóveis — painel de uma página só.
+/* CRM Mônica Andrade Imóveis — painel de uma página só.
  * Fala direto com o Supabase (login e banco). Não usa bibliotecas de fora.
  * Segurança:
  *  - só a chave PÚBLICA vai aqui; a página se recusa a rodar com chave secreta;
@@ -985,7 +985,7 @@ function mostrarLogin(msg, tipo) {
       },
     }));
   raiz.replaceChildren(logoLogin(), el('div', { class: 'caixa-login' },
-    el('h1', { text: 'Monica Andrade Imóveis' }),
+    el('h1', { text: 'Mônica Andrade Imóveis' }),
     el('p', { class: 'sub', text: 'CRM · acesso da equipe' }),
     erro, form, esqueci));
   email.focus();
@@ -1343,7 +1343,7 @@ function telas() {
 function montarLateral() {
   const item = ([id, nome]) => el('button', { class: 'aba item-menu', type: 'button', 'data-aba': id, onclick: () => irPara(id) }, icone(id), el('span', { text: nome }));
   $('lateral').replaceChildren(
-    el('div', { class: 'marca' }, el('span', { class: 'selo', text: 'MA' }), el('div', {}, 'Monica Andrade', el('small', { text: 'CRM Imobiliário' }))),
+    el('div', { class: 'marca' }, el('span', { class: 'selo', text: 'MA' }), el('div', {}, 'Mônica Andrade', el('small', { text: 'CRM Imobiliário' }))),
     ...MENU.filter((g) => !g.gestao || ehGestao()).map((g) => el('nav', { class: 'grupo-menu', 'aria-label': g.grupo }, el('span', { text: g.grupo }), g.itens.map(item))),
     el('div', { class: 'rodape-menu' }, item(['configuracoes', 'Configurações'])));
   $('cortina').onclick = () => document.body.classList.remove('menu-aberto');
@@ -1384,7 +1384,7 @@ function irPara(aba) {
   const marcada = aba === 'monitoramento' ? 'automacoes' : aba;
   document.querySelectorAll('.aba').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === marcada));
   if ($('titulo-tela')) $('titulo-tela').textContent = TITULO_TELA[aba] || '';
-  document.title = (TITULO_TELA[aba] ? TITULO_TELA[aba] + ' · ' : '') + 'CRM Monica Andrade Imóveis';
+  document.title = (TITULO_TELA[aba] ? TITULO_TELA[aba] + ' · ' : '') + 'CRM Mônica Andrade Imóveis';
   document.body.classList.remove('menu-aberto');
   if (location.hash !== '#' + aba && !/^#card=/.test(location.hash)) history.replaceState(null, '', '#' + aba);
   window.scrollTo(0, 0);
@@ -2339,7 +2339,7 @@ function mostrarSenhaProvisoria(titulo, nome, email, senha) {
   const copiar = el('button', {
     class: 'btn', type: 'button', text: 'Copiar e-mail e senha',
     onclick: async () => {
-      try { await navigator.clipboard.writeText(`CRM Monica Andrade Imóveis\nEndereço: ${location.origin + location.pathname}\nE-mail: ${email}\nSenha provisória: ${senha}`); aviso('Copiado'); }
+      try { await navigator.clipboard.writeText(`CRM Mônica Andrade Imóveis\nEndereço: ${location.origin + location.pathname}\nE-mail: ${email}\nSenha provisória: ${senha}`); aviso('Copiado'); }
       catch (_) { aviso('Não consegui copiar. Anote a senha.', true); }
     },
   });
@@ -4662,7 +4662,7 @@ async function abrirWhatsApp(contatoId, depois) {
     const primeiro = /^Cliente /.test(c.nome) ? '' : c.nome.trim().split(/\s+/)[0];
     return {
       saudacao: saudacaoAgora(), trat: c.tratamento, tratamento: textoTratamento(c.tratamento), nome: c.nome, primeiro_nome: primeiro,
-      corretor: estado.eu.nome.split(' ')[0], imobiliaria: 'Monica Andrade Imóveis',
+      corretor: estado.eu.nome.split(' ')[0], imobiliaria: 'Mônica Andrade Imóveis',
       imovel: i ? i.titulo : '', link: i ? i.link_site || '' : '',
       endereco: (visita && visita.endereco) || (i ? [i.endereco, i.bairro].filter(Boolean).join(', ') : ''),
       valor: proposta ? fmtReais(proposta.valor) : i ? precoImovel(i) : '',
