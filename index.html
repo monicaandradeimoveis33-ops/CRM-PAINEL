@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV3BQ/I9P1i3mxMQgf74FvoSvoOA2G4wrG1hscV7lzQ='; style-src 'sha256-P1O1MXalpMpqqxM+LsselPLVukKiwfXASIHFQGXSuVk='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V395yT7HotCuzwN7gkLmTs4SEvH6t+PY5uoTnJL+QYs='; style-src 'sha256-P1O1MXalpMpqqxM+LsselPLVukKiwfXASIHFQGXSuVk='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -923,7 +923,7 @@ function enviarFalhasConexao() {
     .catch(() => anotarFalhaConexao(t)))).finally(() => { enviandoFalhas = false; });
 }
 // LGPD: a equipe não lê renda, orçamento, entrada, FGTS e forma de pagamento direto da
-// tabela. Quem pode ver (Gestão, responsável e Contrato) busca por ver_dados_financeiros.
+// tabela. Quem pode ver o cliente busca por ver_dados_financeiros (cada abertura fica registrada).
 const CAMPOS_FINANCEIROS = ['renda_mensal', 'orcamento', 'valor_entrada', 'possui_fgts', 'forma_pagamento'];
 const COLUNAS_CONTATO = ['id', 'nome', 'tratamento', 'telefone', 'email', 'interesse', 'origem', 'etapa', 'situacao',
   'responsavel_id', 'setor_id', 'arquivado_em', 'arquivado_por', 'data_em_contato', 'data_apresentacao_imovel', 'data_proposta',
@@ -1974,7 +1974,7 @@ async function abrirCard(id) {
 
   const secaoFinanceiro = !veFinanceiro ? el('div', { class: 'secao', id: 'secao-financeiro' },
     el('h4', { text: 'Perfil financeiro' }),
-    el('p', { class: 'quando', id: 'financeiro-restrito', text: '🔒 Restrito: só a Gestão, a pessoa responsável pelo cliente e o setor de Contrato veem renda e orçamento.' }))
+    el('p', { class: 'quando', id: 'financeiro-restrito', text: '🔒 Restrito: este cliente está restrito pela LGPD; só a Gestão vê renda e orçamento.' }))
   : el('div', { class: 'secao', id: 'secao-financeiro' },
     el('h4', { text: 'Perfil financeiro' }),
     el('div', { class: 'grade' },
