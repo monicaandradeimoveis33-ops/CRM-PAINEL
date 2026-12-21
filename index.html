@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i7yTaA0f1T4iKSQriHPkCIKKTsQtgzD4aJtxfQtPGlw='; style-src 'sha256-fss22yR+8BrhldNDp6gkU3qdFxUHBgzSSVUdSwBw1sE='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PjBTEfwVM59vFn4u1aBBygpC56CAtbWxv/8wuiWSpbM='; style-src 'sha256-poQQbaowrSondnSBrpQHmthZb1sJsC0AGqBVmG/e1aI='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -649,6 +649,14 @@ body.com-modal .tour.guia:not(.com-card) { display: none; }
 
 /* Faixa do ambiente de testes (só aparece na cópia montada com AMBIENTE=teste) */
 .faixa-teste { position: sticky; top: 0; z-index: 9999; background: #f5c518; color: #1a1a1a; text-align: center; font-weight: 700; font-size: 13px; padding: 6px 12px; letter-spacing: .02em; }
+
+/* Contratos do cliente (21/12) */
+[hidden] { display: none !important; }
+.linha-contrato { flex-wrap: wrap; gap: 8px; }
+.contratos-cliente { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.novo-contrato { margin-top: 10px; }
+.novo-contrato > summary { cursor: pointer; font-weight: 600; color: var(--marinho-2); padding: 6px 0; }
+.form-contrato { margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -949,7 +957,7 @@ const COLUNAS_CONTATO = ['id', 'nome', 'tratamento', 'telefone', 'email', 'inter
   'atualizado_em', 'cargo', 'proxima_acao', 'proxima_acao_em', 'valor_negocio', 'whatsapp', 'cidade', 'estado_civil',
   'tipo_imovel', 'bairros', 'preco_min', 'preco_max', 'quartos', 'prazo', 'campanha', 'etiquetas', 'observacoes',
   'ultimo_contato_em', 'whatsapp_consentimento_em', 'whatsapp_consentimento_origem', 'whatsapp_bloqueado_em',
-  'whatsapp_ultima_msg_cliente_em', 'finalidade_id', 'restrito_em', 'restrito_motivo', 'anonimizado_em'].join(',');
+  'whatsapp_ultima_msg_cliente_em', 'finalidade_id', 'restrito_em', 'restrito_motivo', 'anonimizado_em', 'carteira'].join(',');
 const q = encodeURIComponent;
 
 /* ------------------------------------------------------------------ */
@@ -1420,13 +1428,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '3.2',
+  versao: '3.3',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
     { desde: '3.0', titulo: 'Casa nova, mesmo endereço', ir: 'dashboard', destaque: '#lateral',
       texto: 'O CRM ganhou roupa nova: tudo agora fica no menu da esquerda (no celular, no botão ☰ lá em cima). Nada sumiu, só ficou mais arrumado. Pode explorar sem medo, nenhum botão aqui morde.' },
+    { desde: '3.3', titulo: 'Inquilinos e proprietários com nº do contrato', ir: 'clientes', destaque: '#filtros-clientes',
+      texto: 'Agora o card do cliente tem a seção "Contratos": diga se ele é inquilino ou proprietário e anote o número do contrato. Em Clientes, filtre por "Inquilinos" ou "Proprietários" ou digite o número do contrato na busca. Cliente antigo que só precisa ficar guardado? Em "Novo contato", responda "Sim" em "Já é inquilino ou proprietário?" e ele fica fora do funil, sem bagunçar os números.' },
     { desde: '3.2', titulo: 'Ficha para quem quer alugar o imóvel', ir: null, destaque: '.card',
       texto: 'Chegou o modelo "Proprietário · Cadastro para locação": dados do dono, do imóvel, débitos, IPTU, condomínio, documentos e a autorização de intermediação com LGPD. Em contatos "Locador" ele já vem escolhido. Aprovou? O CRM cria a tarefa de cadastrar e divulgar o imóvel.' },
     { desde: '3.1', titulo: 'Cliente repetido? Não aqui', ir: 'clientes', destaque: '#filtros-clientes',
@@ -1636,6 +1646,8 @@ const GUIA = [
     texto: 'Responsável, origem, último contato, etapa, valor do negócio, próxima ação com data e observações. Use a "Próxima ação" sempre: é ela que lembra você de voltar a falar com o cliente.' },
   { cap: 'Dentro do card', card: true, titulo: 'Conversa', destaque: '#secao-conversa',
     texto: 'Aqui aparecem as mensagens do cliente (WhatsApp, e-mail, site). A caixa "Enviar" responde direto pelo WhatsApp oficial, quando ele estiver ligado, e só até 24 horas depois da última mensagem do cliente. Fora disso, use o botão verde "WhatsApp".' },
+  { cap: 'Dentro do card', card: true, titulo: 'Contratos', destaque: '#secao-contratos',
+    texto: 'O cliente virou inquilino ou é proprietário? Adicione aqui o número do contrato (e, se quiser, o imóvel, o início e o fim). Uma pessoa pode ter vários contratos. Quem só está guardado para o contrato pode sair do funil com "Tirar do funil".' },
   { cap: 'Dentro do card', card: true, titulo: 'Imóveis do cliente', destaque: '#secao-imoveis-cliente',
     texto: 'Ligue ao cliente os imóveis que ele viu ou que interessam. O botão "Sugerir imóveis compatíveis" procura na carteira os que combinam com o que ele procura.' },
   { cap: 'Dentro do card', card: true, titulo: 'Atendimentos', destaque: '#secao-atendimentos',
@@ -1658,7 +1670,7 @@ const GUIA = [
     texto: 'Mudou dados do cliente? Clique em "Salvar" aqui embaixo antes de fechar. Se outra pessoa mexeu no mesmo cliente ao mesmo tempo, o CRM avisa para não apagar o que ela fez.' },
 
   { cap: 'Outras telas', titulo: 'Clientes', ir: 'clientes', destaque: '#filtros-clientes',
-    texto: 'A lista de todos os seus clientes, com filtros por etapa, interesse e situação. O botão "Exportar" baixa a lista em planilha.' },
+    texto: 'A lista de todos os seus clientes, com filtros por etapa, interesse, situação e contrato (inquilinos, proprietários). A busca acha também pelo número do contrato. O botão "Exportar" baixa a lista em planilha.' },
   { cap: 'Outras telas', titulo: 'Conversas', ir: 'conversas', destaque: '#conteudo',
     texto: 'Todas as conversas num lugar só, a mais recente em cima. Clique na conversa para ler e responder, ou em "Abrir card" para ver o cliente.' },
   { cap: 'Outras telas', titulo: 'Imóveis', ir: 'imoveis', destaque: '#btn-imovel',
@@ -1795,7 +1807,7 @@ async function carregarContatos() {
   // Até 3.000 cards (os mexidos mais recentemente); passando disso, a tela avisa e a busca/Clientes acham o resto.
   estado.contatos = await apiTodos(
     'contatos?select=id,nome,interesse,origem,etapa,situacao,responsavel_id,proxima_acao,proxima_acao_em,valor_negocio,etiquetas,atualizado_em' +
-    '&arquivado_em=is.null&anonimizado_em=is.null&restrito_em=is.null&situacao=eq.ativo&order=atualizado_em.desc', { maximo: 3000 });
+    '&arquivado_em=is.null&anonimizado_em=is.null&restrito_em=is.null&situacao=eq.ativo&carteira=is.false&order=atualizado_em.desc', { maximo: 3000 });
 }
 
 async function mostrarFunil() {
@@ -1974,7 +1986,12 @@ function novoContato() {
     cargo: el('input', { id: 'n-cargo' }),
     interesse: el('select', { id: 'n-int' }, opcoes(INTERESSES, 'indefinido')),
     tratamento: el('select', { id: 'n-trat' }, opcoes(TRATAMENTOS, 'senhor_a')),
+    contrato: el('select', { id: 'n-contrato' }, opcoes([['', 'Não, é um lead (entra no funil)'], ...TIPOS_CONTRATO.map(([k, n]) => [k, 'Sim, é ' + n.toLowerCase() + ' (fora do funil)'])], '')),
+    numero: el('input', { id: 'n-num-contrato', maxlength: 60, placeholder: 'Ex.: 2025/014' }),
   };
+  const campoNumero = campo('Nº do contrato', f.numero);
+  campoNumero.hidden = true;
+  f.contrato.addEventListener('change', () => { campoNumero.hidden = !f.contrato.value; f.numero.required = !!f.contrato.value; });
   const botao = el('button', { class: 'btn', type: 'submit', text: 'Criar contato' });
   const corpo = el('form', {
     class: 'secao',
@@ -2000,8 +2017,12 @@ function novoContato() {
         const [novo] = await api('POST', 'contatos', {
           nome: f.nome.value.trim(), telefone: f.telefone.value.trim() || null, email: f.email.value.trim() || null,
           cargo: f.cargo.value.trim() || null, interesse: f.interesse.value, tratamento: f.tratamento.value,
-          origem: 'manual', responsavel_id: estado.eu.id, setor_id: estado.eu.setor_id,
+          origem: 'manual', responsavel_id: estado.eu.id, setor_id: estado.eu.setor_id, carteira: !!f.contrato.value,
         });
+        if (f.contrato.value) {
+          try { await api('POST', 'contratos', { contato_id: novo.id, tipo: f.contrato.value, numero: f.numero.value.trim(), criado_por: estado.eu.id }); }
+          catch (e) { aviso('Contato criado, mas o contrato não foi salvo: ' + mensagemErro(e), true); }
+        }
         fecharModal();
         aviso('Contato criado');
         irPara(estado.aba === 'clientes' ? 'clientes' : 'funil');
@@ -2011,7 +2032,8 @@ function novoContato() {
   },
   el('div', { class: 'grade' },
     campo('Nome', f.nome, 'inteiro'), campo('Tratamento', f.tratamento), campo('Interesse', f.interesse),
-    campo('Telefone', f.telefone), campo('E-mail', f.email), campo('Cargo', f.cargo, 'inteiro')),
+    campo('Telefone', f.telefone), campo('E-mail', f.email), campo('Cargo', f.cargo, 'inteiro'),
+    campo('Já é inquilino ou proprietário?', f.contrato, 'inteiro'), campoNumero),
   el('div', { class: 'form-linha' }, botao));
   abrirModal('Novo contato', [corpo]);
   f.nome.focus();
@@ -2238,7 +2260,7 @@ async function abrirCard(id) {
       : el('div', { class: 'vazio', text: 'Nenhuma proposta.' }),
     formProposta(c.id));
 
-  const [secaoFichaCad, secaoImoveis] = await Promise.all([secaoFicha(c), secaoImoveisCliente(c)]);
+  const [secaoFichaCad, secaoImoveis, secaoContratos] = await Promise.all([secaoFicha(c), secaoImoveisCliente(c), secaoContratosCliente(c)]);
   const secaoDatas = datas.length ? el('div', { class: 'secao' }, el('h4', { text: 'Entrada em cada etapa' }), el('ul', { class: 'lista' }, datas)) : null;
 
   const secaoHist = el('div', { class: 'secao', id: 'secao-historico' },
@@ -2255,7 +2277,7 @@ async function abrirCard(id) {
     formTarefa(c.id, () => abrirCard(c.id)));
 
   abrirModal(c.nome, [secaoDados, secaoFinanceiro, secaoInteresse, secaoComercial, el('div', { class: 'secao', id: 'secao-conversa' }, el('h4', { text: 'Conversa' }), painelConversa(c)),
-    secaoImoveis, secaoAtendimentos, secaoTarefas, secaoVisitas, MOSTRAR_PROPOSTAS ? secaoPropostas : null, secaoFichaCad, secaoTransferir(c), secaoDatas,
+    secaoContratos, secaoImoveis, secaoAtendimentos, secaoTarefas, secaoVisitas, MOSTRAR_PROPOSTAS ? secaoPropostas : null, secaoFichaCad, secaoTransferir(c), secaoDatas,
     secaoPrivacidade(c, lgpd, autorizacoes), secaoHist, secaoArquivar(c)],
     el('div', { class: 'rodape-modal' }, el('button', { class: 'btn claro', text: 'Fechar', onclick: fecharModal }), salvar));
 }
@@ -2278,6 +2300,8 @@ function textoHistorico(h) {
     + (d.campanha ? ` · Campanha: ${d.campanha}` : '') + (d.anuncio ? ` · Anúncio: ${d.anuncio}` : '')
     + (d.captado_em ? ` · Enviado em ${fmtDataHora(d.captado_em)}` : '') + (d.via === 'recuperacao' ? ' · recuperado pela conferência' : '')
     + (d.cliente_novo === false ? ' · cliente já existia' : '');
+  if (h.tipo === 'contrato') return ({ cadastrado: 'Contrato cadastrado: ', alterado: 'Contrato alterado: ', removido: 'Contrato removido: ' }[d.acao] || 'Contrato: ') + (d.numero || '') + ' (' + (NOME_TIPO_CONTRATO[d.tipo] || d.tipo || '') + ')';
+  if (h.tipo === 'carteira') return d.fora_do_funil ? 'Passou a ser cliente da carteira (fora do funil)' : 'Voltou para o funil';
   if (h.tipo === 'imovel') return (d.acao === 'ligado' ? 'Imóvel ligado: ' : d.acao === 'desligado' ? 'Imóvel desligado: ' : 'Papel no imóvel mudou: ') + (d.imovel || '') + (d.papel === 'proprietario' ? ' (cliente é o dono)' : '');
   return base;
 }
@@ -2903,7 +2927,7 @@ async function mostrarDashboard() {
   try {
     [contatos, tarefas, visitas] = await Promise.all([
       apiTodos('contatos?select=id,nome,etapa,interesse,origem,responsavel_id,proxima_acao,proxima_acao_em,criado_em' +
-        '&arquivado_em=is.null&anonimizado_em=is.null&situacao=eq.ativo&order=atualizado_em.desc&limit=3000'),
+        '&arquivado_em=is.null&anonimizado_em=is.null&situacao=eq.ativo&carteira=is.false&order=atualizado_em.desc&limit=3000'),
       api('GET', 'tarefas?select=id,titulo,prazo,contato_id&feita_em=is.null&responsavel_id=eq.' + q(estado.eu.id) + '&order=prazo.asc.nullslast&limit=300'),
       api('GET', 'visitas?select=id,contato_id,data_hora,tipo,status&status=eq.agendada&data_hora=gte.' + q(agora.toISOString()) + '&data_hora=lt.' + q(em7.toISOString()) + '&order=data_hora.asc&limit=200'),
     ]);
@@ -2970,25 +2994,35 @@ async function mostrarDashboard() {
 async function mostrarClientes() {
   const main = $('conteudo');
   main.replaceChildren(carregandoTela());
-  let lista;
+  let lista, contratos;
   try {
-    lista = await apiTodos('contatos?select=id,nome,telefone,email,etapa,interesse,origem,situacao,responsavel_id,proxima_acao,proxima_acao_em,criado_em,etiquetas,restrito_em' +
-      '&arquivado_em=is.null&anonimizado_em=is.null&order=criado_em.desc&limit=5000');
+    [lista, contratos] = await Promise.all([
+      apiTodos('contatos?select=id,nome,telefone,email,etapa,interesse,origem,situacao,responsavel_id,proxima_acao,proxima_acao_em,criado_em,etiquetas,restrito_em,carteira' +
+        '&arquivado_em=is.null&anonimizado_em=is.null&order=criado_em.desc&limit=5000'),
+      apiTodos('contratos?select=id,contato_id,tipo,numero&limit=20000'),
+    ]);
   } catch (e) { main.replaceChildren(erroTela(e)); return; }
-  const f = estado.filtroClientes || (estado.filtroClientes = { texto: '', etapa: '', interesse: '', situacao: 'ativo', resp: '', pagina: 0 });
+  // Contratos de cada cliente (inquilino/proprietário + número).
+  const contratosDe = {};
+  for (const k of contratos) (contratosDe[k.contato_id] ||= []).push(k);
+  const f = estado.filtroClientes || (estado.filtroClientes = { texto: '', etapa: '', interesse: '', situacao: 'ativo', resp: '', contrato: '', pagina: 0 });
   const semAcento = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const corpo = el('div');
   const desenhar = () => {
     const t = semAcento(f.texto), dig = f.texto.replace(/\D/g, '');
+    const cts = (c) => contratosDe[c.id] || [];
     const vis = lista.filter((c) => (!f.etapa || c.etapa === f.etapa) && (!f.interesse || c.interesse === f.interesse)
       && (!f.situacao || c.situacao === f.situacao) && (!f.resp || (f.resp === '-' ? !c.responsavel_id : c.responsavel_id === f.resp))
-      && (!t || semAcento(c.nome).includes(t) || semAcento(c.email).includes(t) || (dig.length >= 3 && String(c.telefone || '').includes(dig))));
+      && (!f.contrato || (f.contrato === 'algum' ? cts(c).length > 0 : f.contrato === 'carteira' ? c.carteira : cts(c).some((k) => k.tipo === f.contrato)))
+      && (!t || semAcento(c.nome).includes(t) || semAcento(c.email).includes(t) || (dig.length >= 3 && String(c.telefone || '').includes(dig))
+        || cts(c).some((k) => semAcento(k.numero).includes(t))));
     const porPagina = 50, paginas = Math.max(1, Math.ceil(vis.length / porPagina));
     f.pagina = Math.min(f.pagina, paginas - 1);
     const fatia = vis.slice(f.pagina * porPagina, (f.pagina + 1) * porPagina);
     const linhas = fatia.map((c) => el('tr', { class: 'clicavel', tabindex: 0, onclick: () => abrirCard(c.id), onkeydown: (e) => { if (e.key === 'Enter') abrirCard(c.id); } },
       el('td', {}, el('strong', { text: c.nome }), c.restrito_em ? el('span', { class: 'etiqueta ruim', text: 'Restrito' }) : null,
-        el('div', { class: 'quando', text: [c.telefone, c.email].filter(Boolean).join(' · ') })),
+        el('div', { class: 'quando', text: [c.telefone, c.email].filter(Boolean).join(' · ') }),
+        cts(c).length ? el('div', { class: 'contratos-cliente' }, cts(c).map((k) => el('span', { class: 'etiqueta ' + (k.tipo === 'inquilino' ? 'aluguel' : 'locador'), text: NOME_TIPO_CONTRATO[k.tipo] + ' · nº ' + k.numero }))) : null),
       el('td', {}, etiquetaEtapa(c.etapa, c.situacao)),
       el('td', {}, etiquetaInteresse(c.interesse)),
       el('td', { text: CANAIS[c.origem] || c.origem }),
@@ -2997,7 +3031,7 @@ async function mostrarClientes() {
       el('td', { class: 'quando', text: fmtData(c.criado_em) })));
     corpo.replaceChildren(
       vis.length ? el('div', { class: 'bloco sem-pad' }, tabela(['Cliente', 'Etapa', 'Interesse', 'Origem', ...(ehGestao() ? ['Responsável'] : []), 'Próxima ação', 'Entrou em'], linhas, 'tabela-clientes'))
-        : vazioGrande('clientes', f.texto || f.etapa || f.interesse || f.resp ? 'Nenhum cliente com esses filtros.' : 'Nenhum cliente ainda.'),
+        : vazioGrande('clientes', f.texto || f.etapa || f.interesse || f.resp || f.contrato ? 'Nenhum cliente com esses filtros.' : 'Nenhum cliente ainda.'),
       vis.length > porPagina ? el('div', { class: 'paginacao' },
         el('span', { text: `${f.pagina * porPagina + 1}–${Math.min(vis.length, (f.pagina + 1) * porPagina)} de ${fmtNum(vis.length)}` }),
         el('div', { class: 'direita' },
@@ -3007,7 +3041,7 @@ async function mostrarClientes() {
   };
   const muda = (k) => (e) => { f[k] = e.target.value; f.pagina = 0; desenhar(); };
   let tBusca;
-  const busca = el('input', { type: 'search', placeholder: 'Nome, e-mail ou telefone', value: f.texto, 'aria-label': 'Filtrar clientes',
+  const busca = el('input', { type: 'search', placeholder: 'Nome, e-mail, telefone ou nº do contrato', value: f.texto, 'aria-label': 'Filtrar clientes',
     oninput: (e) => { clearTimeout(tBusca); tBusca = setTimeout(() => { f.texto = e.target.value; f.pagina = 0; desenhar(); }, 200); } });
   main.replaceChildren(
     cabecalho('Clientes', ehGestao() ? 'Todos os contatos da imobiliária.' : 'Os clientes que estão com você.',
@@ -3017,6 +3051,8 @@ async function mostrarClientes() {
       el('select', { 'aria-label': 'Etapa', onchange: muda('etapa') }, opcoes([['', 'Todas as etapas'], ...ETAPAS], f.etapa)),
       el('select', { 'aria-label': 'Interesse', onchange: muda('interesse') }, opcoes([['', 'Todo interesse'], ...Object.entries(NOME_INTERESSE)], f.interesse)),
       el('select', { 'aria-label': 'Situação', onchange: muda('situacao') }, opcoes([['', 'Toda situação'], ...Object.entries(NOME_SITUACAO)], f.situacao)),
+      el('select', { 'aria-label': 'Contrato', id: 'filtro-contrato', onchange: muda('contrato') }, opcoes([['', 'Com ou sem contrato'], ['algum', 'Com contrato'],
+        ['inquilino', 'Inquilinos'], ['proprietario', 'Proprietários'], ['carteira', 'Fora do funil (carteira)']], f.contrato || '')),
       ehGestao() ? el('select', { 'aria-label': 'Responsável', onchange: muda('resp') }, opcoes([['', 'Todos os responsáveis'], ['-', 'Sem responsável'],
         ...Object.values(estado.equipe).filter((p) => p.ativo).map((p) => [p.id, p.nome])], f.resp)) : null),
     corpo);
@@ -3114,7 +3150,7 @@ async function mostrarRelatorios(mes) {
   try {
     [leads, vendas] = await Promise.all([
       apiTodos('contatos?select=id,origem,interesse,etapa,situacao,responsavel_id,criado_em,data_em_contato,data_apresentacao_imovel,data_proposta,data_visita_agendada,data_ficha_cadastral,data_fechamento,data_perdido' +
-        '&criado_em=gte.' + q(ini.toISOString()) + '&criado_em=lt.' + q(fim.toISOString()) + '&limit=20000'),
+        '&criado_em=gte.' + q(ini.toISOString()) + '&criado_em=lt.' + q(fim.toISOString()) + '&carteira=is.false&limit=20000'),
       apiTodos('contatos?select=id,responsavel_id,valor_negocio,data_chaves_entregues&situacao=eq.chaves_entregues' +
         '&data_chaves_entregues=gte.' + q(ini.toISOString()) + '&data_chaves_entregues=lt.' + q(fim.toISOString())),
     ]);
@@ -3175,7 +3211,7 @@ async function mostrarMarketing() {
   let leads, anuncios;
   try {
     [leads, anuncios] = await Promise.all([
-      apiTodos('contatos?select=id,origem,campanha,etapa,data_apresentacao_imovel,data_proposta,data_visita_agendada,data_ficha_cadastral,data_fechamento,situacao&criado_em=gte.' + q(desde)),
+      apiTodos('contatos?select=id,origem,campanha,etapa,data_apresentacao_imovel,data_proposta,data_visita_agendada,data_ficha_cadastral,data_fechamento,situacao&carteira=is.false&criado_em=gte.' + q(desde)),
       apiTodos('leads_anuncios?select=campanha_nome,plataforma,recebido_em&recebido_em=gte.' + q(desde) + '', { chave: 'leadgen_id' }).catch(() => []),
     ]);
   } catch (e) { main.replaceChildren(erroTela(e)); return; }
@@ -4305,6 +4341,8 @@ const STATUS_IMOVEL = [['disponivel', 'Disponível'], ['reservado', 'Reservado']
 const NOME_STATUS_IMOVEL = Object.fromEntries(STATUS_IMOVEL);
 const NOME_TIPO_IMOVEL = Object.fromEntries(TIPOS_IMOVEL);
 const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
+const TIPOS_CONTRATO = [['inquilino', 'Inquilino'], ['proprietario', 'Proprietário']];
+const NOME_TIPO_CONTRATO = Object.fromEntries(TIPOS_CONTRATO);
 const PAPEIS_IMOVEL = [['interesse', 'Interesse do cliente'], ['proprietario', 'Cliente é o dono']];
 const MIDIA_ACEITA = { 'image/jpeg': 'foto', 'image/png': 'foto', 'image/webp': 'foto', 'video/mp4': 'video', 'video/quicktime': 'video', 'video/webm': 'video' };
 const DOC_ACEITO = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
@@ -4738,6 +4776,120 @@ async function secaoImoveisCliente(c) {
   caixa.replaceChildren(el('h4', { text: 'Imóveis' }), listaLigados,
     el('div', { class: 'acoes-linha' }, botaoSugerir), sugestoes,
     el('div', { class: 'campo' }, el('label', { for: 'c-busca-imovel', text: 'Ligar outro imóvel' }), busca), achados);
+  return caixa;
+}
+
+
+/* ---------------------- Contratos do cliente ----------------------- */
+/* Inquilino ou proprietário, com o número do contrato (pedido da      */
+/* Gabriela, 21/12). Um cliente pode ter vários contratos.             */
+async function secaoContratosCliente(c) {
+  const caixa = el('div', { class: 'secao', id: 'secao-contratos' }, el('h4', { text: 'Contratos' }), carregandoTela());
+  const recarregar = async () => caixa.replaceWith(await secaoContratosCliente(c));
+  let contratos, imoveis = {};
+  try {
+    contratos = await api('GET', 'contratos?select=*&contato_id=eq.' + q(c.id) + '&order=criado_em.desc');
+    const ids = [...new Set(contratos.map((k) => k.imovel_id).filter(Boolean))];
+    if (ids.length) imoveis = Object.fromEntries((await api('GET', 'imoveis?select=id,codigo,titulo&id=in.(' + ids.join(',') + ')')).map((i) => [i.id, i]));
+  } catch (e) { caixa.replaceChildren(el('h4', { text: 'Contratos' }), el('div', { class: 'aviso erro', text: mensagemErro(e) })); return caixa; }
+
+  const nomeImovel = (id) => (imoveis[id] ? '#' + imoveis[id].codigo + ' ' + imoveis[id].titulo : id ? 'Imóvel arquivado' : '');
+  const periodo = (k) => k.inicio || k.fim ? [k.inicio ? 'de ' + fmtData(k.inicio + 'T12:00') : null, k.fim ? 'até ' + fmtData(k.fim + 'T12:00') : null].filter(Boolean).join(' ') : '';
+
+  // Formulário (novo ou editar)
+  const formulario = (k) => {
+    const id = k ? k.id : 'novo';
+    const f = {
+      tipo: el('select', { id: 'ct-tipo-' + id }, opcoes(TIPOS_CONTRATO, k ? k.tipo : (c.interesse === 'locador' ? 'proprietario' : 'inquilino'))),
+      numero: el('input', { id: 'ct-num-' + id, required: true, maxlength: 60, value: k ? k.numero : '', placeholder: 'Ex.: 2025/014' }),
+      inicio: el('input', { id: 'ct-ini-' + id, type: 'date', value: k && k.inicio ? k.inicio : '' }),
+      fim: el('input', { id: 'ct-fim-' + id, type: 'date', value: k && k.fim ? k.fim : '' }),
+      obs: el('input', { id: 'ct-obs-' + id, maxlength: 500, value: k && k.observacao ? k.observacao : '', placeholder: 'Opcional' }),
+    };
+    let imovelId = k ? k.imovel_id : null;
+    const imovelEscolhido = el('span', { class: 'quando', text: imovelId ? nomeImovel(imovelId) : 'Nenhum' });
+    const busca = el('input', { type: 'search', id: 'ct-imovel-' + id, placeholder: 'Bairro, título ou #código (opcional)', 'aria-label': 'Buscar imóvel do contrato' });
+    const achados = el('ul', { class: 'lista' });
+    let t;
+    busca.addEventListener('input', () => {
+      clearTimeout(t);
+      t = setTimeout(async () => {
+        const termo = busca.value.trim();
+        if (termo.length < 2) { achados.replaceChildren(); return; }
+        try {
+          const r = (await rpc('buscar_imoveis', { p_local: termo })).slice(0, 6);
+          achados.replaceChildren(...(r.length ? r.map((i) => el('li', { class: 'linha-sugestao' },
+            el('span', { text: '#' + i.codigo + ' ' + i.titulo }),
+            el('button', { class: 'btn pequeno', type: 'button', text: 'Escolher', onclick: () => {
+              imovelId = i.id; imoveis[i.id] = i; imovelEscolhido.textContent = nomeImovel(i.id); achados.replaceChildren(); busca.value = '';
+            } }))) : [el('li', { class: 'vazio', text: 'Nada encontrado.' })]));
+        } catch (e) { aviso(mensagemErro(e), true); }
+      }, 300);
+    });
+    const botao = el('button', { class: 'btn pequeno', type: 'submit', text: k ? 'Salvar contrato' : 'Adicionar contrato' });
+    return el('form', {
+      class: 'form-contrato', id: 'form-contrato-' + id,
+      onsubmit: async (ev) => {
+        ev.preventDefault();
+        if (botao.disabled) return;
+        const numero = f.numero.value.trim();
+        if (!numero) { aviso('Escreva o número do contrato', true); return; }
+        if (f.inicio.value && f.fim.value && f.fim.value < f.inicio.value) { aviso('O fim do contrato está antes do início', true); return; }
+        const dados = { tipo: f.tipo.value, numero, imovel_id: imovelId || null, inicio: f.inicio.value || null, fim: f.fim.value || null, observacao: f.obs.value.trim() || null };
+        botao.disabled = true;
+        try {
+          if (k) await api('PATCH', 'contratos?id=eq.' + q(k.id), dados);
+          else await api('POST', 'contratos', { ...dados, contato_id: c.id, criado_por: estado.eu.id });
+          aviso(k ? 'Contrato salvo' : 'Contrato adicionado');
+          await recarregar();
+        } catch (e) {
+          aviso(/contratos_unico|duplicate/.test(String(e && e.message)) ? 'Este cliente já tem esse número de contrato.' : mensagemErro(e), true);
+          botao.disabled = false;
+        }
+      },
+    },
+    el('div', { class: 'grade' },
+      campo('É', f.tipo), campo('Nº do contrato', f.numero),
+      campo('Início (opcional)', f.inicio), campo('Fim (opcional)', f.fim),
+      campo('Observação', f.obs, 'inteiro')),
+    el('div', { class: 'campo' }, el('label', { for: 'ct-imovel-' + id, text: 'Imóvel do contrato' }),
+      el('div', { class: 'acoes-linha' }, imovelEscolhido,
+        el('button', { class: 'btn pequeno claro', type: 'button', text: 'Tirar imóvel', onclick: () => { imovelId = null; imovelEscolhido.textContent = 'Nenhum'; } })),
+      busca), achados,
+    el('div', { class: 'form-linha' }, botao,
+      k ? el('button', { class: 'btn pequeno claro', type: 'button', text: 'Cancelar', onclick: recarregar }) : null));
+  };
+
+  const lista = contratos.length ? el('ul', { class: 'lista', id: 'lista-contratos' }, contratos.map((k) => {
+    const li = el('li', { class: 'linha-contrato' },
+      el('span', { class: 'etiqueta ' + (k.tipo === 'inquilino' ? 'aluguel' : 'locador'), text: NOME_TIPO_CONTRATO[k.tipo] }),
+      el('strong', { text: 'Contrato nº ' + k.numero }),
+      k.imovel_id ? el('button', { class: 'link', type: 'button', text: nomeImovel(k.imovel_id), onclick: () => abrirImovel(k.imovel_id) }) : null,
+      el('span', { class: 'quando', text: [periodo(k), k.observacao].filter(Boolean).join(' · ') }),
+      el('span', { class: 'acoes' },
+        el('button', { class: 'btn pequeno claro', type: 'button', text: 'Editar', onclick: () => li.replaceChildren(formulario(k)) }),
+        el('button', { class: 'btn pequeno claro', type: 'button', text: 'Tirar', onclick: async () => {
+          const ok = await confirmar({ titulo: 'Tirar o contrato nº ' + k.numero + '?', texto: 'O contrato sai deste cliente. Fica registrado no Histórico.', botao: 'Tirar contrato', perigo: true });
+          if (ok !== true) return;
+          try { await api('DELETE', 'contratos?id=eq.' + q(k.id)); aviso('Contrato removido'); await recarregar(); } catch (e) { aviso(mensagemErro(e), true); }
+        } })));
+    return li;
+  })) : el('div', { class: 'vazio', text: 'Nenhum contrato. Se este cliente já é inquilino ou proprietário, adicione o número do contrato abaixo.' });
+
+  // Cliente da carteira: fora do funil.
+  const mudarCarteira = async (valor) => {
+    try { await api('PATCH', 'contatos?id=eq.' + q(c.id), { carteira: valor }); c.carteira = valor; aviso(valor ? 'Tirado do funil' : 'De volta ao funil'); await recarregar(); }
+    catch (e) { aviso(mensagemErro(e), true); }
+  };
+  const carteira = c.carteira
+    ? el('div', { class: 'acoes-linha' }, el('span', { class: 'etiqueta neutra', text: 'Cliente da carteira · fora do funil' }),
+        el('button', { class: 'btn pequeno claro', type: 'button', text: 'Pôr no funil', onclick: () => mudarCarteira(false) }))
+    : contratos.length ? el('div', { class: 'acoes-linha' },
+        el('button', { class: 'btn pequeno claro', type: 'button', id: 'btn-tirar-funil', text: 'Tirar do funil (só guardar o contato)', onclick: () => mudarCarteira(true) }))
+      : null;
+
+  caixa.replaceChildren(el('h4', { text: 'Contratos' }), lista, carteira,
+    el('details', { class: 'novo-contrato', open: !contratos.length }, el('summary', { text: '+ Adicionar contrato' }), formulario(null)));
   return caixa;
 }
 
