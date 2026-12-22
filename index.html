@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YX2RZeW8dcCcdh3WZSgP700VyaubXCGP//0/D2E/GBs='; style-src 'sha256-poQQbaowrSondnSBrpQHmthZb1sJsC0AGqBVmG/e1aI='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NgrAsO2QCCTUt7S2DphcTuouq8k2KjcihETzobcqZf0='; style-src 'sha256-XGTyNKqVVtoCfD16fDMnWXznAtaiHktSJB+w16MM9o8='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -473,7 +473,6 @@ details.ficha-bloco[open] summary { margin-bottom: 8px; }
 .celula-meta { display: flex; flex-direction: column; gap: 4px; min-width: 110px; }
 .meta-campo { width: 100%; max-width: 140px; padding: 5px 7px; border: 1px solid var(--borda); border-radius: 6px; }
 .etiqueta.nivel-gestao { background: var(--marinho); color: #fff; }
-.etiqueta.nivel-vendedor { background: #e3effd; color: #164a8a; }
 .etiqueta.nivel-atendente { background: #e6f4ec; color: var(--verde); }
 .etiqueta.reuniao { background: #fff4e0; color: var(--amarelo); }
 .metas-minhas { margin-top: 12px; }
@@ -723,8 +722,12 @@ const CANAIS = {
   meta_ads: 'Meta Ads', site: 'Site', olx: 'OLX', manual: 'Manual',
 };
 const NOME_SETOR = { atendimento: 'Atendimento', vendas: 'Vendas', contrato: 'Contrato', encerramento: 'Encerramento', financeiro: 'Financeiro', gestao: 'Gestão' };
-const NIVEIS = [['atendente', 'Atendente'], ['vendedor', 'Vendedor'], ['gestao', 'Gestão']];
-const NOME_NIVEL = Object.fromEntries(NIVEIS);
+// Só dois níveis (pedido da Gabriela, 2026-12-22). No banco, "Atendimento" é o nível "atendente".
+// O antigo "vendedor" sempre teve as mesmas permissões: aparece como Atendimento e vira
+// "atendente" quando a Gestão salva a pessoa em Editar.
+const NIVEIS = [['atendente', 'Atendimento'], ['gestao', 'Gestão']];
+const nivelAtual = (n) => (n === 'vendedor' ? 'atendente' : n);
+const NOME_NIVEL = { ...Object.fromEntries(NIVEIS), vendedor: 'Atendimento' };
 const TIPOS_VISITA = [['visita', 'Visita'], ['reuniao', 'Reunião']];
 const NOME_TIPO_VISITA = Object.fromEntries(TIPOS_VISITA);
 const TIPOS_ATENDIMENTO = [['ligacao', 'Ligação'], ['whatsapp', 'WhatsApp'], ['presencial', 'Presencial'], ['email', 'E-mail'], ['outro', 'Outro']];
@@ -1428,13 +1431,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '3.4',
+  versao: '3.5',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
     { desde: '3.0', titulo: 'Casa nova, mesmo endereço', ir: 'dashboard', destaque: '#lateral',
       texto: 'O CRM ganhou roupa nova: tudo agora fica no menu da esquerda (no celular, no botão ☰ lá em cima). Nada sumiu, só ficou mais arrumado. Pode explorar sem medo, nenhum botão aqui morde.' },
+    { desde: '3.5', titulo: 'Só dois níveis de acesso', ir: 'usuarios', destaque: '#tabela-equipe', gestao: true,
+      texto: 'O nível de acesso agora é só Atendimento ou Gestão. Quem era Vendedor virou Atendimento e continua fazendo tudo o que já fazia. O setor não mudou: quem é de Vendas segue em Vendas e recebendo os leads de compra.' },
     { desde: '3.4', titulo: 'O Financeiro entrou para o time', ir: null, destaque: '.card',
       texto: 'Agora existe o setor Financeiro. O assunto virou boleto, pagamento ou repasse? Abra o card do cliente e use "Transferir": a pessoa do Financeiro recebe o cliente com toda a conversa e o histórico. Lead novo não cai lá sozinho, pode ficar tranquilo.' },
     { desde: '3.3', titulo: 'Inquilinos e proprietários com nº do contrato', ir: 'clientes', destaque: '#filtros-clientes',
@@ -1492,7 +1497,7 @@ const NOVIDADES = {
     { desde: '1.2', titulo: 'Ficha do cliente caprichada', ir: 'funil', destaque: '.card',
       texto: 'Abra um card: agora ele tem Dados pessoais, Perfil financeiro, Interesse imobiliário e Informações comerciais, com etiquetas e observações. Só o nome é obrigatório; o resto você preenche conforme o cliente se abre. Tudo que muda fica no histórico, igual fofoca de condomínio, só que organizada.' },
     { desde: '1.1', titulo: 'Cada um no seu quadrado', ir: 'usuarios', destaque: '#btn-cadastrar', gestao: true,
-      texto: 'Agora a Gestão cadastra a equipe aqui mesmo: nome, e-mail, nível (Gestão, Atendente ou Vendedor) e setor. O CRM gera uma senha provisória. Ninguém se promove sozinho, nem a chefia.' },
+      texto: 'Agora a Gestão cadastra a equipe aqui mesmo: nome, e-mail, nível (Atendimento ou Gestão) e setor. O CRM gera uma senha provisória. Ninguém se promove sozinho, nem a chefia.' },
     { desde: '1.1', titulo: 'Metas com barrinha', ir: 'metas', destaque: '#metas-minhas, #metas-equipe',
       texto: 'Suas metas do mês, com atendimentos, visitas, vendas e faturamento. A barrinha enche conforme você trabalha. Ela não aceita suborno, só resultado.' },
     { desde: '1.1', titulo: 'Atendeu? Registra!', ir: 'funil', destaque: '.card',
@@ -1689,7 +1694,7 @@ const GUIA = [
   { cap: 'Gestão', gestao: true, titulo: 'Relatórios', ir: 'relatorios', destaque: '#conteudo',
     texto: 'Funil de conversão, origem dos clientes e resultado de cada pessoa, com exportação.' },
   { cap: 'Gestão', gestao: true, titulo: 'Usuários', ir: 'usuarios', destaque: '#btn-cadastrar',
-    texto: 'Cadastre cada funcionário com nível (Gestão, Atendente ou Vendedor) e setor. O CRM mostra uma senha provisória uma vez só: entregue à pessoa, que troca no primeiro acesso. Quem sai da empresa: Editar e desmarcar "Ativo".' },
+    texto: 'Cadastre cada funcionário com nível (Atendimento ou Gestão) e setor. O CRM mostra uma senha provisória uma vez só: entregue à pessoa, que troca no primeiro acesso. Quem sai da empresa: Editar e desmarcar "Ativo".' },
   { cap: 'Gestão', gestao: true, titulo: 'Equipe e distribuição', ir: 'automacoes', destaque: '#regras-distribuicao, #conteudo',
     texto: 'Em Automações você decide como os clientes novos são divididos em cada setor (rodízio ou quem tem menos clientes). Em Equipe você vê quem está disponível e o resultado de cada um.' },
   { cap: 'Gestão', gestao: true, titulo: 'Modelos de mensagem', ir: 'modelos', destaque: '#btn-modelo',
@@ -2586,10 +2591,6 @@ function abrirCadastroFuncionario() {
   const email = el('input', { id: 'f-email', type: 'email', required: true, maxlength: 160 });
   const nivel = el('select', { id: 'f-nivel' }, opcoes(NIVEIS, 'atendente'));
   const setor = el('select', { id: 'f-setor' }, opcoes(Object.entries(NOME_SETOR), 'atendimento'));
-  nivel.addEventListener('change', () => {
-    if (nivel.value === 'vendedor' && setor.value === 'atendimento') setor.value = 'vendas';
-    if (nivel.value === 'atendente' && setor.value === 'vendas') setor.value = 'atendimento';
-  });
   const botao = el('button', { class: 'btn', type: 'submit', text: 'Cadastrar' });
   const erro = el('div', { class: 'aviso erro oculto' });
   const form = el('form', {
@@ -2609,7 +2610,7 @@ function abrirCadastroFuncionario() {
   erro,
   el('div', { class: 'grade' }, campo('Nome', nome, 'inteiro'), campo('E-mail (será o login)', email, 'inteiro'),
     campo('Nível de acesso', nivel), campo('Setor', setor)),
-  el('p', { class: 'quando', text: 'Gestão vê e faz tudo. Atendente e Vendedor veem só os próprios clientes. O setor decide de onde vêm os leads: Atendimento recebe aluguel e Vendas recebe compra. O Financeiro não recebe leads: os clientes chegam por transferência.' }),
+  el('p', { class: 'quando', text: 'Gestão vê e faz tudo. Atendimento vê só os próprios clientes, em qualquer setor. O setor decide de onde vêm os leads: o setor Atendimento recebe aluguel e o setor Vendas recebe compra. O Financeiro não recebe leads: os clientes chegam por transferência.' }),
   el('div', { class: 'form-linha' }, botao));
   abrirModal('Cadastrar funcionário', [form]);
   nome.focus();
@@ -2618,7 +2619,7 @@ function abrirCadastroFuncionario() {
 function abrirEdicaoFuncionario(p) {
   const souEu = p.id === estado.eu.id;
   const nome = el('input', { id: 'e-nome', value: p.nome, required: true, maxlength: 120 });
-  const nivel = el('select', { id: 'e-nivel', disabled: souEu }, opcoes(NIVEIS, p.nivel));
+  const nivel = el('select', { id: 'e-nivel', disabled: souEu }, opcoes(NIVEIS, nivelAtual(p.nivel)));
   const setor = el('select', { id: 'e-setor' }, opcoes(Object.entries(NOME_SETOR), p.setor_id));
   const recebe = el('input', { id: 'e-recebe', type: 'checkbox' }); recebe.checked = p.recebe_leads;
   const ativo = el('input', { id: 'e-ativo', type: 'checkbox', disabled: souEu }); ativo.checked = p.ativo;
@@ -2695,7 +2696,7 @@ async function mostrarUsuarios() {
   const linha = (p) => el('tr', { class: p.ativo ? '' : 'inativo' },
     el('td', {}, el('strong', { text: p.nome }), p.id === estado.eu.id ? el('span', { class: 'quando', text: ' (você)' }) : null,
       el('div', { class: 'quando', text: p.email })),
-    el('td', {}, el('span', { class: 'etiqueta nivel-' + p.nivel, text: NOME_NIVEL[p.nivel] || p.nivel })),
+    el('td', {}, el('span', { class: 'etiqueta nivel-' + nivelAtual(p.nivel), text: NOME_NIVEL[p.nivel] || p.nivel })),
     el('td', { text: NOME_SETOR[p.setor_id] || p.setor_id }),
     el('td', { text: p.recebe_leads && p.setor_id !== 'financeiro' ? 'Sim' : 'Não' }),
     el('td', {}, p.ativo ? el('button', { class: 'link', type: 'button', text: textoDisponivel(p), onclick: () => abrirDisponibilidade(p, () => irPara(estado.aba)) }) : '—'),
@@ -2710,7 +2711,7 @@ async function mostrarUsuarios() {
       el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-equipe' },
         el('thead', {}, el('tr', {}, ['Pessoa', 'Nível', 'Setor', 'Recebe leads', 'Disponível', 'Situação', '2 etapas', ''].map((t) => el('th', { text: t })))),
         el('tbody', {}, pessoas.map(linha))))),
-    el('p', { class: 'quando', text: 'Gestão: acesso total. Atendente e Vendedor: só os próprios clientes, cards, atendimentos, visitas, reuniões e metas. Ninguém muda o próprio nível.' }));
+    el('p', { class: 'quando', text: 'Gestão: acesso total. Atendimento: só os próprios clientes, cards, atendimentos, visitas, reuniões e metas. Ninguém muda o próprio nível.' }));
 }
 
 /* Backups (Gestão, na tela Equipe): só mostra o que o GitHub registrou. */
@@ -3273,7 +3274,7 @@ async function mostrarEquipe() {
       if (!doSetor.length) return null;
       return bloco(NOME_SETOR[s] || s, tabela(['Pessoa', 'Disponível', ['Clientes ativos', 'num'], ['Leads no mês', 'num'], ['Atendimentos', 'num'], ['Visitas', 'num'], ['Vendas', 'num'], ['Faturamento', 'num']],
         doSetor.map((p) => { const d = des[p.id] || {}; return el('tr', {},
-          el('td', {}, el('strong', { text: p.nome }), ' ', el('span', { class: 'etiqueta nivel-' + p.nivel, text: NOME_NIVEL[p.nivel] })),
+          el('td', {}, el('strong', { text: p.nome }), ' ', el('span', { class: 'etiqueta nivel-' + nivelAtual(p.nivel), text: NOME_NIVEL[p.nivel] })),
           el('td', {}, el('button', { class: 'link', type: 'button', text: textoDisponivel(p), onclick: () => abrirDisponibilidade(p, () => irPara('equipe')) })),
           el('td', { class: 'num', text: fmtNum(carga.get(p.id)) }),
           ...[d.leads_recebidos, d.atendimentos, d.visitas, d.vendas].map((v) => el('td', { class: 'num', text: fmtNum(v) })),
