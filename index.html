@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dmhqqUJ2by1ZJTYSKVnwiRsmOpt1hKYRT63E2icFniQ='; style-src 'sha256-JRGGQ0Y/PVq1ElflDCYCruUOYeIzPVq9qLBGZXLXQCo='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MtJ9rg7gYq9R+JK+Oj379aziHv2Y+RLKrNToA1glgnc='; style-src 'sha256-QaPWSdup5fzSl+FO/dQLdFN0rEp8MiUI8rZRJrELxeU='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src blob: https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -390,6 +390,12 @@ button.kpi:hover { border-color: var(--marinho-3); }
 .responder .clipe { padding-left: 12px; padding-right: 12px; font-size: 17px; }
 .anexos-envio { flex: 1 0 100%; display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; }
 .anexos-envio:empty { display: none; }
+.anexo-envio audio { flex: 1; min-width: 0; height: 40px; }
+.gravando { flex: 1 0 100%; display: flex; align-items: center; gap: 8px; background: #fdecec; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+.gravando .nome { flex: 1; font-variant-numeric: tabular-nums; }
+.gravando .bolinha { width: 10px; height: 10px; border-radius: 50%; background: #c62828; animation: gravando 1.2s ease-in-out infinite; }
+@keyframes gravando { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .gravando .bolinha { animation: none; } }
 .anexo-envio { display: flex; align-items: center; gap: 8px; background: #eef1f6; border-radius: 8px; padding: 6px 10px; font-size: 13px; }
 .anexo-envio img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
 .anexo-envio .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -415,6 +421,7 @@ button.kpi:hover { border-color: var(--marinho-3); }
   .conversa-topo .voltar { display: inline-block; }
   .bolha { max-width: 88%; }
   .responder textarea { flex: 1 0 100%; }
+  .responder .clipe { padding-left: 10px; padding-right: 10px; }
   .responder .btn[type="submit"] { flex: 1; }
 }
 
@@ -1454,13 +1461,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '3.11',
+  versao: '3.12',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
     { desde: '3.0', titulo: 'Casa nova, mesmo endereço', ir: 'dashboard', destaque: '#lateral',
       texto: 'O CRM ganhou roupa nova: tudo agora fica no menu da esquerda (no celular, no botão ☰ lá em cima). Nada sumiu, só ficou mais arrumado. Pode explorar sem medo, nenhum botão aqui morde.' },
+    { desde: '3.12', titulo: 'Solte a voz', ir: 'conversas', destaque: '.btn.microfone, .conversa-item, #conteudo',
+      texto: 'Na conversa, o botão 🎤 grava um áudio e manda pelo WhatsApp do CRM. Toque em "Pronto", ouça antes e só então envie; se gaguejou, é só tirar e gravar de novo que ninguém fica sabendo. Na primeira vez, o aparelho pede permissão para usar o microfone. Começa a valer quando o WhatsApp estiver ligado.' },
     { desde: '3.11', titulo: 'Agora o clipe também manda', ir: 'conversas', destaque: '.btn.clipe, .conversa-item, #conteudo',
       texto: 'Na conversa, o botão 📎 envia fotos e documentos (PDF, Word, Excel) direto pelo WhatsApp do CRM. Dá para escolher vários, colar um print com Ctrl+V e escrever a legenda na caixa. Confira o cliente antes de enviar: contrato no lugar errado não tem Ctrl+Z. Começa a valer quando o WhatsApp estiver ligado.' },
     { desde: '3.10', titulo: 'Áudio, foto e documento dentro da conversa', ir: 'conversas', destaque: '.conversa-item, #conteudo',
@@ -1687,7 +1696,7 @@ const GUIA = [
   { cap: 'Dentro do card', card: true, titulo: 'Informações comerciais', destaque: '#secao-comercial',
     texto: 'Responsável, origem, último contato, etapa, valor do negócio, próxima ação com data e observações. Use a "Próxima ação" sempre: é ela que lembra você de voltar a falar com o cliente.' },
   { cap: 'Dentro do card', card: true, titulo: 'Conversa', destaque: '#secao-conversa',
-    texto: 'Aqui aparecem as mensagens do cliente (WhatsApp, e-mail, site), com os áudios para ouvir e as fotos e documentos para abrir. A caixa "Enviar" responde direto pelo WhatsApp oficial, quando ele estiver ligado (o 📎 manda fotos e documentos), e só até 24 horas depois da última mensagem do cliente. Fora disso, use o botão verde "WhatsApp".' },
+    texto: 'Aqui aparecem as mensagens do cliente (WhatsApp, e-mail, site), com os áudios para ouvir e as fotos e documentos para abrir. A caixa "Enviar" responde direto pelo WhatsApp oficial, quando ele estiver ligado (o 📎 manda fotos e documentos, e o 🎤 grava um áudio), e só até 24 horas depois da última mensagem do cliente. Fora disso, use o botão verde "WhatsApp".' },
   { cap: 'Dentro do card', card: true, titulo: 'Contratos', destaque: '#secao-contratos',
     texto: 'O cliente virou inquilino ou é proprietário? Adicione aqui o número do contrato (e, se quiser, o imóvel, o início e o fim). Uma pessoa pode ter vários contratos. Quem só está guardado para o contrato pode sair do funil com "Tirar do funil".' },
   { cap: 'Dentro do card', card: true, titulo: 'Imóveis do cliente', destaque: '#secao-imoveis-cliente',
@@ -3598,17 +3607,18 @@ function painelConversa(c) {
   const relogio = setInterval(() => { if (!caixa.isConnected) clearInterval(relogio); else if (!document.hidden) carregar(true); }, 15000);
   const texto = el('textarea', { rows: 2, placeholder: 'Escreva a resposta…', 'aria-label': 'Resposta' });
   const enviar = el('button', { class: 'btn', type: 'submit', text: 'Enviar' });
-  // Fotos e documentos escolhidos, ainda não enviados.
+  // Fotos, documentos e áudios gravados, ainda não enviados.
   let anexos = [], enviando = false;
   const lista = el('div', { class: 'anexos-envio', 'aria-live': 'polite' });
   const desenharAnexos = () => {
-    lista.querySelectorAll('img').forEach((i) => URL.revokeObjectURL(i.src));
+    lista.querySelectorAll('img, audio').forEach((i) => URL.revokeObjectURL(i.src));
     lista.replaceChildren(...anexos.map((a) => el('div', { class: 'anexo-envio' },
-      a.type.startsWith('image/') ? el('img', { src: URL.createObjectURL(a), alt: '' }) : el('span', { text: '📎' }),
-      el('span', { class: 'nome', text: a.name }), el('span', { class: 'quando', text: fmtTamanho(a.size) }),
+      ...(ehAudio(a) ? [el('audio', { controls: true, src: URL.createObjectURL(a.previa || a), 'aria-label': 'Ouvir antes de enviar' })] : [
+        a.type.startsWith('image/') ? el('img', { src: URL.createObjectURL(a), alt: '' }) : el('span', { text: '📎' }),
+        el('span', { class: 'nome', text: a.name }), el('span', { class: 'quando', text: fmtTamanho(a.size) })]),
       el('button', { class: 'link', type: 'button', text: 'Tirar', 'aria-label': 'Tirar ' + a.name, disabled: enviando,
         onclick: () => { anexos = anexos.filter((x) => x !== a); desenharAnexos(); } }))));
-    texto.placeholder = anexos.length ? 'Legenda (opcional)…' : 'Escreva a resposta…';
+    texto.placeholder = anexos.length && !ehAudio(anexos[0]) ? 'Legenda (opcional)…' : 'Escreva a resposta…';
   };
   const juntarAnexos = async (arquivos) => {
     for (const arq of arquivos) {
@@ -3623,6 +3633,32 @@ function painelConversa(c) {
   const escolher = el('input', { type: 'file', multiple: true, class: 'oculto', accept: ACEITA_ENVIO, 'aria-label': 'Escolher fotos e documentos',
     onchange: async () => { const f = [...escolher.files]; escolher.value = ''; await juntarAnexos(f); } });
   const clipe = el('button', { class: 'btn claro clipe', type: 'button', text: '📎', title: 'Enviar foto ou documento', 'aria-label': 'Enviar foto ou documento', onclick: () => escolher.click() });
+  // Gravação: "Pronto" põe o áudio na lista, para ouvir antes; "Descartar" joga fora.
+  let gravacao = null;
+  const barra = el('div', { class: 'gravando oculto' });
+  const microfone = el('button', { class: 'btn claro clipe microfone', type: 'button', text: '🎤', title: 'Gravar áudio', 'aria-label': 'Gravar áudio', onclick: async () => {
+    if (anexos.length >= 10) { aviso('Até 10 arquivos por vez.', true); return; }
+    enviar.disabled = clipe.disabled = microfone.disabled = true;
+    const tempo = el('strong', { text: '0:00' });
+    try {
+      gravacao = await gravarAudio((s) => {
+        // A conversa saiu da tela: desliga o microfone e não guarda nada.
+        if (!form.getClientRects().length) gravacao.descartar();
+        else tempo.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      });
+      if (!form.getClientRects().length) gravacao.descartar();
+      barra.replaceChildren(el('span', { class: 'bolinha' }), el('span', { class: 'nome', role: 'status' }, 'Gravando ', tempo),
+        el('button', { class: 'btn pequeno claro', type: 'button', text: 'Descartar', onclick: () => gravacao.descartar() }),
+        el('button', { class: 'btn pequeno', type: 'button', text: 'Pronto', onclick: () => gravacao.parar() }));
+      barra.classList.remove('oculto');
+      const audio = await gravacao.arquivo;
+      if (audio) anexos.push(audio);
+    } catch (e) { aviso(mensagemErro(e), true); }
+    gravacao = null;
+    barra.classList.add('oculto');
+    enviar.disabled = clipe.disabled = microfone.disabled = false;
+    desenharAnexos();
+  } });
   texto.addEventListener('paste', (ev) => {
     const f = [...(ev.clipboardData ? ev.clipboardData.files : [])];
     if (f.length && !enviando) { ev.preventDefault(); juntarAnexos(f); }
@@ -3631,11 +3667,13 @@ function painelConversa(c) {
     class: 'responder',
     onsubmit: async (ev) => {
       ev.preventDefault();
-      if (enviando || (!texto.value.trim() && !anexos.length)) return;
-      if (anexos.length && texto.value.trim().length > 1024) { aviso('A legenda pode ter até 1.024 letras. Mande o texto separado do arquivo.', true); return; }
-      enviando = true; enviar.disabled = clipe.disabled = texto.readOnly = true;
+      if (enviando || enviar.disabled || (!texto.value.trim() && !anexos.length)) return;
+      const separado = anexos.length && ehAudio(anexos[0]);      // áudio não leva legenda: o texto vai antes, sozinho
+      if (anexos.length && !separado && texto.value.trim().length > 1024) { aviso('A legenda pode ter até 1.024 letras. Mande o texto separado do arquivo.', true); return; }
+      enviando = true; enviar.disabled = clipe.disabled = microfone.disabled = texto.readOnly = true;
+      desenharAnexos();
       try {
-        if (!anexos.length) { await enviarMensagem(c.id, texto.value.trim()); texto.value = ''; }
+        if ((!anexos.length || separado) && texto.value.trim()) { await enviarMensagem(c.id, texto.value.trim()); texto.value = ''; }
         // Um por vez, na ordem; a legenda vai com o primeiro. Se um falhar, os que faltam continuam na lista.
         for (let n = 1, total = anexos.length; anexos.length; n++) {
           enviar.textContent = total > 1 ? `Enviando ${n} de ${total}…` : 'Enviando…';
@@ -3644,11 +3682,11 @@ function painelConversa(c) {
           desenharAnexos();
         }
       } catch (e) { aviso(mensagemErro(e), true); }
-      enviando = false; enviar.disabled = clipe.disabled = texto.readOnly = false; enviar.textContent = 'Enviar';
+      enviando = false; enviar.disabled = clipe.disabled = microfone.disabled = texto.readOnly = false; enviar.textContent = 'Enviar';
       desenharAnexos();
       await carregar();
     },
-  }, lista, texto, escolher, clipe, enviar,
+  }, lista, barra, texto, escolher, clipe, microfone, enviar,
   el('button', { class: 'btn whats', type: 'button', text: '💬 WhatsApp', title: 'Abrir no WhatsApp com modelo', onclick: () => abrirWhatsApp(c.id, () => { if (estado.aba === 'conversas') mostrarConversas(c.id); }) }));
   return el('div', { class: 'conversa' }, caixa, form, c.whatsapp_ultima_msg_cliente_em !== undefined ? el('p', { class: 'quando janela', text: textoJanela(c) }) : null);
 }
@@ -3687,6 +3725,126 @@ function enviarArquivo(contatoId, arq, legenda) {
   const f = new FormData();
   f.append('contato_id', contatoId); f.append('texto', legenda); f.append('nome', arq.name); f.append('arquivo', arq);
   return chamarEnvio(f);
+}
+
+/* ---- Gravar áudio na conversa ---- */
+const ehAudio = (arq) => arq.type.startsWith('audio/');
+const LIMITE_GRAVACAO = 10 * 60;      // segundos
+
+// Liga o microfone. Devolve { parar, descartar, arquivo }: "arquivo" chega ao parar (null se foi descartado).
+async function gravarAudio(aCadaSegundo) {
+  if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error('Este navegador não grava áudio. Atualize o navegador ou use o Chrome.');
+  // WebM/Opus vira mensagem de voz (Ogg/Opus). iPhone antigo só grava MP4: vai como áudio comum.
+  const formato = ['audio/webm;codecs=opus', 'audio/mp4'].find((f) => MediaRecorder.isTypeSupported(f));
+  if (!formato) throw new Error('Este navegador não grava áudio num formato que o WhatsApp aceita. Use o Chrome.');
+  let som;
+  try {
+    som = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch (e) {
+    throw new Error(e.name === 'NotAllowedError' ? 'O microfone está bloqueado. Libere o microfone para este site nas permissões do navegador e tente de novo.'
+      : e.name === 'NotFoundError' ? 'Não achei um microfone neste aparelho.'
+      : 'Não consegui ligar o microfone. Veja se outro programa está usando e tente de novo.');
+  }
+  const desligar = () => som.getTracks().forEach((t) => t.stop());
+  let gravador;
+  try {
+    const voz = formato !== 'audio/mp4';
+    gravador = new MediaRecorder(som, { mimeType: formato, audioBitsPerSecond: voz ? 20000 : 48000 });
+    const pedacos = [], inicio = Date.now();
+    let jogarFora = false;
+    const parar = () => { if (gravador.state !== 'inactive') gravador.stop(); };
+    gravador.addEventListener('dataavailable', (ev) => pedacos.push(ev.data));
+    const arquivo = new Promise((ok, erro) => {
+      const relogio = setInterval(() => {
+        const s = Math.floor((Date.now() - inicio) / 1000);
+        aCadaSegundo(s);
+        if (s >= LIMITE_GRAVACAO) parar();
+      }, 500);
+      // Também chega aqui se o aparelho cortar o microfone no meio: o que foi gravado fica.
+      gravador.addEventListener('stop', async () => {
+        clearInterval(relogio); desligar();
+        try {
+          if (jogarFora) { ok(null); return; }
+          if (Date.now() - inicio < 1000) throw new Error('Áudio muito curto. Grave de novo.');
+          const bruto = new Blob(pedacos, { type: formato });
+          if (!voz) { ok(new File([bruto], 'Áudio.m4a', { type: 'audio/mp4' })); return; }
+          const pronto = new File([webmParaOgg(new Uint8Array(await bruto.arrayBuffer()))], 'Áudio de voz.ogg', { type: 'audio/ogg' });
+          if (!el('audio').canPlayType('audio/ogg; codecs=opus')) pronto.previa = bruto;      // ouvir antes, no Safari sem Ogg
+          ok(pronto);
+        } catch (e) { erro(e); }
+      });
+    });
+    gravador.start();
+    return { parar, descartar: () => { jogarFora = true; parar(); }, arquivo };
+  } catch (_) { desligar(); throw new Error('Não consegui começar a gravação. Tente de novo.'); }
+}
+
+// O navegador grava Opus dentro de WebM; o WhatsApp só aceita Opus dentro de Ogg.
+// Troca só a embalagem: o som não é comprimido de novo.
+function webmParaOgg(d) {
+  const DENTRO = [0x18538067, 0x1F43B675, 0x1654AE6B, 0xAE, 0xA0];      // Segment, Cluster, Tracks, TrackEntry, BlockGroup
+  const pacotes = [];
+  let cabeca = null, i = 0;
+  const numero = (tirarMarca) => {
+    let n = 1;
+    while (n <= 8 && !(d[i] & (0x80 >> (n - 1)))) n++;
+    if (n > 8) throw new Error('Não consegui preparar o áudio. Grave de novo.');
+    let v = tirarMarca ? d[i] & (0xFF >> n) : d[i];
+    for (let k = 1; k < n; k++) v = v * 256 + d[i + k];
+    i += n;
+    return v;
+  };
+  while (i < d.length) {
+    const id = numero(false), tamanho = numero(true);
+    if (DENTRO.includes(id)) continue;                                   // entra no bloco e lê o que tem dentro
+    const fim = Math.min(i + tamanho, d.length);
+    if (id === 0x63A2) cabeca = d.slice(i, fim);                         // CodecPrivate = cabeçalho Opus
+    if (id === 0xA3 || id === 0xA1) {                                    // SimpleBlock, Block
+      numero(true);                                                      // faixa; depois, 2 bytes de tempo e 1 de opções
+      if (d[i + 2] & 0x06) throw new Error('Não consegui preparar o áudio. Grave de novo.');
+      if (fim > i + 3) pacotes.push(d.subarray(i + 3, fim));
+    }
+    i = fim;
+  }
+  if (!pacotes.length) throw new Error('Não chegou som do microfone. Confira o microfone e grave de novo.');
+  if (!cabeca || cabeca.length < 19) cabeca = new Uint8Array([...new TextEncoder().encode('OpusHead'), 1, 1, 0x38, 1, 0x80, 0xBB, 0, 0, 0, 0, 0]);
+  cabeca = cabeca.slice(0, 19); cabeca[9] = 1; cabeca[18] = 0;           // o WhatsApp exige um canal só
+
+  // Duração do pacote em amostras de 48 kHz (RFC 6716, 3.1).
+  const duracao = (p) => {
+    const c = p[0] >> 3, quadros = [1, 2, 2, p[1] & 63][p[0] & 3];
+    return quadros * (c < 12 ? [480, 960, 1920, 2880][c & 3] : c < 16 ? [480, 960][c & 1] : [120, 240, 480, 960][c & 3]);
+  };
+  const paginas = [], serie = crypto.getRandomValues(new Uint8Array(4));
+  let ate = 0;
+  const pagina = (lista, tipo) => {
+    const medidas = lista.flatMap((p) => [...Array(Math.floor(p.length / 255)).fill(255), p.length % 255]);
+    const pg = new Uint8Array(27 + medidas.length + lista.reduce((s, p) => s + p.length, 0));
+    const v = new DataView(pg.buffer);
+    pg.set([0x4F, 0x67, 0x67, 0x53, 0, tipo]);                           // "OggS"
+    v.setUint32(6, ate, true);
+    pg.set(serie, 14);
+    v.setUint32(18, paginas.length, true);
+    pg[26] = medidas.length; pg.set(medidas, 27);
+    let o = 27 + medidas.length;
+    for (const p of lista) { pg.set(p, o); o += p.length; }
+    let crc = 0;
+    for (const b of pg) { crc ^= b << 24; for (let k = 0; k < 8; k++) crc = crc & 0x80000000 ? (crc << 1) ^ 0x04C11DB7 : crc << 1; }
+    v.setUint32(22, crc >>> 0, true);
+    paginas.push(pg);
+  };
+  pagina([cabeca], 2);
+  pagina([new Uint8Array([...new TextEncoder().encode('OpusTags'), 3, 0, 0, 0, 0x43, 0x52, 0x4D, 0, 0, 0, 0])], 0);
+  for (let n = 0; n < pacotes.length;) {
+    const lote = [];
+    for (let espaco = 255; n < pacotes.length && lote.length < 50; n++) {
+      espaco -= Math.floor(pacotes[n].length / 255) + 1;
+      if (espaco < 0) break;
+      lote.push(pacotes[n]); ate += duracao(pacotes[n]);
+    }
+    pagina(lote, n >= pacotes.length ? 4 : 0);
+  }
+  return new Blob(paginas, { type: 'audio/ogg' });
 }
 
 async function chamarEnvio(corpo) {
