@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y4vlQHZpAEtjE0SYdK2EI3sLPNnaRTucUxqvvJ8U/0w='; style-src 'sha256-uBo0pk54ujZkssxNRCwxBmFnaEPpcnrp6L5645W/eMs='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iZGOBnMUczPDXYdzEMRcsyUO4GBsz8clYNoNyvTvauQ='; style-src 'sha256-pX156l9pL9i64oXDhy7HhP5ePfGHxLY6mknJ++exErE='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -375,6 +375,15 @@ button.kpi:hover { border-color: var(--marinho-3); }
 .bolha .texto { white-space: pre-wrap; overflow-wrap: anywhere; }
 .bolha .quando { font-size: 11px; opacity: .7; margin-top: 3px; text-align: right; }
 .bolha.equipe .quando { color: #d6e0ef; }
+.anexo { margin: 4px 0; max-width: 100%; }
+.anexo audio { display: block; width: 300px; max-width: 100%; }
+.anexo video { display: block; max-width: 100%; max-height: 320px; border-radius: 8px; background: #000; }
+.anexo img { display: block; max-width: min(280px, 100%); max-height: 320px; min-height: 40px; border-radius: 8px; object-fit: contain; }
+.anexo[data-midia="figurinha"] img { max-width: 120px; max-height: 120px; }
+.anexo .abrir-anexo { border: 0; padding: 0; background: none; cursor: zoom-in; max-width: 100%; }
+.anexo .documento { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.anexo .quando { text-align: left; }
+.anexo-acoes { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; margin-top: 4px; }
 .responder { display: flex; gap: 8px; border-top: 1px solid var(--borda); padding-top: 10px; }
 .responder textarea { flex: 1; border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; resize: vertical; }
 
@@ -1435,13 +1444,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '3.9',
+  versao: '3.10',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
     { desde: '3.0', titulo: 'Casa nova, mesmo endereço', ir: 'dashboard', destaque: '#lateral',
       texto: 'O CRM ganhou roupa nova: tudo agora fica no menu da esquerda (no celular, no botão ☰ lá em cima). Nada sumiu, só ficou mais arrumado. Pode explorar sem medo, nenhum botão aqui morde.' },
+    { desde: '3.10', titulo: 'Áudio, foto e documento dentro da conversa', ir: 'conversas', destaque: '.conversa-item, #conteudo',
+      texto: 'O que o cliente mandar pelo WhatsApp abre aqui mesmo: áudio com botão de tocar (e de acelerar, para os podcasts de 4 minutos), foto na conversa e documento com um clique. Vídeo só baixa quando você pedir. Só abre quem pode ver o cliente. Começa a valer quando o WhatsApp estiver ligado.' },
     { desde: '3.9', titulo: 'Quem veio do tráfego pago, com nome e sobrenome', ir: 'marketing', destaque: '#mkt-campanhas', gestao: true,
       texto: 'Clicou no anúncio e caiu no WhatsApp? Agora o card nasce com origem "Meta Ads", a campanha preenchida e uma etiqueta. Em Marketing, esses clientes entram na conta junto com os dos formulários. Começa a valer quando o WhatsApp estiver ligado.' },
     { desde: '3.8', titulo: 'A IA ganhou um menu de atendimento', ir: 'automacoes', destaque: '#menu-atendimento', gestao: true,
@@ -1664,7 +1675,7 @@ const GUIA = [
   { cap: 'Dentro do card', card: true, titulo: 'Informações comerciais', destaque: '#secao-comercial',
     texto: 'Responsável, origem, último contato, etapa, valor do negócio, próxima ação com data e observações. Use a "Próxima ação" sempre: é ela que lembra você de voltar a falar com o cliente.' },
   { cap: 'Dentro do card', card: true, titulo: 'Conversa', destaque: '#secao-conversa',
-    texto: 'Aqui aparecem as mensagens do cliente (WhatsApp, e-mail, site). A caixa "Enviar" responde direto pelo WhatsApp oficial, quando ele estiver ligado, e só até 24 horas depois da última mensagem do cliente. Fora disso, use o botão verde "WhatsApp".' },
+    texto: 'Aqui aparecem as mensagens do cliente (WhatsApp, e-mail, site), com os áudios para ouvir e as fotos e documentos para abrir. A caixa "Enviar" responde direto pelo WhatsApp oficial, quando ele estiver ligado, e só até 24 horas depois da última mensagem do cliente. Fora disso, use o botão verde "WhatsApp".' },
   { cap: 'Dentro do card', card: true, titulo: 'Contratos', destaque: '#secao-contratos',
     texto: 'O cliente virou inquilino ou é proprietário? Adicione aqui o número do contrato (e, se quiser, o imóvel, o início e o fim). Uma pessoa pode ter vários contratos. Quem só está guardado para o contrato pode sair do funil com "Tirar do funil".' },
   { cap: 'Dentro do card', card: true, titulo: 'Imóveis do cliente', destaque: '#secao-imoveis-cliente',
@@ -2794,6 +2805,7 @@ async function mostrarUsuarios() {
 const NOME_BACKUP = { banco: 'Banco (todo dia)', arquivos: 'Arquivos (domingo)', teste_restauracao: 'Teste de restauração (segunda)' };
 async function secaoBackups() {
   let s;
+  const espaco = await rpc('espaco_arquivos').catch(() => null);
   try { s = await rpc('situacao_backups'); }
   catch (_) { return el('div', { class: 'meta-bloco', id: 'secao-backups' }, el('h3', { text: 'Backups' }),
     el('p', { class: 'quando', text: 'Ainda sem registro de backups (falta rodar o SQL de backups no Supabase).' })); }
@@ -2807,6 +2819,10 @@ async function secaoBackups() {
       el('div', { class: 'valor', text: atrasado ? 'Atrasado' : 'Em dia' }),
       el('div', { class: 'detalhe', text: quando ? 'Último ok: ' + fmtDataHora(quando) : 'Nunca deu certo' }));
   });
+  if (espaco) resumo.push(el('div', { class: 'kpi' + (espaco.usado >= espaco.limite * 0.8 ? ' alerta' : ''), id: 'espaco-arquivos' },
+    el('div', { class: 'rotulo', text: 'Espaço dos arquivos' }),
+    el('div', { class: 'valor', text: Math.round(espaco.usado / espaco.limite * 100) + '%' }),
+    el('div', { class: 'detalhe', text: fmtTamanho(espaco.usado) + ' de ' + (espaco.limite / 1e9).toLocaleString('pt-BR') + ' GB · conversas: ' + fmtTamanho(espaco.conversas) })));
   const linhas = (s.ultimos || []).slice(0, 10).map((r) => el('tr', {},
     el('td', { text: fmtDataHora(r.registrado_em) }),
     el('td', { text: NOME_BACKUP[r.tipo] || r.tipo }),
@@ -3461,26 +3477,109 @@ async function mostrarConversas(selecionado) {
   if (selecionado) { const it = lista.find((x) => x.contato_id === selecionado); if (it) abrir(it); }
 }
 
+// Áudio, foto, vídeo ou documento que veio pelo WhatsApp (o servidor baixa da Meta e guarda na pasta privada).
+const COLUNAS_MIDIA = 'mensagem_id,tipo,nome,mime,bytes,caminho,situacao,criado_em';
+const ABRE_NO_NAVEGADOR = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'text/plain'];
+const fmtTamanho = (b) => b >= 1e6 ? (b / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round((b || 0) / 1e3)) + ' KB';
+
+function bolhaMensagem(m, midia, url, recarregar) {
+  // Com o arquivo na tela, o "[Foto]" do texto sobra: fica só a legenda.
+  const texto = midia ? (m.texto || '').replace(/^\[(Foto|Vídeo|Áudio|Áudio de voz|Figurinha|Documento(: .*?)?)\](?=\s|$)\s*/, '') : m.texto || '(anexo)';
+  return el('div', { class: 'bolha ' + m.autor },
+    el('div', { class: 'quem', text: (m.autor === 'equipe' ? nomeEquipe(m.equipe_id) || 'Equipe' : AUTOR[m.autor]) + ' · ' + (CANAIS[m.canal] || m.canal) }),
+    midia ? anexoMensagem(midia, url, recarregar) : null,
+    texto ? el('div', { class: 'texto', text: texto }) : null,
+    el('div', { class: 'quando', text: fmtDataHora(m.enviada_em) + (m.status ? ' · ' + (STATUS_MSG[m.status] || m.status) : ''),
+      title: m.status === 'falhou' && m.erro ? m.erro : '' }));
+}
+
+function anexoMensagem(a, url, recarregar) {
+  const NOME = { audio: 'Áudio', foto: 'Foto', video: 'Vídeo', documento: 'Documento', figurinha: 'Figurinha' }[a.tipo];
+  const caixa = (...filhos) => el('div', { class: 'anexo', 'data-midia': a.tipo }, ...filhos);
+  const pedir = (rotulo) => el('button', { class: 'btn pequeno claro', type: 'button', text: rotulo, onclick: async (ev) => {
+    ev.target.disabled = true; ev.target.textContent = 'Baixando…';
+    try {
+      const r = await chamarEnvio({ acao: 'baixar_arquivo', mensagem_id: a.mensagem_id });
+      if (r.situacao === 'falhou') aviso('Não deu para baixar agora. Tente de novo daqui a pouco.', true);
+    } catch (e) { aviso(mensagemErro(e), true); }
+    ev.target.disabled = false; ev.target.textContent = rotulo;
+    recarregar();
+  } });
+  if (a.situacao !== 'pronto') {
+    const ate = new Date(new Date(a.criado_em).getTime() + 7 * 864e5);
+    if (a.situacao === 'expirado' || Date.now() > ate) return caixa(el('div', { class: 'quando', text: NOME + ': arquivo não guardado. O WhatsApp só mantém por 7 dias. Peça para o cliente mandar de novo.' }));
+    if (a.situacao === 'grande') return caixa(el('div', { class: 'quando', text: '📎 ' + a.nome + ': passa de 25 MB e não foi guardado. Peça para o cliente mandar um arquivo menor.' }));
+    if (a.situacao === 'sem_espaco') return caixa(el('div', { class: 'quando', text: NOME + ': arquivo não guardado. O espaço dos arquivos do CRM acabou. Avise a Gestão.' }), pedir('Tentar de novo'));
+    if (a.situacao === 'falhou') return caixa(el('div', { class: 'quando', text: NOME + ': ainda não deu para baixar.' }), pedir('Tentar de novo'));
+    if (a.situacao === 'pendente' && a.tipo === 'video') return caixa(pedir('▶ Baixar vídeo'), el('div', { class: 'quando', text: 'Disponível até ' + fmtData(ate) }));
+    // Baixando há muito tempo (servidor caiu no meio): deixa pedir de novo.
+    const parado = Date.now() - new Date(a.criado_em).getTime() > 5 * 60000;
+    return caixa(el('div', { class: 'quando', text: NOME + ' chegando…' }), parado ? pedir('Tentar de novo') : null);
+  }
+  const baixar = () => baixarArquivo(a.caminho, a.nome);
+  const falhou = () => el('div', { class: 'quando', text: 'Não foi possível mostrar aqui.' });
+  if (a.tipo === 'audio' || a.tipo === 'video') {
+    const botaoBaixar = el('button', { class: 'link', type: 'button', text: 'Baixar ' + NOME.toLowerCase(), onclick: baixar });
+    const toca = document.createElement(a.tipo).canPlayType(a.mime === 'audio/ogg' ? 'audio/ogg; codecs=opus' : a.mime || '');
+    if (!url || !toca) return caixa(el('div', { class: 'quando', text: url ? 'Este navegador não toca este ' + NOME.toLowerCase() + '. Baixe para abrir, ou use o Chrome.' : 'Não foi possível mostrar aqui.' }), botaoBaixar);
+    const player = el(a.tipo, { controls: true, preload: 'metadata', src: url, 'aria-label': a.nome });
+    // O link vale 1 hora: se venceu com a conversa aberta, pede outro e segue de onde parou.
+    let renovado = 0, registrado = false;
+    player.addEventListener('error', async () => {
+      if (Date.now() - renovado < 60000) { if (player.isConnected) player.replaceWith(falhou()); return; }
+      renovado = Date.now();
+      const onde = player.currentTime;
+      const novo = (await assinarVarios([a.caminho], 'arquivos').catch(() => ({})))[a.caminho];
+      if (!novo) { player.replaceWith(falhou()); return; }
+      player.src = novo; player.currentTime = onde;
+    });
+    player.addEventListener('play', () => {
+      if (registrado) return;
+      registrado = true;
+      rpc('registrar_acesso_documento', { p_caminho: a.caminho }).catch(() => {});      // LGPD: fica registrado quem abriu
+    });
+    const ritmo = a.tipo === 'audio' ? el('button', { class: 'link ritmo', type: 'button', text: 'Velocidade 1x', onclick: (ev) => {
+      player.playbackRate = { 1: 1.5, 1.5: 2, 2: 1 }[player.playbackRate] || 1;
+      ev.target.textContent = 'Velocidade ' + String(player.playbackRate).replace('.', ',') + 'x';
+    } }) : null;
+    return caixa(player, el('div', { class: 'anexo-acoes' }, ritmo, botaoBaixar));
+  }
+  if ((a.tipo === 'foto' || a.tipo === 'figurinha') && url && a.mime.startsWith('image/')) {
+    const img = el('img', { src: url, alt: NOME + ' que o cliente enviou', loading: 'lazy' });
+    img.addEventListener('error', () => img.replaceWith(falhou()));
+    return caixa(el('button', { class: 'abrir-anexo', type: 'button', title: 'Abrir em tamanho grande', onclick: () => abrirDocumento(a.caminho) }, img));
+  }
+  return caixa(el('button', { class: 'btn pequeno claro documento', type: 'button',
+    onclick: () => ABRE_NO_NAVEGADOR.includes(a.mime) ? abrirDocumento(a.caminho) : baixar() }, '📎 ' + a.nome),
+  el('div', { class: 'quando', text: fmtTamanho(a.bytes) + (ABRE_NO_NAVEGADOR.includes(a.mime) ? '' : ' · baixa no aparelho') }));
+}
+
 // Mensagens de um contato + caixa de resposta. Usada na tela Conversas e no card.
 function painelConversa(c) {
   const caixa = el('div', { class: 'mensagens' }, carregandoTela());
-  let assinatura = '';
+  const bolhas = new Map();      // mensagem -> { assinatura, no }: só troca o que mudou, para não cortar um áudio tocando
   const carregar = async (silencioso = false) => {
     try {
-      const msgs = await api('GET', 'mensagens?select=*&contato_id=eq.' + q(c.id) + '&order=enviada_em.asc&limit=500');
-      // Só redesenha quando algo mudou (mensagem nova ou status), para não pular a rolagem.
-      const nova = msgs.map((m) => m.id + ':' + (m.status || '')).join(',');
-      if (silencioso && nova === assinatura) return;
-      const chegouNova = msgs.length && (!assinatura || !assinatura.includes(msgs[msgs.length - 1].id));
-      assinatura = nova;
-      caixa.replaceChildren(...(msgs.length ? msgs.map((m) => el('div', { class: 'bolha ' + m.autor },
-        el('div', { class: 'quem', text: (m.autor === 'equipe' ? nomeEquipe(m.equipe_id) || 'Equipe' : AUTOR[m.autor]) + ' · ' + (CANAIS[m.canal] || m.canal) }),
-        el('div', { class: 'texto', text: m.texto || '(anexo)' }),
-        el('div', { class: 'quando', text: fmtDataHora(m.enviada_em) + (m.status ? ' · ' + (STATUS_MSG[m.status] || m.status) : ''),
-          title: m.status === 'falhou' && m.erro ? m.erro : '' })))
-        : [el('div', { class: 'vazio', text: 'Nenhuma mensagem ainda.' })]));
+      const [msgs, midias] = await Promise.all([
+        api('GET', 'mensagens?select=*&contato_id=eq.' + q(c.id) + '&order=enviada_em.asc&limit=500'),
+        api('GET', 'mensagem_midias?select=' + COLUNAS_MIDIA + '&contato_id=eq.' + q(c.id)).catch(() => []),
+      ]);
+      const midia = Object.fromEntries(midias.map((a) => [a.mensagem_id, a]));
+      const novos = msgs.filter((m) => midia[m.id] && midia[m.id].situacao === 'pronto' && !(bolhas.get(m.id) || {}).pronto).map((m) => midia[m.id].caminho);
+      const urls = await assinarVarios(novos, 'arquivos').catch(() => ({}));
+      const chegouNova = msgs.length && !bolhas.has(msgs[msgs.length - 1].id);
+      if (!bolhas.size) caixa.replaceChildren(...(msgs.length ? [] : [el('div', { class: 'vazio', text: 'Nenhuma mensagem ainda.' })]));
+      for (const m of msgs) {
+        const a = midia[m.id];
+        const nova = (m.status || '') + '|' + (a ? a.situacao : '');
+        const antes = bolhas.get(m.id);
+        if (antes && antes.assinatura === nova) continue;
+        const no = bolhaMensagem(m, a, a && urls[a.caminho], () => carregar(true));
+        if (antes) antes.no.replaceWith(no); else caixa.append(no);
+        bolhas.set(m.id, { assinatura: nova, no, pronto: !!a && a.situacao === 'pronto' });
+      }
       if (!silencioso || chegouNova) caixa.scrollTop = caixa.scrollHeight;
-    } catch (e) { if (!silencioso) caixa.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); }
+    } catch (e) { if (!silencioso) { bolhas.clear(); caixa.replaceChildren(el('div', { class: 'aviso erro', text: mensagemErro(e) })); } }
   };
   carregar();
   // Conversa aberta: confere mensagens novas a cada 15 segundos (para quando a conversa sai da tela).
@@ -3507,12 +3606,13 @@ function painelConversa(c) {
 
 const STATUS_MSG = { enviando: 'enviando…', enviada: '✓ enviada', entregue: '✓✓ entregue', lida: '✓✓ lida', falhou: '⚠ não enviada' };
 // O envio passa pela função do servidor (que guarda a chave do WhatsApp/Meta).
-async function enviarMensagem(contatoId, texto) {
+const enviarMensagem = (contatoId, texto) => chamarEnvio({ contato_id: contatoId, texto });
+async function chamarEnvio(corpo) {
   if (sessao && Date.now() > sessao.expires_at - 60000) await renovar().catch(() => {});
   const resp = await fetch(CONFIG.SUPABASE_URL + '/functions/v1/enviar-mensagem', {
     method: 'POST',
     headers: { apikey: CONFIG.SUPABASE_CHAVE_PUBLICA, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ contato_id: contatoId, texto }),
+    body: JSON.stringify(corpo),
   });
   if (resp.status === 404) throw new Error('O envio ainda não está ligado: falta conectar o WhatsApp e os outros canais.');
   const dados = await resp.json().catch(() => ({}));
@@ -4144,6 +4244,16 @@ async function abrirDocumento(caminho, balde = 'arquivos') {
   } catch (e) { if (janela) janela.close(); aviso(mensagemErro(e), true); }
 }
 
+// Baixa com o nome original (Word, Excel, áudio...). Não abre nada dentro do CRM.
+async function baixarArquivo(caminho, nome) {
+  try {
+    await rpc('registrar_acesso_documento', { p_caminho: caminho });
+    const url = (await assinarVarios([caminho], 'arquivos'))[caminho];
+    if (!url) throw new Error('Arquivo não encontrado.');
+    window.location.assign(url + '&download=' + q(nome));
+  } catch (e) { aviso(mensagemErro(e), true); }
+}
+
 async function secaoFicha(c) {
   let pode = false, fichas = [];
   try {
@@ -4441,10 +4551,10 @@ const NOMES_CAMPOS_IMOVEL = {
 const caminhoUrl = (c) => c.split('/').map(q).join('/');
 const urlAssinada = (r) => CONFIG.SUPABASE_URL + '/storage/v1' + (r.signedURL || r.signedUrl);
 
-// Links temporários (1 hora) para várias fotos de uma vez.
-async function assinarVarios(caminhos) {
+// Links temporários (1 hora) para vários arquivos de uma vez.
+async function assinarVarios(caminhos, balde = 'imoveis') {
   if (!caminhos.length) return {};
-  const r = await storage('POST', 'object/sign/imoveis', JSON.stringify({ expiresIn: 3600, paths: caminhos }));
+  const r = await storage('POST', 'object/sign/' + balde, JSON.stringify({ expiresIn: 3600, paths: caminhos }));
   return Object.fromEntries((r || []).filter((x) => !x.error && (x.signedURL || x.signedUrl)).map((x) => [x.path, urlAssinada(x)]));
 }
 
