@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6dFDp4nnv3eWvEY9qFpnIYvYC7wekL8NGoXzHfBQFU8='; style-src 'sha256-uBo0pk54ujZkssxNRCwxBmFnaEPpcnrp6L5645W/eMs='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y4vlQHZpAEtjE0SYdK2EI3sLPNnaRTucUxqvvJ8U/0w='; style-src 'sha256-uBo0pk54ujZkssxNRCwxBmFnaEPpcnrp6L5645W/eMs='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -1435,13 +1435,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '3.8',
+  versao: '3.9',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
     { desde: '3.0', titulo: 'Casa nova, mesmo endereço', ir: 'dashboard', destaque: '#lateral',
       texto: 'O CRM ganhou roupa nova: tudo agora fica no menu da esquerda (no celular, no botão ☰ lá em cima). Nada sumiu, só ficou mais arrumado. Pode explorar sem medo, nenhum botão aqui morde.' },
+    { desde: '3.9', titulo: 'Quem veio do tráfego pago, com nome e sobrenome', ir: 'marketing', destaque: '#mkt-campanhas', gestao: true,
+      texto: 'Clicou no anúncio e caiu no WhatsApp? Agora o card nasce com origem "Meta Ads", a campanha preenchida e uma etiqueta. Em Marketing, esses clientes entram na conta junto com os dos formulários. Começa a valer quando o WhatsApp estiver ligado.' },
     { desde: '3.8', titulo: 'A IA ganhou um menu de atendimento', ir: 'automacoes', destaque: '#menu-atendimento', gestao: true,
       texto: 'Quando o WhatsApp estiver ligado, a IA vai mandar um menu de 1 a 6 e levar cada cliente para o setor certo. Inquilino e proprietário também: ela pergunta se é boleto, conserto, contrato ou saída antes de encaminhar. Mudou quem cuida de quê? Troque o setor aqui.' },
     { desde: '3.7', titulo: 'Chegou o setor Solicitação de serviço', ir: null, destaque: '.card',
@@ -2313,6 +2315,8 @@ function textoHistorico(h) {
     anonimizado: 'dados anonimizados', restringido: 'contato restrito (' + (d.motivo || '') + ')', liberado: 'restrição retirada',
     finalidade: 'finalidade mudou para ' + (d.para || '') }[d.acao] || d.acao);
   if (h.tipo === 'consentimento') return d.bloqueado ? 'WhatsApp: cliente pediu para não receber mensagens comerciais' : d.autorizou ? 'WhatsApp: cliente autorizou receber mensagens' : 'WhatsApp: autorização retirada';
+  if (h.tipo === 'captacao' && d.via === 'whatsapp') return `Chegou ao WhatsApp por um anúncio (${PLATAFORMAS_META[d.plataforma] || 'Meta'}): ${d.anuncio || '?'}`
+    + (d.campanha ? ` · Campanha: ${d.campanha}` : '') + (d.cliente_novo === false ? ' · cliente já existia' : '');
   if (h.tipo === 'captacao') return `${base} (${PLATAFORMAS_META[d.plataforma] || 'Meta'}${d.organico ? ', orgânico' : ''}): ${d.formulario || '?'}`
     + (d.campanha ? ` · Campanha: ${d.campanha}` : '') + (d.anuncio ? ` · Anúncio: ${d.anuncio}` : '')
     + (d.captado_em ? ` · Enviado em ${fmtDataHora(d.captado_em)}` : '') + (d.via === 'recuperacao' ? ' · recuperado pela conferência' : '')
@@ -3283,13 +3287,17 @@ async function mostrarMarketing() {
   const main = $('conteudo');
   main.replaceChildren(carregandoTela());
   const desde = new Date(Date.now() - 30 * 864e5).toISOString();
-  let leads, anuncios;
+  let leads, formularios, cliques;
   try {
-    [leads, anuncios] = await Promise.all([
+    [leads, formularios, cliques] = await Promise.all([
       apiTodos('contatos?select=id,origem,campanha,etapa,data_apresentacao_imovel,data_proposta,data_visita_agendada,data_ficha_cadastral,data_fechamento,situacao&carteira=is.false&criado_em=gte.' + q(desde)),
       apiTodos('leads_anuncios?select=campanha_nome,plataforma,recebido_em&recebido_em=gte.' + q(desde) + '', { chave: 'leadgen_id' }).catch(() => []),
+      apiTodos('cliques_anuncios?select=contato_id,campanha_nome,anuncio_nome,plataforma&recebido_em=gte.' + q(desde)).catch(() => []),
     ]);
   } catch (e) { main.replaceChildren(erroTela(e)); return; }
+  // A mesma pessoa clicando de novo no mesmo anúncio conta uma vez.
+  const doWhats = [...new Map(cliques.map((x) => [x.contato_id + '|' + x.anuncio_nome, Object.assign(x, { campanha_nome: x.campanha_nome || x.anuncio_nome })])).values()];
+  const anuncios = formularios.concat(doWhats);
   // Qualificado = chegou à Apresentação do imóvel ou a qualquer etapa depois dela (mesmo pulando etapas).
   const ETAPAS_QUALIFICADAS = ['apresentacao_imovel', 'proposta', 'visita_agendada', 'ficha_cadastral', 'fechamento'];
   leads.forEach((c) => { c.qualificado = ETAPAS_QUALIFICADAS.includes(c.etapa) || ETAPAS_QUALIFICADAS.some((e) => c[DATA_ETAPA[e]]); });
@@ -3305,11 +3313,11 @@ async function mostrarMarketing() {
     cabecalho('Marketing', 'De onde vêm os clientes nos últimos 30 dias e quais campanhas trazem gente de verdade. "Qualificado" = chegou à apresentação do imóvel.'),
     el('div', { class: 'kpis' },
       kpiCard('Leads em 30 dias', fmtNum(leads.length)),
-      kpiCard('Vindos de anúncios', fmtNum(anuncios.length), 'formulários do Facebook e Instagram'),
+      kpiCard('Vindos de anúncios', fmtNum(anuncios.length), fmtNum(formularios.length) + ' por formulário, ' + fmtNum(doWhats.length) + ' pelo WhatsApp'),
       kpiCard('Qualificados', fmtNum(leads.filter((c) => c.qualificado).length), 'chegaram à apresentação')),
     el('div', { class: 'grade-2 mt' },
       bloco('Leads por canal', graficoBarras(origens, fmtNum, 'Leads por canal'), null, 'mkt-canais'),
-      bloco('Campanhas de anúncio', campanhas.length ? graficoBarras(campanhas, fmtNum, 'Leads por campanha') : el('div', { class: 'vazio', text: 'Nenhum lead de anúncio nos últimos 30 dias.' }))),
+      bloco('Campanhas de anúncio', campanhas.length ? graficoBarras(campanhas, fmtNum, 'Leads por campanha') : el('div', { class: 'vazio', text: 'Nenhum lead de anúncio nos últimos 30 dias.' }), null, 'mkt-campanhas')),
     plataformas.length ? bloco('Anúncios por plataforma', graficoBarras(plataformas, fmtNum, 'Leads de anúncio por plataforma')) : null,
     el('h3', { class: 'titulo-grupo', text: 'Ferramentas' }),
     el('div', { class: 'atalhos' },
@@ -5326,19 +5334,20 @@ async function abrirWhatsApp(contatoId, depois) {
 async function mostrarAnuncios() {
   const main = $('conteudo');
   main.replaceChildren(carregandoTela());
-  let leads, forms, pend, sit;
+  let leads, forms, pend, sit, cliques;
   const nomesPorContato = {};
   try {
-    [leads, forms, pend, sit] = await Promise.all([
+    [leads, forms, pend, sit, cliques] = await Promise.all([
       api('GET', 'leads_anuncios?select=leadgen_id,contato_id,plataforma,organico,formulario_nome,campanha_nome,campanha_id,anuncio_nome,captado_em,recebido_em,via,cliente_novo&order=recebido_em.desc&limit=200'),
       api('GET', 'meta_formularios?select=*&order=nome.asc'),
       api('GET', 'leads_anuncios_pendentes?select=*&order=criado_em.desc&limit=100'),
       api('GET', 'meta_integracao?select=*'),
+      api('GET', 'cliques_anuncios?select=contato_id,anuncio_id,anuncio_nome,campanha_nome,plataforma,cliente_novo,recebido_em&order=recebido_em.desc&limit=200'),
     ]);
-    const ids = [...new Set(leads.map((l) => l.contato_id))];
+    const ids = [...new Set(leads.concat(cliques).map((l) => l.contato_id))];
     const nomes = ids.length ? await api('GET', 'contatos?select=id,nome&id=in.(' + ids.map(q).join(',') + ')') : [];
     const porId = Object.fromEntries(nomes.map((c) => [c.id, c.nome]));
-    leads.forEach((l) => { l.nome = porId[l.contato_id]; });
+    leads.concat(cliques).forEach((l) => { l.nome = porId[l.contato_id]; });
     Object.assign(nomesPorContato, porId);
   } catch (e) { main.replaceChildren(erroTela(e)); return; }
   const m = sit[0] || {};
@@ -5372,11 +5381,21 @@ async function mostrarAnuncios() {
       el('div', { class: 'kpi' }, el('div', { class: 'rotulo', text: 'Instagram (últimos 200)' }), el('div', { class: 'valor', text: String(leads.filter((l) => l.plataforma === 'instagram').length) })),
       el('div', { class: 'kpi' }, el('div', { class: 'rotulo', text: 'Facebook (últimos 200)' }), el('div', { class: 'valor', text: String(leads.filter((l) => l.plataforma === 'facebook').length) })),
       el('div', { class: 'kpi' }, el('div', { class: 'rotulo', text: 'Na fila para tentar de novo' }), el('div', { class: 'valor', text: String(pend.length) }))),
-    el('div', { class: 'secao sem-margem' }, el('h4', { text: 'Últimos leads recebidos' }),
+    el('div', { class: 'secao sem-margem' }, el('h4', { text: 'Últimos leads de formulário' }),
       leads.length ? el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-anuncios' },
         el('thead', {}, el('tr', {}, ['Enviado em', 'Cliente', 'Plataforma', 'Campanha', 'Formulário', 'Chegada'].map((t) => el('th', { text: t })))),
         el('tbody', {}, leads.map(linhaLead))))
         : el('div', { class: 'vazio', text: 'Nenhum lead de anúncio ainda.' })),
+    el('div', { class: 'secao sem-margem' }, el('h4', { text: 'Chegaram ao WhatsApp por um anúncio' }),
+      cliques.length ? el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-cliques' },
+        el('thead', {}, el('tr', {}, ['Chegou em', 'Cliente', 'Plataforma', 'Campanha', 'Anúncio'].map((t) => el('th', { text: t })))),
+        el('tbody', {}, cliques.map((l) => el('tr', {},
+          el('td', { text: fmtDataHora(l.recebido_em) }),
+          el('td', {}, el('a', { href: '#', text: l.nome || 'Cliente', onclick: (e) => { e.preventDefault(); abrirCard(l.contato_id); } }),
+            l.cliente_novo ? null : el('span', { class: 'etiqueta', text: 'Já era cliente' })),
+          el('td', { text: PLATAFORMAS_META[l.plataforma] || 'Meta' }), el('td', { text: l.campanha_nome || '—' }),
+          el('td', { text: l.anuncio_nome, title: l.anuncio_id ? 'ID do anúncio: ' + l.anuncio_id : undefined }))))))
+        : el('div', { class: 'vazio', text: 'Ninguém ainda. Começa a aparecer quando o WhatsApp estiver ligado no CRM.' })),
     el('div', { class: 'secao sem-margem' }, el('h4', { text: 'Formulários conferidos' }),
       forms.length ? el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela' },
         el('thead', {}, el('tr', {}, ['Formulário', 'Situação na Meta', 'Último lead', 'Conferido até', 'Erro'].map((t) => el('th', { text: t })))),
