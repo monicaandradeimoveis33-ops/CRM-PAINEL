@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6ktUZtnGsKUqNn3xwoY0ukuJPmikkJQNmGLIcOdYwiE='; style-src 'sha256-wHK6iNt0Fvr/9aPUA9TlP7y+7lhtRufE/6ijcYVTjtw='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6dFDp4nnv3eWvEY9qFpnIYvYC7wekL8NGoXzHfBQFU8='; style-src 'sha256-uBo0pk54ujZkssxNRCwxBmFnaEPpcnrp6L5645W/eMs='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -538,7 +538,7 @@ details.ficha-bloco[open] summary { margin-bottom: 8px; }
 .lista-avisos li.lido { opacity: .7; }
 .campo-curto { width: 80px !important; display: inline-block; }
 #regras-distribuicao { margin-top: 18px; }
-#regras-distribuicao select, #regras-distribuicao input { border: 1px solid var(--borda); border-radius: 8px; padding: 7px 9px; background: var(--branco); font: inherit; font-size: 14px; }
+#regras-distribuicao select, #menu-atendimento select, #regras-distribuicao input { border: 1px solid var(--borda); border-radius: 8px; padding: 7px 9px; background: var(--branco); font: inherit; font-size: 14px; }
 @media (max-width: 700px) { .lista-avisos { position: fixed; left: 8px; right: 8px; top: 64px; width: auto; } }
 
 /* WhatsApp */
@@ -657,6 +657,9 @@ body.com-modal .tour.guia:not(.com-card) { display: none; }
 .novo-contrato { margin-top: 10px; }
 .novo-contrato > summary { cursor: pointer; font-weight: 600; color: var(--marinho-2); padding: 6px 0; }
 .form-contrato { margin-top: 8px; }
+.menu-previa { white-space: pre-line; }
+#menu-atendimento .tabela-rolagem { margin-top: 14px; }
+#menu-atendimento { margin-bottom: 18px; }
 </style>
 </head>
 <body>
@@ -1432,13 +1435,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '3.7',
+  versao: '3.8',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
     { desde: '3.0', titulo: 'Casa nova, mesmo endereço', ir: 'dashboard', destaque: '#lateral',
       texto: 'O CRM ganhou roupa nova: tudo agora fica no menu da esquerda (no celular, no botão ☰ lá em cima). Nada sumiu, só ficou mais arrumado. Pode explorar sem medo, nenhum botão aqui morde.' },
+    { desde: '3.8', titulo: 'A IA ganhou um menu de atendimento', ir: 'automacoes', destaque: '#menu-atendimento', gestao: true,
+      texto: 'Quando o WhatsApp estiver ligado, a IA vai mandar um menu de 1 a 6 e levar cada cliente para o setor certo. Inquilino e proprietário também: ela pergunta se é boleto, conserto, contrato ou saída antes de encaminhar. Mudou quem cuida de quê? Troque o setor aqui.' },
     { desde: '3.7', titulo: 'Chegou o setor Solicitação de serviço', ir: null, destaque: '.card',
       texto: 'O cliente pediu um serviço? Abra o card dele e use "Transferir": quem cuida das solicitações recebe o cliente com toda a conversa e o histórico. Lead novo não cai lá sozinho.' },
     { desde: '3.6', titulo: 'Você escolhe quem recebe leads', ir: 'usuarios', destaque: '#tabela-equipe', gestao: true,
@@ -2604,7 +2609,7 @@ function opcaoRecebeLeads(id, setor, inicial) {
     caixa.checked = pode && marcado;
     ajuda.textContent = pode
       ? 'Desmarcado, não entra na fila dos leads novos. Continua com os clientes que já tem e ainda pode receber outros por transferência.'
-      : 'O setor ' + NOME_SETOR[setor.value] + ' não recebe leads novos: os clientes chegam por transferência.';
+      : 'O setor ' + NOME_SETOR[setor.value] + ' não recebe leads novos: os clientes chegam pelo menu do WhatsApp ou por transferência.';
   };
   caixa.addEventListener('change', () => { marcado = caixa.checked; });
   setor.addEventListener('change', atualizar);
@@ -2652,7 +2657,7 @@ function abrirCadastroFuncionario() {
   el('div', { class: 'grade' }, campo('Nome', nome, 'inteiro'), campo('E-mail (será o login)', email, 'inteiro'),
     campo('Nível de acesso', nivel), campo('Setor', setor)),
   leads.no,
-  el('p', { class: 'quando', text: 'Gestão vê e faz tudo. Atendimento vê só os próprios clientes, em qualquer setor. O setor decide de onde vêm os leads: o setor Atendimento recebe aluguel e o setor Vendas recebe compra. Financeiro e Solicitação de serviço não recebem leads: os clientes chegam por transferência.' }),
+  el('p', { class: 'quando', text: 'Gestão vê e faz tudo. Atendimento vê só os próprios clientes, em qualquer setor. O setor decide de onde vêm os leads: o setor Atendimento recebe aluguel e o setor Vendas recebe compra. Financeiro e Solicitação de serviço não recebem leads: os clientes chegam pelo menu do WhatsApp ou por transferência.' }),
   el('div', { class: 'form-linha' }, botao));
   abrirModal('Cadastrar funcionário', [form]);
   nome.focus();
@@ -3361,11 +3366,11 @@ async function mostrarAutomacoes(sub) {
       el('button', { class: 'subaba' + (v === sub ? ' ativa' : ''), type: 'button', 'data-sub': v, text: t, onclick: () => { estado.aba = v === 'monitoramento' ? 'monitoramento' : 'automacoes'; mostrarAutomacoes(v); } }))),
     area);
   if (sub === 'monitoramento') return mostrarMonitoramento();
-  if (sub === 'distribuicao') { area.replaceChildren(await secaoRegrasDistribuicao()); return; }
+  if (sub === 'distribuicao') { area.replaceChildren(...await Promise.all([secaoMenuAtendimento(), secaoRegrasDistribuicao()])); return; }
   const rotinas = [
     ['Distribuição de leads', 'A cada minuto', 'Entrega cada lead novo ao setor certo, por rodízio, só para quem está disponível.'],
     ['Leitura do Gmail e da OLX', 'A cada 2 minutos', 'Traz os e-mails de clientes para o CRM (quando o Gmail estiver ligado).'],
-    ['Primeiro atendimento com IA', 'Na hora', 'Responde o cliente, descobre se é compra ou aluguel e trata por Senhor/Senhora.'],
+    ['Primeiro atendimento com IA', 'Na hora', 'No WhatsApp, manda o menu de atendimento e encaminha para o setor da opção. Nos outros canais, descobre se é compra ou aluguel. Trata por Senhor/Senhora.'],
     ['Leads de anúncio da Meta', 'Na hora + conferência a cada 30 min', 'Busca leads de formulário que o aviso da Meta não trouxe.'],
     ['API de Conversões', 'A cada 10 minutos', 'Conta à Meta quais leads viraram clientes (quando ligada).'],
     ['Monitoramento de erros', 'A cada 5 minutos', 'Confere as integrações, tenta de novo o que falhou e avisa a Gestão.'],
@@ -5071,6 +5076,45 @@ function alternarAvisos() {
 }
 
 /* Regras de distribuição (Gestão, na tela Equipe) */
+/* Menu de atendimento do WhatsApp: a mensagem que o cliente recebe e o setor de cada opção. */
+async function secaoMenuAtendimento() {
+  let cfg, opcoesMenu;
+  try {
+    [[cfg], opcoesMenu] = await Promise.all([api('GET', 'menu_config?select=ativo,saudacao,dias_reabrir'), api('GET', 'menu_opcoes?select=*&order=menu.asc,numero.asc')]);
+  } catch (e) { return el('div', { class: 'aviso erro', text: mensagemErro(e) }); }
+  const setoresMenu = Object.entries(NOME_SETOR).filter(([id]) => id !== 'gestao');
+  const linha = (o) => {
+    let destino;
+    if (o.proximo) destino = el('span', { class: 'quando', text: 'A IA pergunta o assunto (tabela abaixo)' });
+    else {
+      destino = el('select', { 'aria-label': 'Setor para ' + o.texto, 'data-opcao': o.menu + '-' + o.numero, onchange: async () => {
+        try { await api('PATCH', 'menu_opcoes?menu=eq.' + q(o.menu) + '&numero=eq.' + o.numero, { setor_id: destino.value }); o.setor_id = destino.value; aviso('Setor salvo'); }
+        catch (e) { destino.value = o.setor_id; aviso(mensagemErro(e), true); }
+      } }, opcoes(setoresMenu, o.setor_id));
+    }
+    return el('tr', {}, el('td', {}, el('strong', { text: o.numero + ' - ' + o.texto })), el('td', {}, destino));
+  };
+  const tabelaMenu = (menu, titulo) => el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-menu-' + menu },
+    el('thead', {}, el('tr', {}, [titulo, 'Vai para o setor'].map((t) => el('th', { text: t })))),
+    el('tbody', {}, opcoesMenu.filter((o) => o.menu === menu).map(linha))));
+  const ligado = el('input', { type: 'checkbox', id: 'menu-ativo' });
+  ligado.checked = cfg.ativo;
+  ligado.addEventListener('change', async () => {
+    ligado.disabled = true;
+    try { await api('PATCH', 'menu_config?id=eq.1', { ativo: ligado.checked }); aviso(ligado.checked ? 'Menu ligado' : 'Menu desligado: a IA volta a perguntar só se é compra ou aluguel'); }
+    catch (e) { ligado.checked = !ligado.checked; aviso(mensagemErro(e), true); }
+    ligado.disabled = false;
+  });
+  return el('div', { class: 'meta-bloco', id: 'menu-atendimento' },
+    el('h3', { text: 'Menu de atendimento do WhatsApp' }),
+    el('p', { class: 'quando', text: 'A primeira mensagem do cliente recebe este menu. Recebem também os inquilinos e proprietários que voltam a chamar depois de ' + cfg.dias_reabrir + ' dias sem conversa. Quem está em negociação com alguém da equipe não recebe, e quem já chega com foto ou link de um imóvel vai direto para o setor.' }),
+    el('label', { class: 'marcar' }, ligado, ' Menu ligado (só funciona quando o WhatsApp estiver ligado no CRM)'),
+    el('details', {}, el('summary', { text: 'Ver a mensagem que o cliente recebe' }),
+      el('p', { class: 'menu-previa', text: cfg.saudacao.replace('{nome}', 'Ronaldo Góes') + '\n\n' + opcoesMenu.filter((o) => o.menu === 'inicio').map((o) => o.numero + ' - ' + o.texto).join('\n') })),
+    tabelaMenu('inicio', 'O cliente escolhe'), tabelaMenu('inquilino', 'Assunto do inquilino'), tabelaMenu('proprietario', 'Assunto do proprietário'),
+    el('p', { class: 'quando', text: 'Dentro do setor, o cliente vai para quem está ativo e disponível, por rodízio. No Financeiro e em Solicitação de serviço, "Recebe leads" não conta para o menu. Se não houver ninguém, a Gestão recebe um aviso no 🔔 e o CRM tenta de novo a cada minuto.' }));
+}
+
 async function secaoRegrasDistribuicao() {
   let regras, setores;
   try {
