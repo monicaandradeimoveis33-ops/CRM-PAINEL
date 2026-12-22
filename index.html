@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NgrAsO2QCCTUt7S2DphcTuouq8k2KjcihETzobcqZf0='; style-src 'sha256-XGTyNKqVVtoCfD16fDMnWXznAtaiHktSJB+w16MM9o8='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PkQ/I5Ic2p3rg3aAicYvoKlTC6eHeDY9QGe7lqT01DU='; style-src 'sha256-wHK6iNt0Fvr/9aPUA9TlP7y+7lhtRufE/6ijcYVTjtw='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -478,6 +478,7 @@ details.ficha-bloco[open] summary { margin-bottom: 8px; }
 .metas-minhas { margin-top: 12px; }
 .metas-minhas h3 { margin: 18px 0 10px; color: var(--marinho); }
 .marcar { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 14px; }
+.tabela .marcar { margin: 0; }
 .aviso-desativar { color: var(--vermelho); }
 .senha-provisoria { display: grid; gap: 10px; background: var(--marinho-claro); border-radius: var(--raio); padding: 14px; margin: 12px 0; }
 .senha-provisoria div { display: flex; flex-direction: column; }
@@ -1431,13 +1432,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '3.5',
+  versao: '3.6',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
     { desde: '3.0', titulo: 'Casa nova, mesmo endereço', ir: 'dashboard', destaque: '#lateral',
       texto: 'O CRM ganhou roupa nova: tudo agora fica no menu da esquerda (no celular, no botão ☰ lá em cima). Nada sumiu, só ficou mais arrumado. Pode explorar sem medo, nenhum botão aqui morde.' },
+    { desde: '3.6', titulo: 'Você escolhe quem recebe leads', ir: 'usuarios', destaque: '#tabela-equipe', gestao: true,
+      texto: 'Ao cadastrar um funcionário, marque ou desmarque "Recebe leads". Mudou de ideia? Em Usuários e acessos, é só clicar na caixinha da coluna "Recebe leads". Quem está desmarcado não entra na fila dos leads novos, mas continua com os clientes que já tem e pode receber outros por transferência.' },
     { desde: '3.5', titulo: 'Só dois níveis de acesso', ir: 'usuarios', destaque: '#tabela-equipe', gestao: true,
       texto: 'O nível de acesso agora é só Atendimento ou Gestão. Quem era Vendedor virou Atendimento e continua fazendo tudo o que já fazia. O setor não mudou: quem é de Vendas segue em Vendas e recebendo os leads de compra.' },
     { desde: '3.4', titulo: 'O Financeiro entrou para o time', ir: null, destaque: '.card',
@@ -2569,7 +2572,7 @@ async function chamarFuncao(nome, corpo) {
   return dados;
 }
 
-function mostrarSenhaProvisoria(titulo, nome, email, senha) {
+function mostrarSenhaProvisoria(titulo, nome, email, senha, alerta) {
   const copiar = el('button', {
     class: 'btn', type: 'button', text: 'Copiar e-mail e senha',
     onclick: async () => {
@@ -2578,6 +2581,7 @@ function mostrarSenhaProvisoria(titulo, nome, email, senha) {
     },
   });
   abrirModal(titulo, [el('div', { class: 'secao' },
+    alerta ? el('div', { class: 'aviso erro', text: alerta }) : null,
     el('p', { text: `Entregue estes dados para ${nome}. A senha provisória aparece só agora: no primeiro acesso, o CRM pede para criar uma senha nova.` }),
     el('div', { class: 'senha-provisoria' },
       el('div', {}, el('span', { class: 'quando', text: 'E-mail' }), el('strong', { text: email })),
@@ -2586,11 +2590,39 @@ function mostrarSenhaProvisoria(titulo, nome, email, senha) {
   el('div', { class: 'rodape-modal' }, copiar, el('button', { class: 'btn claro', text: 'Fechar', onclick: () => { fecharModal(); irPara(estado.aba); } })));
 }
 
+/* Caixinha "Recebe leads" do cadastro e da edição. Nos setores que não entram na
+   distribuição automática (Gestão e Financeiro) ela fica desligada. */
+function opcaoRecebeLeads(id, setor, inicial) {
+  const caixa = el('input', { id, type: 'checkbox' });
+  const ajuda = el('p', { class: 'quando' });
+  let marcado = inicial;
+  const atualizar = () => {
+    const pode = setorRecebeLeads(setor.value);
+    caixa.disabled = !pode;
+    caixa.checked = pode && marcado;
+    ajuda.textContent = pode
+      ? 'Desmarcado, não entra na fila dos leads novos. Continua com os clientes que já tem e ainda pode receber outros por transferência.'
+      : 'O setor ' + NOME_SETOR[setor.value] + ' não recebe leads novos: os clientes chegam por transferência.';
+  };
+  caixa.addEventListener('change', () => { marcado = caixa.checked; });
+  setor.addEventListener('change', atualizar);
+  atualizar();
+  return {
+    caixa, valor: () => caixa.checked, marcar: (v) => { marcado = v; atualizar(); },
+    no: el('div', {}, el('label', { class: 'marcar' }, caixa, ' Recebe leads (entra na distribuição automática do setor)'), ajuda),
+  };
+}
+
 function abrirCadastroFuncionario() {
   const nome = el('input', { id: 'f-nome', required: true, maxlength: 120 });
   const email = el('input', { id: 'f-email', type: 'email', required: true, maxlength: 160 });
   const nivel = el('select', { id: 'f-nivel' }, opcoes(NIVEIS, 'atendente'));
   const setor = el('select', { id: 'f-setor' }, opcoes(Object.entries(NOME_SETOR), 'atendimento'));
+  const leads = opcaoRecebeLeads('f-recebe', setor, true);
+  // Quem é da Gestão começa desmarcado; depois do primeiro clique, vale o que foi escolhido.
+  let escolheu = false;
+  leads.caixa.addEventListener('change', () => { escolheu = true; });
+  nivel.addEventListener('change', () => { if (!escolheu) leads.marcar(nivel.value !== 'gestao'); });
   const botao = el('button', { class: 'btn', type: 'submit', text: 'Cadastrar' });
   const erro = el('div', { class: 'aviso erro oculto' });
   const form = el('form', {
@@ -2600,7 +2632,14 @@ function abrirCadastroFuncionario() {
       botao.disabled = true; botao.textContent = 'Cadastrando…'; erro.classList.add('oculto');
       try {
         const r = await chamarFuncao('equipe', { acao: 'cadastrar', nome: nome.value.trim(), email: email.value.trim(), nivel: nivel.value, setor: setor.value });
-        mostrarSenhaProvisoria('Funcionário cadastrado', nome.value.trim(), r.email, r.senha);
+        // O login nasce recebendo leads; quem não deve receber é desmarcado em seguida.
+        let alerta = null;
+        if (!leads.valor()) {
+          try {
+            await rpc('salvar_membro', { p_membro: r.id, p_nome: nome.value.trim(), p_nivel: nivel.value, p_setor: setor.value, p_ativo: true, p_recebe_leads: false });
+          } catch (_) { alerta = 'O cadastro deu certo, mas não consegui desmarcar "Recebe leads". Desmarque na lista de Usuários e acessos.'; }
+        }
+        mostrarSenhaProvisoria('Funcionário cadastrado', nome.value.trim(), r.email, r.senha, alerta);
       } catch (e) {
         erro.textContent = mensagemErro(e); erro.classList.remove('oculto');
         botao.disabled = false; botao.textContent = 'Cadastrar';
@@ -2610,6 +2649,7 @@ function abrirCadastroFuncionario() {
   erro,
   el('div', { class: 'grade' }, campo('Nome', nome, 'inteiro'), campo('E-mail (será o login)', email, 'inteiro'),
     campo('Nível de acesso', nivel), campo('Setor', setor)),
+  leads.no,
   el('p', { class: 'quando', text: 'Gestão vê e faz tudo. Atendimento vê só os próprios clientes, em qualquer setor. O setor decide de onde vêm os leads: o setor Atendimento recebe aluguel e o setor Vendas recebe compra. O Financeiro não recebe leads: os clientes chegam por transferência.' }),
   el('div', { class: 'form-linha' }, botao));
   abrirModal('Cadastrar funcionário', [form]);
@@ -2621,7 +2661,7 @@ function abrirEdicaoFuncionario(p) {
   const nome = el('input', { id: 'e-nome', value: p.nome, required: true, maxlength: 120 });
   const nivel = el('select', { id: 'e-nivel', disabled: souEu }, opcoes(NIVEIS, nivelAtual(p.nivel)));
   const setor = el('select', { id: 'e-setor' }, opcoes(Object.entries(NOME_SETOR), p.setor_id));
-  const recebe = el('input', { id: 'e-recebe', type: 'checkbox' }); recebe.checked = p.recebe_leads;
+  const leads = opcaoRecebeLeads('e-recebe', setor, recebeLeads(p));
   const ativo = el('input', { id: 'e-ativo', type: 'checkbox', disabled: souEu }); ativo.checked = p.ativo;
   const salvar = el('button', { class: 'btn', type: 'submit', text: 'Salvar' });
   const form = el('form', {
@@ -2631,14 +2671,14 @@ function abrirEdicaoFuncionario(p) {
       if (!ativo.checked && p.ativo && !confirmarDesativar.checked) { aviso('Marque a confirmação para desativar.', true); return; }
       salvar.disabled = true;
       try {
-        await rpc('salvar_membro', { p_membro: p.id, p_nome: nome.value.trim(), p_nivel: nivel.value, p_setor: setor.value, p_ativo: ativo.checked, p_recebe_leads: recebe.checked });
-        aviso('Salvo'); fecharModal(); await recarregarEquipe(); irPara(estado.aba);
+        await rpc('salvar_membro', { p_membro: p.id, p_nome: nome.value.trim(), p_nivel: nivel.value, p_setor: setor.value, p_ativo: ativo.checked, p_recebe_leads: leads.valor() });
+        aviso('Salvo'); fecharModal(); await recarregarEquipe(); if (souEu) await recarregarEu(); irPara(estado.aba);
       } catch (e) { aviso(mensagemErro(e), true); salvar.disabled = false; }
     },
   },
   el('div', { class: 'grade' }, campo('Nome', nome, 'inteiro'), campo('Nível de acesso', nivel), campo('Setor', setor)),
   souEu ? el('p', { class: 'aviso', text: 'Você não pode mudar o seu próprio nível de acesso nem desativar a sua conta. Peça para outra pessoa da Gestão.' }) : null,
-  el('label', { class: 'marcar' }, recebe, ' Recebe leads automaticamente (rodízio do setor)'),
+  leads.no,
   el('label', { class: 'marcar' }, ativo, ' Conta ativa (desmarque para cortar o acesso na hora)'));
   const confirmarDesativar = el('input', { type: 'checkbox', id: 'e-conf' });
   const avisoDesativar = el('label', { class: 'marcar aviso-desativar oculto' }, confirmarDesativar,
@@ -2682,6 +2722,31 @@ function abrirEdicaoFuncionario(p) {
   abrirModal('Editar ' + p.nome, [form, novaSenha, doisFatores]);
 }
 
+/* Liga ou desliga "Recebe leads" direto na lista, sem abrir a edição. */
+function caixaRecebeLeads(p) {
+  if (!p.ativo || !setorRecebeLeads(p.setor_id)) return el('span', { text: 'Não' });
+  const caixa = el('input', { type: 'checkbox', 'aria-label': p.nome + ' recebe leads' });
+  caixa.checked = p.recebe_leads;
+  const texto = el('span', { text: p.recebe_leads ? ' Sim' : ' Não' });
+  caixa.addEventListener('change', async () => {
+    const novo = caixa.checked;
+    caixa.disabled = true;
+    try {
+      await rpc('salvar_membro', { p_membro: p.id, p_nome: p.nome, p_nivel: p.nivel, p_setor: p.setor_id, p_ativo: p.ativo, p_recebe_leads: novo });
+      aviso(novo ? p.nome + ' agora recebe leads' : p.nome + ' não recebe mais leads novos');
+      if (p.id === estado.eu.id) await recarregarEu();
+      irPara(estado.aba);
+    } catch (e) { caixa.checked = !novo; caixa.disabled = false; aviso(mensagemErro(e), true); }
+  });
+  return el('label', { class: 'marcar' }, caixa, texto);
+}
+
+async function recarregarEu() {
+  const [novo] = await api('GET', 'equipe?select=*&id=eq.' + q(estado.eu.id));
+  if (novo) estado.eu = novo;
+  atualizarBotaoDisponivel();
+}
+
 async function recarregarEquipe() {
   const equipe = await api('GET', 'equipe?select=id,nome,setor_id,gestao,nivel,ativo&order=nome.asc');
   estado.equipe = Object.fromEntries(equipe.map((p) => [p.id, p]));
@@ -2698,8 +2763,8 @@ async function mostrarUsuarios() {
       el('div', { class: 'quando', text: p.email })),
     el('td', {}, el('span', { class: 'etiqueta nivel-' + nivelAtual(p.nivel), text: NOME_NIVEL[p.nivel] || p.nivel })),
     el('td', { text: NOME_SETOR[p.setor_id] || p.setor_id }),
-    el('td', { text: p.recebe_leads && p.setor_id !== 'financeiro' ? 'Sim' : 'Não' }),
-    el('td', {}, p.ativo ? el('button', { class: 'link', type: 'button', text: textoDisponivel(p), onclick: () => abrirDisponibilidade(p, () => irPara(estado.aba)) }) : '—'),
+    el('td', { class: 'col-recebe' }, caixaRecebeLeads(p)),
+    el('td', {}, p.ativo && recebeLeads(p) ? el('button', { class: 'link', type: 'button', text: textoDisponivel(p), onclick: () => abrirDisponibilidade(p, () => irPara(estado.aba)) }) : '—'),
     el('td', { text: !p.ativo ? 'Desativada' : p.trocar_senha ? 'Aguardando 1º acesso' : 'Ativa' }),
     el('td', { class: 'col-2fa', text: p.nivel === 'gestao' ? 'Obrigatória' : p.exige_2fa ? 'Exigida' : 'Opcional' }),
     el('td', {}, el('button', { class: 'btn pequeno claro', type: 'button', text: 'Editar', onclick: () => abrirEdicaoFuncionario(p) })));
@@ -3261,13 +3326,14 @@ async function mostrarEquipe() {
   const carga = new Map(); ativos.forEach((c) => carga.set(c.responsavel_id, (carga.get(c.responsavel_id) || 0) + 1));
   const des = Object.fromEntries(desempenho.map((d) => [d.equipe_id, d]));
   const setores = ['gestao', 'atendimento', 'vendas', 'contrato', 'encerramento', 'financeiro'];
-  const disponiveis = pessoas.filter((p) => !indisponivel(p)).length;
+  const recebem = pessoas.filter(recebeLeads);
+  const disponiveis = recebem.filter((p) => !indisponivel(p)).length;
   main.replaceChildren(
     cabecalho('Equipe', 'Quem está em cada setor, disponibilidade e resultado do mês.',
       el('button', { class: 'btn claro', type: 'button', onclick: () => irPara('usuarios') }, icone('usuarios'), 'Usuários e acessos')),
     el('div', { class: 'kpis' },
       kpiCard('Pessoas ativas', pessoas.length),
-      kpiCard('Disponíveis agora', disponiveis, pessoas.length - disponiveis ? (pessoas.length - disponiveis) + ' pausada(s)' : 'Todos recebendo'),
+      kpiCard('Disponíveis para leads', disponiveis, recebem.length - disponiveis ? (recebem.length - disponiveis) + ' pausada(s)' : 'de ' + recebem.length + ' que recebem leads'),
       kpiCard('Clientes ativos', fmtNum(ativos.length), 'em todos os funis')),
     ...setores.map((s) => {
       const doSetor = pessoas.filter((p) => p.setor_id === s);
@@ -3275,7 +3341,7 @@ async function mostrarEquipe() {
       return bloco(NOME_SETOR[s] || s, tabela(['Pessoa', 'Disponível', ['Clientes ativos', 'num'], ['Leads no mês', 'num'], ['Atendimentos', 'num'], ['Visitas', 'num'], ['Vendas', 'num'], ['Faturamento', 'num']],
         doSetor.map((p) => { const d = des[p.id] || {}; return el('tr', {},
           el('td', {}, el('strong', { text: p.nome }), ' ', el('span', { class: 'etiqueta nivel-' + nivelAtual(p.nivel), text: NOME_NIVEL[p.nivel] })),
-          el('td', {}, el('button', { class: 'link', type: 'button', text: textoDisponivel(p), onclick: () => abrirDisponibilidade(p, () => irPara('equipe')) })),
+          el('td', {}, recebeLeads(p) ? el('button', { class: 'link', type: 'button', text: textoDisponivel(p), onclick: () => abrirDisponibilidade(p, () => irPara('equipe')) }) : el('span', { class: 'quando', text: 'Não recebe leads' })),
           el('td', { class: 'num', text: fmtNum(carga.get(p.id)) }),
           ...[d.leads_recebidos, d.atendimentos, d.visitas, d.vendas].map((v) => el('td', { class: 'num', text: fmtNum(v) })),
           el('td', { class: 'num', text: fmtReais(d.faturamento) })); })));
@@ -3322,7 +3388,7 @@ async function mostrarConfiguracoes() {
       el('div', { class: 'info-linha' }, linha('Nome', eu.nome), linha('E-mail', eu.email), linha('Nível', NOME_NIVEL[eu.nivel]), linha('Setor', NOME_SETOR[eu.setor_id])),
       el('div', { class: 'acoes-linha' },
         el('button', { class: 'btn', type: 'button', id: 'cfg-seguranca', onclick: abrirMinhaSeguranca }, icone('cadeado'), 'Senha, 2 etapas e aparelhos'),
-        el('button', { class: 'btn claro', type: 'button', onclick: () => abrirDisponibilidade(estado.eu) }, textoDisponivel(estado.eu)),
+        recebeLeads(estado.eu) ? el('button', { class: 'btn claro', type: 'button', onclick: () => abrirDisponibilidade(estado.eu) }, textoDisponivel(estado.eu)) : null,
         el('button', { class: 'btn claro', type: 'button', id: 'cfg-guia', onclick: () => abrirGuia() }, '? Guia completo do CRM'),
         el('button', { class: 'btn claro', type: 'button', onclick: () => abrirNovidades(true) }, icone('novidades'), 'Ver as novidades')))),
     ehGestao() ? el('div', {},
@@ -4904,11 +4970,14 @@ const NOME_INTERESSE_REGRA = { compra: 'Comprar', aluguel: 'Locação (quer alug
 const SETORES_LEADS = [['atendimento', 'Atendimento'], ['vendas', 'Vendas'], ['contrato', 'Contrato'], ['encerramento', 'Encerramento']];
 const FORMAS_DISTRIBUICAO = [['rodizio', 'Rodízio (um de cada vez)'], ['menor_carga', 'Quem tem menos clientes']];
 
+const setorRecebeLeads = (id) => SETORES_LEADS.some(([s]) => s === id);
+const recebeLeads = (p) => !!(p && p.recebe_leads && setorRecebeLeads(p.setor_id));
 const indisponivel = (p) => !!(p && p.indisponivel_ate && new Date(p.indisponivel_ate) > new Date());
 const textoDisponivel = (p) => (indisponivel(p) ? '🔴 Indisponível até ' + fmtDataHora(p.indisponivel_ate) : '🟢 Disponível');
 function atualizarBotaoDisponivel() {
   const b = $('btn-disponivel');
   if (!b) return;
+  b.classList.toggle('oculto', !recebeLeads(estado.eu));  // quem não recebe leads não tem o que pausar
   b.textContent = indisponivel(estado.eu) ? '🔴 Indisponível' : '🟢 Disponível';
   b.title = indisponivel(estado.eu) ? 'Você não recebe leads novos até ' + fmtDataHora(estado.eu.indisponivel_ate) : 'Você está recebendo leads. Clique para pausar.';
 }
@@ -4922,9 +4991,7 @@ function abrirDisponibilidade(p, depois) {
     try {
       await rpc('definir_indisponivel', { p_membro: p.id, p_ate: quando ? new Date(quando).toISOString() : null });
       if (eu) {
-        const [novo] = await api('GET', 'equipe?select=*&id=eq.' + q(estado.eu.id));
-        if (novo) estado.eu = novo;
-        atualizarBotaoDisponivel();
+        await recarregarEu();
       }
       fecharModal();
       aviso(quando ? 'Pausado: sem leads novos até ' + fmtDataHora(new Date(quando).toISOString()) : 'Disponível de novo para receber leads');
