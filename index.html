@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iZGOBnMUczPDXYdzEMRcsyUO4GBsz8clYNoNyvTvauQ='; style-src 'sha256-pX156l9pL9i64oXDhy7HhP5ePfGHxLY6mknJ++exErE='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dmhqqUJ2by1ZJTYSKVnwiRsmOpt1hKYRT63E2icFniQ='; style-src 'sha256-JRGGQ0Y/PVq1ElflDCYCruUOYeIzPVq9qLBGZXLXQCo='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -383,9 +383,17 @@ button.kpi:hover { border-color: var(--marinho-3); }
 .anexo .abrir-anexo { border: 0; padding: 0; background: none; cursor: zoom-in; max-width: 100%; }
 .anexo .documento { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
 .anexo .quando { text-align: left; }
+.bolha.equipe .anexo .link { color: #d6e0ef; }
 .anexo-acoes { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; margin-top: 4px; }
 .responder { display: flex; gap: 8px; border-top: 1px solid var(--borda); padding-top: 10px; }
-.responder textarea { flex: 1; border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; resize: vertical; }
+.responder { flex-wrap: wrap; }
+.responder .clipe { padding-left: 12px; padding-right: 12px; font-size: 17px; }
+.anexos-envio { flex: 1 0 100%; display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; }
+.anexos-envio:empty { display: none; }
+.anexo-envio { display: flex; align-items: center; gap: 8px; background: #eef1f6; border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+.anexo-envio img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
+.anexo-envio .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.responder textarea { min-width: 0; flex: 1; border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; resize: vertical; }
 
 /* ---------- Diversos ---------- */
 .quando { color: var(--suave); font-size: 12.5px; }
@@ -406,6 +414,8 @@ button.kpi:hover { border-color: var(--marinho-3); }
   .conversa-aberta.aberta { display: flex; position: fixed; inset: 0; z-index: 40; border-radius: 0; }
   .conversa-topo .voltar { display: inline-block; }
   .bolha { max-width: 88%; }
+  .responder textarea { flex: 1 0 100%; }
+  .responder .btn[type="submit"] { flex: 1; }
 }
 
 /* ---------- Ficha cadastral ---------- */
@@ -1444,13 +1454,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '3.10',
+  versao: '3.11',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
     { desde: '3.0', titulo: 'Casa nova, mesmo endereço', ir: 'dashboard', destaque: '#lateral',
       texto: 'O CRM ganhou roupa nova: tudo agora fica no menu da esquerda (no celular, no botão ☰ lá em cima). Nada sumiu, só ficou mais arrumado. Pode explorar sem medo, nenhum botão aqui morde.' },
+    { desde: '3.11', titulo: 'Agora o clipe também manda', ir: 'conversas', destaque: '.btn.clipe, .conversa-item, #conteudo',
+      texto: 'Na conversa, o botão 📎 envia fotos e documentos (PDF, Word, Excel) direto pelo WhatsApp do CRM. Dá para escolher vários, colar um print com Ctrl+V e escrever a legenda na caixa. Confira o cliente antes de enviar: contrato no lugar errado não tem Ctrl+Z. Começa a valer quando o WhatsApp estiver ligado.' },
     { desde: '3.10', titulo: 'Áudio, foto e documento dentro da conversa', ir: 'conversas', destaque: '.conversa-item, #conteudo',
       texto: 'O que o cliente mandar pelo WhatsApp abre aqui mesmo: áudio com botão de tocar (e de acelerar, para os podcasts de 4 minutos), foto na conversa e documento com um clique. Vídeo só baixa quando você pedir. Só abre quem pode ver o cliente. Começa a valer quando o WhatsApp estiver ligado.' },
     { desde: '3.9', titulo: 'Quem veio do tráfego pago, com nome e sobrenome', ir: 'marketing', destaque: '#mkt-campanhas', gestao: true,
@@ -1675,7 +1687,7 @@ const GUIA = [
   { cap: 'Dentro do card', card: true, titulo: 'Informações comerciais', destaque: '#secao-comercial',
     texto: 'Responsável, origem, último contato, etapa, valor do negócio, próxima ação com data e observações. Use a "Próxima ação" sempre: é ela que lembra você de voltar a falar com o cliente.' },
   { cap: 'Dentro do card', card: true, titulo: 'Conversa', destaque: '#secao-conversa',
-    texto: 'Aqui aparecem as mensagens do cliente (WhatsApp, e-mail, site), com os áudios para ouvir e as fotos e documentos para abrir. A caixa "Enviar" responde direto pelo WhatsApp oficial, quando ele estiver ligado, e só até 24 horas depois da última mensagem do cliente. Fora disso, use o botão verde "WhatsApp".' },
+    texto: 'Aqui aparecem as mensagens do cliente (WhatsApp, e-mail, site), com os áudios para ouvir e as fotos e documentos para abrir. A caixa "Enviar" responde direto pelo WhatsApp oficial, quando ele estiver ligado (o 📎 manda fotos e documentos), e só até 24 horas depois da última mensagem do cliente. Fora disso, use o botão verde "WhatsApp".' },
   { cap: 'Dentro do card', card: true, titulo: 'Contratos', destaque: '#secao-contratos',
     texto: 'O cliente virou inquilino ou é proprietário? Adicione aqui o número do contrato (e, se quiser, o imóvel, o início e o fim). Uma pessoa pode ter vários contratos. Quem só está guardado para o contrato pode sair do funil com "Tirar do funil".' },
   { cap: 'Dentro do card', card: true, titulo: 'Imóveis do cliente', destaque: '#secao-imoveis-cliente',
@@ -3487,13 +3499,13 @@ function bolhaMensagem(m, midia, url, recarregar) {
   const texto = midia ? (m.texto || '').replace(/^\[(Foto|Vídeo|Áudio|Áudio de voz|Figurinha|Documento(: .*?)?)\](?=\s|$)\s*/, '') : m.texto || '(anexo)';
   return el('div', { class: 'bolha ' + m.autor },
     el('div', { class: 'quem', text: (m.autor === 'equipe' ? nomeEquipe(m.equipe_id) || 'Equipe' : AUTOR[m.autor]) + ' · ' + (CANAIS[m.canal] || m.canal) }),
-    midia ? anexoMensagem(midia, url, recarregar) : null,
+    midia ? anexoMensagem(midia, url, recarregar, m.autor === 'cliente') : null,
     texto ? el('div', { class: 'texto', text: texto }) : null,
     el('div', { class: 'quando', text: fmtDataHora(m.enviada_em) + (m.status ? ' · ' + (STATUS_MSG[m.status] || m.status) : ''),
       title: m.status === 'falhou' && m.erro ? m.erro : '' }));
 }
 
-function anexoMensagem(a, url, recarregar) {
+function anexoMensagem(a, url, recarregar, doCliente) {
   const NOME = { audio: 'Áudio', foto: 'Foto', video: 'Vídeo', documento: 'Documento', figurinha: 'Figurinha' }[a.tipo];
   const caixa = (...filhos) => el('div', { class: 'anexo', 'data-midia': a.tipo }, ...filhos);
   const pedir = (rotulo) => el('button', { class: 'btn pequeno claro', type: 'button', text: rotulo, onclick: async (ev) => {
@@ -3507,7 +3519,7 @@ function anexoMensagem(a, url, recarregar) {
   } });
   if (a.situacao !== 'pronto') {
     const ate = new Date(new Date(a.criado_em).getTime() + 7 * 864e5);
-    if (a.situacao === 'expirado' || Date.now() > ate) return caixa(el('div', { class: 'quando', text: NOME + ': arquivo não guardado. O WhatsApp só mantém por 7 dias. Peça para o cliente mandar de novo.' }));
+    if (a.situacao === 'expirado' || Date.now() > ate) return caixa(el('div', { class: 'quando', text: NOME + ': arquivo não guardado. O WhatsApp só mantém por 7 dias.' + (doCliente ? ' Peça para o cliente mandar de novo.' : '') }));
     if (a.situacao === 'grande') return caixa(el('div', { class: 'quando', text: '📎 ' + a.nome + ': passa de 25 MB e não foi guardado. Peça para o cliente mandar um arquivo menor.' }));
     if (a.situacao === 'sem_espaco') return caixa(el('div', { class: 'quando', text: NOME + ': arquivo não guardado. O espaço dos arquivos do CRM acabou. Avise a Gestão.' }), pedir('Tentar de novo'));
     if (a.situacao === 'falhou') return caixa(el('div', { class: 'quando', text: NOME + ': ainda não deu para baixar.' }), pedir('Tentar de novo'));
@@ -3545,7 +3557,7 @@ function anexoMensagem(a, url, recarregar) {
     return caixa(player, el('div', { class: 'anexo-acoes' }, ritmo, botaoBaixar));
   }
   if ((a.tipo === 'foto' || a.tipo === 'figurinha') && url && a.mime.startsWith('image/')) {
-    const img = el('img', { src: url, alt: NOME + ' que o cliente enviou', loading: 'lazy' });
+    const img = el('img', { src: url, alt: NOME + (doCliente ? ' que o cliente enviou' : ' que a equipe enviou'), loading: 'lazy' });
     img.addEventListener('error', () => img.replaceWith(falhou()));
     return caixa(el('button', { class: 'abrir-anexo', type: 'button', title: 'Abrir em tamanho grande', onclick: () => abrirDocumento(a.caminho) }, img));
   }
@@ -3586,20 +3598,57 @@ function painelConversa(c) {
   const relogio = setInterval(() => { if (!caixa.isConnected) clearInterval(relogio); else if (!document.hidden) carregar(true); }, 15000);
   const texto = el('textarea', { rows: 2, placeholder: 'Escreva a resposta…', 'aria-label': 'Resposta' });
   const enviar = el('button', { class: 'btn', type: 'submit', text: 'Enviar' });
+  // Fotos e documentos escolhidos, ainda não enviados.
+  let anexos = [], enviando = false;
+  const lista = el('div', { class: 'anexos-envio', 'aria-live': 'polite' });
+  const desenharAnexos = () => {
+    lista.querySelectorAll('img').forEach((i) => URL.revokeObjectURL(i.src));
+    lista.replaceChildren(...anexos.map((a) => el('div', { class: 'anexo-envio' },
+      a.type.startsWith('image/') ? el('img', { src: URL.createObjectURL(a), alt: '' }) : el('span', { text: '📎' }),
+      el('span', { class: 'nome', text: a.name }), el('span', { class: 'quando', text: fmtTamanho(a.size) }),
+      el('button', { class: 'link', type: 'button', text: 'Tirar', 'aria-label': 'Tirar ' + a.name, disabled: enviando,
+        onclick: () => { anexos = anexos.filter((x) => x !== a); desenharAnexos(); } }))));
+    texto.placeholder = anexos.length ? 'Legenda (opcional)…' : 'Escreva a resposta…';
+  };
+  const juntarAnexos = async (arquivos) => {
+    for (const arq of arquivos) {
+      try {
+        if (anexos.length >= 10) throw new Error('Até 10 arquivos por vez.');
+        anexos.push(await prepararEnvio(arq));
+      } catch (e) { aviso(mensagemErro(e), true); }
+    }
+    desenharAnexos();
+    texto.focus();
+  };
+  const escolher = el('input', { type: 'file', multiple: true, class: 'oculto', accept: ACEITA_ENVIO, 'aria-label': 'Escolher fotos e documentos',
+    onchange: async () => { const f = [...escolher.files]; escolher.value = ''; await juntarAnexos(f); } });
+  const clipe = el('button', { class: 'btn claro clipe', type: 'button', text: '📎', title: 'Enviar foto ou documento', 'aria-label': 'Enviar foto ou documento', onclick: () => escolher.click() });
+  texto.addEventListener('paste', (ev) => {
+    const f = [...(ev.clipboardData ? ev.clipboardData.files : [])];
+    if (f.length && !enviando) { ev.preventDefault(); juntarAnexos(f); }
+  });
   const form = el('form', {
     class: 'responder',
     onsubmit: async (ev) => {
       ev.preventDefault();
-      if (!texto.value.trim()) return;
-      enviar.disabled = true;
+      if (enviando || (!texto.value.trim() && !anexos.length)) return;
+      if (anexos.length && texto.value.trim().length > 1024) { aviso('A legenda pode ter até 1.024 letras. Mande o texto separado do arquivo.', true); return; }
+      enviando = true; enviar.disabled = clipe.disabled = texto.readOnly = true;
       try {
-        await enviarMensagem(c.id, texto.value.trim());
-        texto.value = '';
-        await carregar();
+        if (!anexos.length) { await enviarMensagem(c.id, texto.value.trim()); texto.value = ''; }
+        // Um por vez, na ordem; a legenda vai com o primeiro. Se um falhar, os que faltam continuam na lista.
+        for (let n = 1, total = anexos.length; anexos.length; n++) {
+          enviar.textContent = total > 1 ? `Enviando ${n} de ${total}…` : 'Enviando…';
+          await enviarArquivo(c.id, anexos[0], texto.value.trim());
+          anexos.shift(); texto.value = '';
+          desenharAnexos();
+        }
       } catch (e) { aviso(mensagemErro(e), true); }
-      enviar.disabled = false;
+      enviando = false; enviar.disabled = clipe.disabled = texto.readOnly = false; enviar.textContent = 'Enviar';
+      desenharAnexos();
+      await carregar();
     },
-  }, texto, enviar,
+  }, lista, texto, escolher, clipe, enviar,
   el('button', { class: 'btn whats', type: 'button', text: '💬 WhatsApp', title: 'Abrir no WhatsApp com modelo', onclick: () => abrirWhatsApp(c.id, () => { if (estado.aba === 'conversas') mostrarConversas(c.id); }) }));
   return el('div', { class: 'conversa' }, caixa, form, c.whatsapp_ultima_msg_cliente_em !== undefined ? el('p', { class: 'quando janela', text: textoJanela(c) }) : null);
 }
@@ -3607,12 +3656,46 @@ function painelConversa(c) {
 const STATUS_MSG = { enviando: 'enviando…', enviada: '✓ enviada', entregue: '✓✓ entregue', lida: '✓✓ lida', falhou: '⚠ não enviada' };
 // O envio passa pela função do servidor (que guarda a chave do WhatsApp/Meta).
 const enviarMensagem = (contatoId, texto) => chamarEnvio({ contato_id: contatoId, texto });
+// Fotos e documentos que o WhatsApp aceita (o servidor confere de novo, pelo conteúdo).
+const EXT_ENVIO = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt'];
+const ACEITA_ENVIO = 'image/jpeg,image/png,image/webp,' + EXT_ENVIO.map((x) => '.' + x).join(',');
+const LIMITE_ENVIO = 10 * 1024 * 1024;
+
+// Foto grande (ou em formato que o WhatsApp não aceita) vira JPG menor antes de sair do aparelho.
+async function prepararEnvio(arq) {
+  if (arq.type.startsWith('image/')) {
+    if (['image/jpeg', 'image/png'].includes(arq.type) && arq.size <= 1.5e6) return arq;
+    let img;
+    try { img = await createImageBitmap(arq); } catch (_) { throw new Error('Não consegui ler "' + arq.name + '". Use uma foto JPG ou PNG.'); }
+    const escala = Math.min(1, 2560 / Math.max(img.width, img.height));
+    const tela = el('canvas');
+    tela.width = Math.round(img.width * escala); tela.height = Math.round(img.height * escala);
+    const g = tela.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, tela.width, tela.height);
+    g.drawImage(img, 0, 0, tela.width, tela.height);
+    const jpg = await new Promise((ok) => tela.toBlob(ok, 'image/jpeg', 0.88));
+    if (!jpg) throw new Error('Não consegui preparar "' + arq.name + '".');
+    return new File([jpg], arq.name.replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg' });
+  }
+  if (!EXT_ENVIO.includes(arq.name.toLowerCase().split('.').pop())) throw new Error('"' + arq.name + '" não pode ser enviado. Use foto, PDF, Word, Excel, PowerPoint ou TXT.');
+  if (!arq.size) throw new Error('"' + arq.name + '" está vazio.');
+  if (arq.size > LIMITE_ENVIO) throw new Error('"' + arq.name + '" passa de 10 MB.');
+  return arq;
+}
+
+function enviarArquivo(contatoId, arq, legenda) {
+  const f = new FormData();
+  f.append('contato_id', contatoId); f.append('texto', legenda); f.append('nome', arq.name); f.append('arquivo', arq);
+  return chamarEnvio(f);
+}
+
 async function chamarEnvio(corpo) {
   if (sessao && Date.now() > sessao.expires_at - 60000) await renovar().catch(() => {});
   const resp = await fetch(CONFIG.SUPABASE_URL + '/functions/v1/enviar-mensagem', {
     method: 'POST',
-    headers: { apikey: CONFIG.SUPABASE_CHAVE_PUBLICA, Authorization: 'Bearer ' + sessao.access_token, 'Content-Type': 'application/json' },
-    body: JSON.stringify(corpo),
+    // No envio de arquivo, o próprio navegador põe o Content-Type.
+    headers: { apikey: CONFIG.SUPABASE_CHAVE_PUBLICA, Authorization: 'Bearer ' + sessao.access_token, ...(corpo instanceof FormData ? {} : { 'Content-Type': 'application/json' }) },
+    body: corpo instanceof FormData ? corpo : JSON.stringify(corpo),
   });
   if (resp.status === 404) throw new Error('O envio ainda não está ligado: falta conectar o WhatsApp e os outros canais.');
   const dados = await resp.json().catch(() => ({}));
