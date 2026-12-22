@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PjBTEfwVM59vFn4u1aBBygpC56CAtbWxv/8wuiWSpbM='; style-src 'sha256-poQQbaowrSondnSBrpQHmthZb1sJsC0AGqBVmG/e1aI='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YX2RZeW8dcCcdh3WZSgP700VyaubXCGP//0/D2E/GBs='; style-src 'sha256-poQQbaowrSondnSBrpQHmthZb1sJsC0AGqBVmG/e1aI='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -722,7 +722,7 @@ const CANAIS = {
   whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', email: 'E-mail',
   meta_ads: 'Meta Ads', site: 'Site', olx: 'OLX', manual: 'Manual',
 };
-const NOME_SETOR = { atendimento: 'Atendimento', vendas: 'Vendas', contrato: 'Contrato', encerramento: 'Encerramento', gestao: 'Gestão' };
+const NOME_SETOR = { atendimento: 'Atendimento', vendas: 'Vendas', contrato: 'Contrato', encerramento: 'Encerramento', financeiro: 'Financeiro', gestao: 'Gestão' };
 const NIVEIS = [['atendente', 'Atendente'], ['vendedor', 'Vendedor'], ['gestao', 'Gestão']];
 const NOME_NIVEL = Object.fromEntries(NIVEIS);
 const TIPOS_VISITA = [['visita', 'Visita'], ['reuniao', 'Reunião']];
@@ -1428,13 +1428,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '3.3',
+  versao: '3.4',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
     { desde: '3.0', titulo: 'Casa nova, mesmo endereço', ir: 'dashboard', destaque: '#lateral',
       texto: 'O CRM ganhou roupa nova: tudo agora fica no menu da esquerda (no celular, no botão ☰ lá em cima). Nada sumiu, só ficou mais arrumado. Pode explorar sem medo, nenhum botão aqui morde.' },
+    { desde: '3.4', titulo: 'O Financeiro entrou para o time', ir: null, destaque: '.card',
+      texto: 'Agora existe o setor Financeiro. O assunto virou boleto, pagamento ou repasse? Abra o card do cliente e use "Transferir": a pessoa do Financeiro recebe o cliente com toda a conversa e o histórico. Lead novo não cai lá sozinho, pode ficar tranquilo.' },
     { desde: '3.3', titulo: 'Inquilinos e proprietários com nº do contrato', ir: 'clientes', destaque: '#filtros-clientes',
       texto: 'Agora o card do cliente tem a seção "Contratos": diga se ele é inquilino ou proprietário e anote o número do contrato. Em Clientes, filtre por "Inquilinos" ou "Proprietários" ou digite o número do contrato na busca. Cliente antigo que só precisa ficar guardado? Em "Novo contato", responda "Sim" em "Já é inquilino ou proprietário?" e ele fica fora do funil, sem bagunçar os números.' },
     { desde: '3.2', titulo: 'Ficha para quem quer alugar o imóvel', ir: null, destaque: '.card',
@@ -2607,7 +2609,7 @@ function abrirCadastroFuncionario() {
   erro,
   el('div', { class: 'grade' }, campo('Nome', nome, 'inteiro'), campo('E-mail (será o login)', email, 'inteiro'),
     campo('Nível de acesso', nivel), campo('Setor', setor)),
-  el('p', { class: 'quando', text: 'Gestão vê e faz tudo. Atendente e Vendedor veem só os próprios clientes. O setor decide de onde vêm os leads: Atendimento recebe aluguel e Vendas recebe compra.' }),
+  el('p', { class: 'quando', text: 'Gestão vê e faz tudo. Atendente e Vendedor veem só os próprios clientes. O setor decide de onde vêm os leads: Atendimento recebe aluguel e Vendas recebe compra. O Financeiro não recebe leads: os clientes chegam por transferência.' }),
   el('div', { class: 'form-linha' }, botao));
   abrirModal('Cadastrar funcionário', [form]);
   nome.focus();
@@ -2695,7 +2697,7 @@ async function mostrarUsuarios() {
       el('div', { class: 'quando', text: p.email })),
     el('td', {}, el('span', { class: 'etiqueta nivel-' + p.nivel, text: NOME_NIVEL[p.nivel] || p.nivel })),
     el('td', { text: NOME_SETOR[p.setor_id] || p.setor_id }),
-    el('td', { text: p.recebe_leads ? 'Sim' : 'Não' }),
+    el('td', { text: p.recebe_leads && p.setor_id !== 'financeiro' ? 'Sim' : 'Não' }),
     el('td', {}, p.ativo ? el('button', { class: 'link', type: 'button', text: textoDisponivel(p), onclick: () => abrirDisponibilidade(p, () => irPara(estado.aba)) }) : '—'),
     el('td', { text: !p.ativo ? 'Desativada' : p.trocar_senha ? 'Aguardando 1º acesso' : 'Ativa' }),
     el('td', { class: 'col-2fa', text: p.nivel === 'gestao' ? 'Obrigatória' : p.exige_2fa ? 'Exigida' : 'Opcional' }),
@@ -3257,7 +3259,7 @@ async function mostrarEquipe() {
   } catch (e) { main.replaceChildren(erroTela(e)); return; }
   const carga = new Map(); ativos.forEach((c) => carga.set(c.responsavel_id, (carga.get(c.responsavel_id) || 0) + 1));
   const des = Object.fromEntries(desempenho.map((d) => [d.equipe_id, d]));
-  const setores = ['gestao', 'atendimento', 'vendas', 'contrato', 'encerramento'];
+  const setores = ['gestao', 'atendimento', 'vendas', 'contrato', 'encerramento', 'financeiro'];
   const disponiveis = pessoas.filter((p) => !indisponivel(p)).length;
   main.replaceChildren(
     cabecalho('Equipe', 'Quem está em cada setor, disponibilidade e resultado do mês.',
@@ -5040,7 +5042,7 @@ async function secaoRegrasDistribuicao() {
     el('p', { class: 'quando', text: '"Esperar a IA": minutos que o CRM dá para a IA descobrir o que o cliente quer antes de distribuir. Use 0 para distribuir na hora.' }),
     el('div', { class: 'tabela-rolagem' }, el('table', { class: 'tabela', id: 'tabela-setores' },
       el('thead', {}, el('tr', {}, ['Setor', 'Como dividir entre as pessoas'].map((t) => el('th', { text: t })))),
-      el('tbody', {}, setores.filter((st) => st.id !== 'gestao').map(linhaSetor)))));
+      el('tbody', {}, setores.filter((st) => SETORES_LEADS.some(([id]) => id === st.id)).map(linhaSetor)))));
 }
 
 /* ------------------------------------------------------------------ */
