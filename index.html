@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PkQ/I5Ic2p3rg3aAicYvoKlTC6eHeDY9QGe7lqT01DU='; style-src 'sha256-wHK6iNt0Fvr/9aPUA9TlP7y+7lhtRufE/6ijcYVTjtw='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6ktUZtnGsKUqNn3xwoY0ukuJPmikkJQNmGLIcOdYwiE='; style-src 'sha256-wHK6iNt0Fvr/9aPUA9TlP7y+7lhtRufE/6ijcYVTjtw='; connect-src https://wypvxfywsujgjumkqlcd.supabase.co; img-src 'self' data: blob: https://wypvxfywsujgjumkqlcd.supabase.co; media-src https://wypvxfywsujgjumkqlcd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1f3a">
@@ -722,7 +722,7 @@ const CANAIS = {
   whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', email: 'E-mail',
   meta_ads: 'Meta Ads', site: 'Site', olx: 'OLX', manual: 'Manual',
 };
-const NOME_SETOR = { atendimento: 'Atendimento', vendas: 'Vendas', contrato: 'Contrato', encerramento: 'Encerramento', financeiro: 'Financeiro', gestao: 'Gestão' };
+const NOME_SETOR = { atendimento: 'Atendimento', vendas: 'Vendas', contrato: 'Contrato', encerramento: 'Encerramento', financeiro: 'Financeiro', solicitacao_servico: 'Solicitação de serviço', gestao: 'Gestão' };
 // Só dois níveis (pedido da Gabriela, 2026-12-22). No banco, "Atendimento" é o nível "atendente".
 // O antigo "vendedor" sempre teve as mesmas permissões: aparece como Atendimento e vira
 // "atendente" quando a Gestão salva a pessoa em Editar.
@@ -1432,13 +1432,15 @@ function irPara(aba) {
 /* para a Gestão, gestao: true.                                        */
 /* ------------------------------------------------------------------ */
 const NOVIDADES = {
-  versao: '3.6',
+  versao: '3.7',
   titulo: 'Bem-vindo ao CRM novo!',
   tituloAtualizacao: 'Chegou coisa nova no CRM!',
   // Quem já viu uma versão anterior vê só os passos novos ("desde").
   passos: [
     { desde: '3.0', titulo: 'Casa nova, mesmo endereço', ir: 'dashboard', destaque: '#lateral',
       texto: 'O CRM ganhou roupa nova: tudo agora fica no menu da esquerda (no celular, no botão ☰ lá em cima). Nada sumiu, só ficou mais arrumado. Pode explorar sem medo, nenhum botão aqui morde.' },
+    { desde: '3.7', titulo: 'Chegou o setor Solicitação de serviço', ir: null, destaque: '.card',
+      texto: 'O cliente pediu um serviço? Abra o card dele e use "Transferir": quem cuida das solicitações recebe o cliente com toda a conversa e o histórico. Lead novo não cai lá sozinho.' },
     { desde: '3.6', titulo: 'Você escolhe quem recebe leads', ir: 'usuarios', destaque: '#tabela-equipe', gestao: true,
       texto: 'Ao cadastrar um funcionário, marque ou desmarque "Recebe leads". Mudou de ideia? Em Usuários e acessos, é só clicar na caixinha da coluna "Recebe leads". Quem está desmarcado não entra na fila dos leads novos, mas continua com os clientes que já tem e pode receber outros por transferência.' },
     { desde: '3.5', titulo: 'Só dois níveis de acesso', ir: 'usuarios', destaque: '#tabela-equipe', gestao: true,
@@ -2591,7 +2593,7 @@ function mostrarSenhaProvisoria(titulo, nome, email, senha, alerta) {
 }
 
 /* Caixinha "Recebe leads" do cadastro e da edição. Nos setores que não entram na
-   distribuição automática (Gestão e Financeiro) ela fica desligada. */
+   distribuição automática (Gestão, Financeiro e Solicitação de serviço) ela fica desligada. */
 function opcaoRecebeLeads(id, setor, inicial) {
   const caixa = el('input', { id, type: 'checkbox' });
   const ajuda = el('p', { class: 'quando' });
@@ -2650,7 +2652,7 @@ function abrirCadastroFuncionario() {
   el('div', { class: 'grade' }, campo('Nome', nome, 'inteiro'), campo('E-mail (será o login)', email, 'inteiro'),
     campo('Nível de acesso', nivel), campo('Setor', setor)),
   leads.no,
-  el('p', { class: 'quando', text: 'Gestão vê e faz tudo. Atendimento vê só os próprios clientes, em qualquer setor. O setor decide de onde vêm os leads: o setor Atendimento recebe aluguel e o setor Vendas recebe compra. O Financeiro não recebe leads: os clientes chegam por transferência.' }),
+  el('p', { class: 'quando', text: 'Gestão vê e faz tudo. Atendimento vê só os próprios clientes, em qualquer setor. O setor decide de onde vêm os leads: o setor Atendimento recebe aluguel e o setor Vendas recebe compra. Financeiro e Solicitação de serviço não recebem leads: os clientes chegam por transferência.' }),
   el('div', { class: 'form-linha' }, botao));
   abrirModal('Cadastrar funcionário', [form]);
   nome.focus();
@@ -3325,7 +3327,7 @@ async function mostrarEquipe() {
   } catch (e) { main.replaceChildren(erroTela(e)); return; }
   const carga = new Map(); ativos.forEach((c) => carga.set(c.responsavel_id, (carga.get(c.responsavel_id) || 0) + 1));
   const des = Object.fromEntries(desempenho.map((d) => [d.equipe_id, d]));
-  const setores = ['gestao', 'atendimento', 'vendas', 'contrato', 'encerramento', 'financeiro'];
+  const setores = ['gestao', 'atendimento', 'vendas', 'contrato', 'encerramento', 'financeiro', 'solicitacao_servico'];
   const recebem = pessoas.filter(recebeLeads);
   const disponiveis = recebem.filter((p) => !indisponivel(p)).length;
   main.replaceChildren(
